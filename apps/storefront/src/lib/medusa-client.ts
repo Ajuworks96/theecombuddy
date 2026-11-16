@@ -91,200 +91,7 @@ export const DEFAULT_CATEGORIES: StoreCategory[] = [
   },
 ];
 
-export const SHOWCASE_PRODUCTS: StoreProduct[] = [
-  {
-    id: "prod_01M61961MB2NCN9KTSCGWJZVS0",
-    title: "True Wireless Active Noise Cancelling Earbuds",
-    handle: "teb-elec-001",
-    subtitle: "Lossless Bluetooth 5.3 with 40-Hour Charging Case",
-    description:
-      "Engineered with 10mm graphene dynamic drivers and hybrid active noise cancellation up to 42dB. Features transparency mode, quad-mic beamforming for crystal clear calls, and IPX5 water resistance.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_earbuds_01",
-        title: "Obsidian Black",
-        sku: "TEB-EARBUD-BLK",
-        prices: [{ id: "price_eb_01", amount: 2499, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 2499,
-          original_amount: 3999,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MB0FRN7FN60P7AKPMT",
-    title: "Compact Magnetic Car Phone Mount Charger",
-    handle: "teb-elec-015",
-    subtitle: "15W Fast Wireless MagSafe Air Vent Clamp",
-    description:
-      "Ultra-strong N52 neodymium magnets provide instant lock for your phone even on bumpy terrain. Full 360-degree rotation and aerospace aluminium housing.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_car_mount_01",
-        title: "Titanium Silver",
-        sku: "TEB-MOUNT-SILVER",
-        prices: [{ id: "price_cm_01", amount: 1199, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 1199,
-          original_amount: 1799,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MB101A97V2FKKY4AY1",
-    title: "Precision Optical Wireless Ergonomic Mouse",
-    handle: "teb-elec-011",
-    subtitle: "Silent Clicks with Dual 2.4GHz & Bluetooth 5.0",
-    description:
-      "Ergonomically contoured body sculpted to reduce wrist strain by 35%. 4000 DPI optical sensor that tracks on glass, wood, and marble without a mousepad.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_mouse_01",
-        title: "Stone Grey",
-        sku: "TEB-MOUSE-GREY",
-        prices: [{ id: "price_ms_01", amount: 1499, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 1499,
-          original_amount: 2299,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MB4M2VDJ8W17YXY4QJ",
-    title: "Wireless MagSafe Charging Power Bank 10000mAh",
-    handle: "teb-elec-007",
-    subtitle: "22.5W Two-Way Fast Charge with Foldable Kickstand",
-    description:
-      "Slim profile pocket power bank with zinc-alloy foldout stand. Supports simultaneous wireless and USB-C Power Delivery charging for up to 3 devices.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1609592426508-cc810fec67c6?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_powerbank_01",
-        title: "Midnight Slate",
-        sku: "TEB-PB-10K",
-        prices: [{ id: "price_pb_01", amount: 1999, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 1999,
-          original_amount: 2999,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MB7ZY871K45NST3YA7",
-    title: "Portable Waterproof Bluetooth Speaker 20W",
-    handle: "teb-elec-004",
-    subtitle: "IPX7 Submersible with Dual Passive Radiators",
-    description:
-      "360-degree immersive acoustic projection with punchy sub-bass. 16 hours of continuous outdoor playtime with rugged rubberized shockproof bumpers.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_speaker_01",
-        title: "Deep Olive",
-        sku: "TEB-SPK-20W",
-        prices: [{ id: "price_sp_01", amount: 2899, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 2899,
-          original_amount: 4499,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MBA8SEBMRXG19A9T69",
-    title: "Smart Fitness Tracker with AMOLED Display",
-    handle: "teb-elec-006",
-    subtitle: "Continuous Heart Rate, SpO2 & Sleep Stage Analysis",
-    description:
-      "Vibrant 1.47-inch curved AMOLED screen with always-on display. Tracks 110+ sporting disciplines with 14-day ultra-long endurance battery life.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[6]],
-    variants: [
-      {
-        id: "variant_tracker_01",
-        title: "Graphite Black",
-        sku: "TEB-TRACKER-01",
-        prices: [{ id: "price_tr_01", amount: 2199, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 2199,
-          original_amount: 3499,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MB7015XS8A1PARRVZT",
-    title: "USB-C Multiport Hub with 4K HDMI & SD Card",
-    handle: "teb-elec-013",
-    subtitle: "7-in-1 Aluminum Adapter with 100W Power Delivery",
-    description:
-      "Crafted from space-grade sandblasted aluminum. Delivers crystal clear 4K@60Hz video output, Gigabit Ethernet, 5Gbps USB-A ports, and micro-SD UHS-I slots.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_hub_01",
-        title: "Space Grey",
-        sku: "TEB-HUB-7IN1",
-        prices: [{ id: "price_hb_01", amount: 1699, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 1699,
-          original_amount: 2499,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-  {
-    id: "prod_01M61961MB8FCR4FMP7K17MN2T",
-    title: "Braided Fast-Charging USB-C Cable 2m",
-    handle: "teb-elec-018",
-    subtitle: "100W PD Ultra-Durable E-Mark Certified Cord",
-    description:
-      "Reinforced with double-braided ballistic nylon jacket tested for 30,000+ bends. Built-in E-Marker smart chip ensures safe power delivery to laptops and tablets.",
-    thumbnail:
-      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
-    categories: [DEFAULT_CATEGORIES[0]],
-    variants: [
-      {
-        id: "variant_cable_01",
-        title: "Gunmetal Braided",
-        sku: "TEB-CABLE-2M",
-        prices: [{ id: "price_cb_01", amount: 499, currency_code: "inr" }],
-        calculated_price: {
-          calculated_amount: 499,
-          original_amount: 899,
-          currency_code: "inr",
-        },
-      },
-    ],
-  },
-];
+export const SHOWCASE_PRODUCTS: StoreProduct[] = [];
 
 /**
  * Fetch the public published theme configuration
@@ -454,19 +261,17 @@ export async function getStoreProducts(
 
     if (res.ok) {
       const json = await res.json();
-      const prods = (json.products || []).filter(
+      return (json.products || []).filter(
         (p: any) => p.status !== "draft" && !p.deleted_at
       );
-      if (prods.length > 0) return prods;
     } else {
       console.warn(`[Storefront] getStoreProducts HTTP ${res.status}`);
+      return [];
     }
   } catch (err: any) {
     console.error("[Storefront] Failed to load products:", err.message);
+    return [];
   }
-
-  // Resilient showcase catalog fallback
-  return SHOWCASE_PRODUCTS.slice(offset, offset + limit);
 }
 
 /**
@@ -499,13 +304,13 @@ export async function getProductByHandle(
       if (prod && prod.status !== "draft" && !prod.deleted_at) {
         return prod;
       }
+      return null;
     }
   } catch (err: any) {
     console.error("[Storefront] Failed to load product by handle:", err.message);
   }
 
-  // Graceful showcase fallback
-  return SHOWCASE_PRODUCTS.find((p) => p.handle === handle) || null;
+  return null;
 }
 
 /**
@@ -589,23 +394,16 @@ export async function getProductsByCategory(
       const prods = (json.products || []).filter(
         (p: any) => p.status !== "draft" && !p.deleted_at
       );
-      if (prods.length > 0) {
-        return {
-          products: prods,
-          count: json.count || prods.length,
-        };
-      }
+      return {
+        products: prods,
+        count: json.count ?? prods.length,
+      };
     }
   } catch (err: any) {
     console.error("[Storefront] getProductsByCategory failed:", err.message);
   }
 
-  // Graceful category product filtering fallback
-  const filtered = SHOWCASE_PRODUCTS.filter((p) =>
-    p.categories?.some((c) => c.id === categoryId)
-  );
-  const fallbackList = filtered.length > 0 ? filtered : SHOWCASE_PRODUCTS.slice(0, limit);
-  return { products: fallbackList, count: fallbackList.length };
+  return { products: [], count: 0 };
 }
 
 /**
@@ -639,18 +437,16 @@ export async function getProductsByCollection(
       const prods = (json.products || []).filter(
         (p: any) => p.status !== "draft" && !p.deleted_at
       );
-      if (prods.length > 0) {
-        return {
-          products: prods,
-          count: json.count || prods.length,
-        };
-      }
+      return {
+        products: prods,
+        count: json.count ?? prods.length,
+      };
     }
   } catch (err: any) {
     console.error("[Storefront] getProductsByCollection failed:", err.message);
   }
 
-  return { products: SHOWCASE_PRODUCTS.slice(0, limit), count: SHOWCASE_PRODUCTS.length };
+  return { products: [], count: 0 };
 }
 
 /**
@@ -684,24 +480,16 @@ export async function searchStoreProducts(
       const prods = (json.products || []).filter(
         (p: any) => p.status !== "draft" && !p.deleted_at
       );
-      if (prods.length > 0) {
-        return {
-          products: prods,
-          count: json.count ?? prods.length,
-        };
-      }
+      return {
+        products: prods,
+        count: json.count ?? prods.length,
+      };
     }
   } catch (err: any) {
     console.error("[Storefront] Search failed:", err.message);
   }
 
-  const q = query.toLowerCase();
-  const matched = SHOWCASE_PRODUCTS.filter(
-    (p) =>
-      p.title.toLowerCase().includes(q) ||
-      (p.description && p.description.toLowerCase().includes(q))
-  );
-  return { products: matched, count: matched.length };
+  return { products: [], count: 0 };
 }
 
 /**
@@ -738,7 +526,7 @@ export async function getRelatedProducts(
     }
     return prods.slice(0, limit);
   } catch {
-    return SHOWCASE_PRODUCTS.filter((p) => p.id !== currentProductId).slice(0, limit);
+    return [];
   }
 }
 

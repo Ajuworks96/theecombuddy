@@ -1,6 +1,7 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession, clearSession } from "@/lib/session";
+import { medusaAdmin } from "@/lib/medusa-admin-client";
 import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 
@@ -13,6 +14,16 @@ export default async function DashboardLayout({
 
   if (!session) {
     redirect("/login");
+  }
+
+  // Validate session token with Medusa Admin backend; if expired (401), cleanly redirect to login
+  try {
+    await medusaAdmin.getMe(session.token);
+  } catch (err: any) {
+    if (err?.status === 401 || err?.message?.toLowerCase().includes("unauthorized")) {
+      await clearSession();
+      redirect("/login?expired=true");
+    }
   }
 
   return (

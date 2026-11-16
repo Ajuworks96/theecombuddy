@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/session";
 
 export async function POST() {
@@ -6,6 +6,22 @@ export async function POST() {
     success: true,
     message: "Logged out successfully",
   });
+
+  res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+    expires: new Date(0),
+  });
+
+  return res;
+}
+
+export async function GET(req: NextRequest) {
+  const url = new URL("/login", req.url);
+  const res = NextResponse.redirect(url);
 
   res.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,

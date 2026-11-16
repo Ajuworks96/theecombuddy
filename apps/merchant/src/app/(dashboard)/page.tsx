@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { getSession } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { getSession, clearSession } from "@/lib/session";
 import { medusaAdmin } from "@/lib/medusa-admin-client";
 import { formatCurrency, formatDate, formatRelativeTime } from "@/lib/formatters";
 import { Badge } from "@/components/badge";
@@ -27,6 +28,10 @@ export default async function OverviewPage() {
     try {
       stats = await medusaAdmin.getDashboardStats(session.token);
     } catch (err: any) {
+      if (err?.status === 401 || err?.message?.toLowerCase().includes("unauthorized")) {
+        await clearSession();
+        redirect("/login?expired=true");
+      }
       loadError = err?.message || "Failed to query Medusa admin backend";
     }
   }
@@ -34,9 +39,17 @@ export default async function OverviewPage() {
   if (loadError) {
     return (
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
-          <div className="font-semibold text-rose-900 mb-1">Backend Connection Error</div>
-          <p>{loadError}</p>
+        <div className="p-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="font-semibold text-rose-900 mb-1">Backend Connection Issue</div>
+            <p>{loadError}</p>
+          </div>
+          <Link
+            href="/api/auth/logout"
+            className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs whitespace-nowrap self-start sm:self-auto transition-colors"
+          >
+            Sign In Again
+          </Link>
         </div>
       </div>
     );

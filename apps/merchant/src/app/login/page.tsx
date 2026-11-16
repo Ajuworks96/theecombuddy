@@ -9,8 +9,9 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const from = searchParams.get("from") || "/";
+  const isExpired = searchParams.get("expired") === "true";
 
-  const [email, setEmail] = useState("admin@theecombuddy.local");
+  const [email, setEmail] = useState("admin@theecombuddy.com");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +46,13 @@ function LoginForm() {
 
   return (
     <div className="bg-[#111726] py-8 px-6 shadow-2xl rounded-2xl border border-slate-800 sm:px-10">
+      {isExpired && !error && (
+        <div className="mb-5 p-3 rounded-xl bg-amber-950/60 border border-amber-800/60 flex items-start gap-2.5 text-xs text-amber-300">
+          <AlertCircleIcon size={16} className="text-amber-400 shrink-0 mt-0.5" />
+          <span>Your session has expired. Please sign in again with your password.</span>
+        </div>
+      )}
+
       {error && (
         <div className="mb-5 p-3 rounded-xl bg-rose-950/60 border border-rose-800/60 flex items-start gap-2.5 text-xs text-rose-300">
           <AlertCircleIcon size={16} className="text-rose-400 shrink-0 mt-0.5" />
@@ -70,7 +78,7 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@theecombuddy.local"
+              placeholder="admin@theecombuddy.com"
               className="block w-full pl-9 pr-3 py-2 text-xs text-white bg-slate-900/80 border border-slate-700/80 rounded-lg placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
             />
           </div>

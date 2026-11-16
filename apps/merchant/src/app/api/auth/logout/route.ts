@@ -20,7 +20,8 @@ export async function POST() {
 }
 
 export async function GET(req: NextRequest) {
-  const url = new URL("/login", req.url);
+  const isExpired = req.nextUrl.searchParams.get("expired") === "true";
+  const url = new URL(isExpired ? "/login?expired=true" : "/login", req.url);
   const res = NextResponse.redirect(url);
 
   res.cookies.set(SESSION_COOKIE_NAME, "", {

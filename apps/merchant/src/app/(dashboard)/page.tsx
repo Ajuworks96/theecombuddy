@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession, clearSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import { medusaAdmin } from "@/lib/medusa-admin-client";
 import { formatCurrency, formatDate, formatRelativeTime } from "@/lib/formatters";
 import { Badge } from "@/components/badge";
@@ -29,8 +29,7 @@ export default async function OverviewPage() {
       stats = await medusaAdmin.getDashboardStats(session.token);
     } catch (err: any) {
       if (err?.status === 401 || err?.message?.toLowerCase().includes("unauthorized")) {
-        await clearSession();
-        redirect("/login?expired=true");
+        redirect("/api/auth/logout?expired=true");
       }
       loadError = err?.message || "Failed to query Medusa admin backend";
     }

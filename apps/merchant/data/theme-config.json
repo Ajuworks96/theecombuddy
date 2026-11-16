@@ -400,35 +400,30 @@
       "showCart": true,
       "menuItems": [
         {
-          "id": "nav_1",
+          "id": "nav_home",
+          "href": "/",
+          "label": "Home"
+        },
+        {
+          "id": "nav_products",
           "href": "/products",
-          "label": "Shop All"
+          "label": "Products"
         },
         {
-          "id": "nav_2",
-          "href": "/categories/electronics-audio",
-          "label": "Electronics"
+          "id": "nav_collections",
+          "href": "/collections",
+          "label": "Collections"
         },
         {
-          "id": "nav_3",
-          "href": "/categories/home-kitchen-living",
-          "label": "Home Living"
+          "id": "nav_offers",
+          "href": "/offers",
+          "badge": "SALE",
+          "label": "Offers"
         },
         {
-          "id": "nav_4",
-          "href": "/categories/health-ayurvedic-wellness",
-          "label": "Wellness"
-        },
-        {
-          "id": "nav_5",
-          "href": "/categories/apparel-ethnic-wear",
-          "label": "Apparel"
-        },
-        {
-          "id": "nav_6",
-          "href": "/collections/festive-specials",
-          "badge": "HOT",
-          "label": "Festive Deals"
+          "id": "nav_contact",
+          "href": "/contact",
+          "label": "Contacts"
         }
       ],
       "showSearch": true,
@@ -854,35 +849,30 @@
       "showCart": true,
       "menuItems": [
         {
-          "id": "nav_1",
+          "id": "nav_home",
+          "href": "/",
+          "label": "Home"
+        },
+        {
+          "id": "nav_products",
           "href": "/products",
-          "label": "Shop All"
+          "label": "Products"
         },
         {
-          "id": "nav_2",
-          "href": "/categories/electronics-audio",
-          "label": "Electronics"
+          "id": "nav_collections",
+          "href": "/collections",
+          "label": "Collections"
         },
         {
-          "id": "nav_3",
-          "href": "/categories/home-kitchen-living",
-          "label": "Home Living"
+          "id": "nav_offers",
+          "href": "/offers",
+          "badge": "SALE",
+          "label": "Offers"
         },
         {
-          "id": "nav_4",
-          "href": "/categories/health-ayurvedic-wellness",
-          "label": "Wellness"
-        },
-        {
-          "id": "nav_5",
-          "href": "/categories/apparel-ethnic-wear",
-          "label": "Apparel"
-        },
-        {
-          "id": "nav_6",
-          "href": "/collections/festive-specials",
-          "badge": "HOT",
-          "label": "Festive Deals"
+          "id": "nav_contact",
+          "href": "/contact",
+          "label": "Contacts"
         }
       ],
       "showSearch": true,

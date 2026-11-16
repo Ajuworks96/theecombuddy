@@ -15,6 +15,14 @@ interface HeaderProps {
   onOpenSearch?: () => void;
 }
 
+const DEFAULT_STORE_NAV_ITEMS = [
+  { id: "nav_home", href: "/", label: "Home" },
+  { id: "nav_products", href: "/products", label: "Products" },
+  { id: "nav_collections", href: "/collections", label: "Collections" },
+  { id: "nav_offers", href: "/offers", label: "Offers", badge: "SALE" },
+  { id: "nav_contact", href: "/contact", label: "Contacts" },
+];
+
 export const Header: React.FC<HeaderProps> = ({
   theme,
   regions = [],
@@ -30,6 +38,11 @@ export const Header: React.FC<HeaderProps> = ({
 
   const { announcement, identity, navigation } = theme;
   const showAnnouncement = announcement?.enabled && !announcementDismissed && announcement?.text;
+
+  // Use configured menu items if valid, otherwise fallback to standard clean store navigation
+  const navItems = (navigation?.menuItems && navigation.menuItems.length > 0)
+    ? navigation.menuItems
+    : DEFAULT_STORE_NAV_ITEMS;
 
   return (
     <header className="w-full sticky top-0 z-50 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-stone-200/80 transition-colors">
@@ -95,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Center: Desktop Navigation Links (Single-line, luxury tracking, never wraps) */}
           <nav className="hidden lg:flex items-center justify-center gap-4 xl:gap-7 2xl:gap-9 min-w-0">
-            {(navigation?.menuItems || []).map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.id}
                 href={item.href}

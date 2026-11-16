@@ -15,6 +15,14 @@ interface MobileNavDrawerProps {
   onOpenSearch?: () => void;
 }
 
+const DEFAULT_STORE_NAV_ITEMS = [
+  { id: "nav_home", href: "/", label: "Home" },
+  { id: "nav_products", href: "/products", label: "Products" },
+  { id: "nav_collections", href: "/collections", label: "Collections" },
+  { id: "nav_offers", href: "/offers", label: "Offers", badge: "SALE" },
+  { id: "nav_contact", href: "/contact", label: "Contacts" },
+];
+
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   isOpen,
   onClose,
@@ -49,6 +57,10 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const navItems = (theme.navigation?.menuItems && theme.navigation.menuItems.length > 0)
+    ? theme.navigation.menuItems
+    : DEFAULT_STORE_NAV_ITEMS;
 
   return (
     <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
@@ -105,7 +117,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
 
           {/* Navigation Items */}
           <nav className="mt-6 flex flex-col space-y-1">
-            {(theme.navigation?.menuItems || []).map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.id}
                 href={item.href}

@@ -62,12 +62,11 @@ export const DEFAULT_STOREFRONT_THEME: PublicPublishedTheme = {
   },
   navigation: {
     menuItems: [
-      { id: "nav_1", href: "/products", label: "Shop All" },
-      { id: "nav_2", href: "/categories/apparel-ethnic-wear", label: "Apparel" },
-      { id: "nav_3", href: "/categories/home-kitchen-living", label: "Living" },
-      { id: "nav_4", href: "/categories/electronics-audio", label: "Audio" },
-      { id: "nav_5", href: "/categories/health-ayurvedic-wellness", label: "Wellness" },
-      { id: "nav_6", href: "/collections/festive-specials", label: "Archive", badge: "NEW" },
+      { id: "nav_home", href: "/", label: "Home" },
+      { id: "nav_products", href: "/products", label: "Products" },
+      { id: "nav_collections", href: "/collections", label: "Collections" },
+      { id: "nav_offers", href: "/offers", label: "Offers", badge: "SALE" },
+      { id: "nav_contact", href: "/contact", label: "Contacts" },
     ],
     showSearch: true,
     showAccount: true,

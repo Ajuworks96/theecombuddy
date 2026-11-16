@@ -368,12 +368,11 @@ export function createDefaultThemeConfig(): ThemeConfig {
 
     navigation: {
       menuItems: [
-        { id: "nav_1", label: "Shop All", href: "/products" },
-        { id: "nav_2", label: "Apparel", href: "/categories/apparel-ethnic-wear" },
-        { id: "nav_3", label: "Living", href: "/categories/home-kitchen-living" },
-        { id: "nav_4", label: "Audio", href: "/categories/electronics-audio" },
-        { id: "nav_5", label: "Wellness", href: "/categories/health-ayurvedic-wellness" },
-        { id: "nav_6", label: "Archive", href: "/collections/festive-specials", badge: "NEW" },
+        { id: "nav_home", label: "Home", href: "/" },
+        { id: "nav_products", label: "Products", href: "/products" },
+        { id: "nav_collections", label: "Collections", href: "/collections" },
+        { id: "nav_offers", label: "Offers", href: "/offers", badge: "SALE" },
+        { id: "nav_contact", label: "Contacts", href: "/contact" },
       ],
       showSearch: true,
       showAccount: true,

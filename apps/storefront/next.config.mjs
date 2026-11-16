@@ -13,6 +13,14 @@ const nextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: '/contacts',
+        destination: '/contact',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

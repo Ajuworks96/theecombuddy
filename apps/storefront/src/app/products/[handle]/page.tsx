@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -9,6 +10,7 @@ import {
 } from "../../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
 import { ProductDetailClient } from "../../../components/ProductDetailClient";
+import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../../lib/region-helper";
 
 interface PageProps {
   params: Promise<{ handle: string }>;
@@ -58,13 +60,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductPage({ params }: PageProps) {
   const { handle } = await params;
+  const cookieStore = await cookies();
+  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
 
   // 1. Fetch Store regions
   const regions = await getStoreRegions();
-  const defaultRegion = regions.find((r) => r.currency_code === "inr") || regions[0];
+  const activeRegion = resolveActiveRegion(savedRegionId, regions);
 
   // 2. Fetch product details with regional pricing
-  const product = await getProductByHandle(handle, defaultRegion?.id);
+  const product = await getProductByHandle(handle, activeRegion?.id);
 
   if (!product) {
     notFound();
@@ -82,14 +86,14 @@ export default async function ProductPage({ params }: PageProps) {
     product.id,
     product.categories?.[0]?.id,
     product.collection_id || undefined,
-    defaultRegion?.id,
+    activeRegion?.id,
     4
   );
 
   // 6. Generate verified Schema.org Product Structured Data
   const primaryVariant = product.variants?.[0];
   const price = primaryVariant?.calculated_price?.calculated_amount ?? 0;
-  const currency = (defaultRegion?.currency_code || "inr").toUpperCase();
+  const currency = (activeRegion?.currency_code || "inr").toUpperCase();
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
   const productJsonLd = {
@@ -166,7 +170,7 @@ export default async function ProductPage({ params }: PageProps) {
         initialInventory={inventory}
         relatedProducts={relatedProducts}
         regions={regions}
-        initialRegion={defaultRegion}
+        initialRegion={activeRegion}
       />
     </>
   );

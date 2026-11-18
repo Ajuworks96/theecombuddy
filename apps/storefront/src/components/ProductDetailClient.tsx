@@ -14,6 +14,7 @@ import {
   type StoreVariant,
 } from "@the-ecom-buddy/ui";
 import { CartProvider, useCart } from "../context/CartContext";
+import { persistSelectedRegion } from "../lib/region-helper";
 
 interface ProductDetailClientProps {
   theme: PublicPublishedTheme;
@@ -59,14 +60,17 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
     updateItemQuantity,
     removeItem,
     isMutating,
+    updateCartRegion,
   } = useCart();
 
   const presetId = theme.presetId || "crescendo";
   const cardStyle = theme.styling?.cardStyle || "bordered";
 
-  // Handle region switch: reload product with new regional price
+  // Handle region switch: reload product with new regional price & persist selection
   const handleSelectRegion = async (reg: StoreRegion) => {
     setCurrentRegion(reg);
+    persistSelectedRegion(reg);
+    updateCartRegion(reg.id).catch(() => {});
     setIsUpdatingRegion(true);
 
     try {

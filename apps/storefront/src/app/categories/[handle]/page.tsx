@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -8,6 +9,7 @@ import {
   getProductsByCategory,
 } from "../../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
+import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../../lib/region-helper";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 interface PageProps {
@@ -55,6 +57,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CategoryPage({ params }: PageProps) {
   const { handle } = await params;
+  const cookieStore = await cookies();
+  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
 
   // 1. Fetch category
   const category = await getCategoryByHandle(handle);
@@ -69,12 +73,12 @@ export default async function CategoryPage({ params }: PageProps) {
     getPublishedTheme(),
   ]);
 
-  const defaultRegion = regions.find((r) => r.currency_code === "inr") || regions[0];
+  const activeRegion = resolveActiveRegion(savedRegionId, regions);
 
-  // 3. Fetch products in category
+  // 3. Fetch products in category with regional pricing
   const { products } = await getProductsByCategory(
     category.id,
-    defaultRegion?.id,
+    activeRegion?.id,
     100
   );
 
@@ -103,7 +107,7 @@ export default async function CategoryPage({ params }: PageProps) {
       products={products}
       categories={categories}
       regions={regions}
-      currentRegion={defaultRegion}
+      currentRegion={activeRegion}
       categoryPills={categoryPills}
     />
   );

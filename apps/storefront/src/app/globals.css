@@ -49,6 +49,17 @@ body {
   outline-offset: 2px;
 }
 
+/* Universal scrollbar hiding for horizontal rails (Windows, Chrome, Safari, Firefox, Edge) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

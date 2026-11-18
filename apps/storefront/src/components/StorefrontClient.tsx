@@ -10,6 +10,7 @@ import {
   type StoreRegion,
 } from "@the-ecom-buddy/ui";
 import { CartProvider, useCart } from "../context/CartContext";
+import { persistSelectedRegion } from "../lib/region-helper";
 
 interface StorefrontClientProps {
   theme: PublicPublishedTheme;
@@ -41,10 +42,13 @@ const StorefrontClientContent: React.FC<StorefrontClientProps> = ({
     updateItemQuantity,
     removeItem,
     isMutating,
+    updateCartRegion,
   } = useCart();
 
   const handleSelectRegion = async (region: StoreRegion) => {
     setCurrentRegion(region);
+    persistSelectedRegion(region);
+    updateCartRegion(region.id).catch(() => {});
     setIsLoadingProducts(true);
 
     try {

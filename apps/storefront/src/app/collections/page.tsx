@@ -1,14 +1,15 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
   getStoreCollections,
   getStoreProducts,
   getStoreCategories,
-  DEFAULT_INDIA_REGION_ID,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
+import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
 import { Header } from "@the-ecom-buddy/ui";
 import { Footer } from "@the-ecom-buddy/ui";
 import { ThemeRoot } from "@the-ecom-buddy/ui";
@@ -41,19 +42,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CollectionsDirectoryPage() {
-  const [theme, regions, collections, categories, products] = await Promise.all([
+  const cookieStore = await cookies();
+  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
+
+  const [theme, regions, collections, categories] = await Promise.all([
     getPublishedTheme(),
     getStoreRegions(),
     getStoreCollections(),
     getStoreCategories(),
-    getStoreProducts(DEFAULT_INDIA_REGION_ID, 24),
   ]);
 
+  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  const products = await getStoreProducts(activeRegion.id, 24);
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
-  const defaultRegion =
-    regions.find((r) => r.currency_code === "inr") ||
-    regions[0] ||
-    { id: DEFAULT_INDIA_REGION_ID, name: "India", currency_code: "inr" };
 
   return (
     <ThemeRoot theme={activeTheme}>
@@ -61,7 +62,7 @@ export default async function CollectionsDirectoryPage() {
         <Header
           theme={activeTheme}
           regions={regions}
-          currentRegion={defaultRegion}
+          currentRegion={activeRegion}
           cartItemCount={0}
         />
 

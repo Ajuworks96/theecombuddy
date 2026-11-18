@@ -1,12 +1,13 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
   getStoreCategories,
-  DEFAULT_INDIA_REGION_ID,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
+import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
 import { Header, Footer, ThemeRoot } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -56,17 +57,16 @@ const CATEGORY_IMAGES: Record<string, string> = {
 };
 
 export default async function CategoriesIndexPage() {
+  const cookieStore = await cookies();
+  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
+
   const [regions, categories, theme] = await Promise.all([
     getStoreRegions(),
     getStoreCategories(),
     getPublishedTheme(),
   ]);
 
-  const defaultRegion =
-    regions.find((r) => r.currency_code === "inr") ||
-    regions[0] ||
-    { id: DEFAULT_INDIA_REGION_ID, name: "India", currency_code: "inr" };
-
+  const activeRegion = resolveActiveRegion(savedRegionId, regions);
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
 
   return (
@@ -74,7 +74,7 @@ export default async function CategoriesIndexPage() {
       <Header
         theme={activeTheme}
         regions={regions}
-        currentRegion={defaultRegion}
+        currentRegion={activeRegion}
       />
 
       <main className="w-full min-h-[70vh] py-12 sm:py-16 bg-[var(--surface-base)]">

@@ -1,12 +1,13 @@
 import { Metadata } from "next";
+import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
   getStoreCategories,
   getStoreProducts,
-  DEFAULT_INDIA_REGION_ID,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
+import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -37,18 +38,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProductsPage() {
+  const cookieStore = await cookies();
+  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
+
   const [regions, categories, theme] = await Promise.all([
     getStoreRegions(),
     getStoreCategories(),
     getPublishedTheme(),
   ]);
 
-  const defaultRegion =
-    regions.find((r) => r.currency_code === "inr") ||
-    regions[0] ||
-    { id: DEFAULT_INDIA_REGION_ID, name: "India", currency_code: "inr" };
-
-  const products = await getStoreProducts(defaultRegion?.id, 100);
+  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  const products = await getStoreProducts(activeRegion.id, 100);
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
 
   const categoryPills = categories.map((c) => ({
@@ -72,7 +72,7 @@ export default async function ProductsPage() {
       products={products}
       categories={categories}
       regions={regions}
-      currentRegion={defaultRegion}
+      currentRegion={activeRegion}
       categoryPills={categoryPills}
     />
   );

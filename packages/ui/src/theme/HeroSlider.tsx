@@ -134,7 +134,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
       {/* Ambient Botanical Backdrop Canvas */}
       <section
-        className="w-full bg-[#415546] py-3 sm:py-6 px-3 sm:px-6 lg:px-8 relative overflow-hidden select-none"
+        className="w-full bg-[#415546] py-5 sm:py-8 lg:py-10 px-3 sm:px-6 lg:px-8 relative overflow-hidden select-none"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
@@ -364,72 +364,6 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
               ))}
             </div>
           )}
-        </div>
-
-        {/* Quick Access Editorial Category Rail (Zero Scrollbar - 100% Clean) */}
-        <div className="max-w-7xl mx-auto mt-4 sm:mt-6 bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-full border border-stone-200/70 py-2.5 px-4 sm:px-6 shadow-sm">
-          <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar scrollbar-none">
-            <div className="flex items-center gap-2 shrink-0 text-stone-500 text-xs uppercase tracking-[0.2em] font-bold pr-3 border-r border-stone-200">
-              <span className="w-2 h-2 rounded-full bg-[#27593B]" />
-              <span>Curations</span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0 overflow-x-auto no-scrollbar scrollbar-none py-0.5">
-              <a
-                href="/products"
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase text-stone-800 bg-stone-100/90 hover:bg-[#27593B] hover:text-white transition-all whitespace-nowrap shadow-2xs"
-              >
-                All Products
-              </a>
-              <a
-                href="/categories/home-kitchen-living"
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-all whitespace-nowrap"
-              >
-                Living & Decor
-              </a>
-              <a
-                href="/categories/apparel-ethnic-wear"
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-all whitespace-nowrap"
-              >
-                Heritage Apparel
-              </a>
-              <a
-                href="/categories/electronics-audio"
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-all whitespace-nowrap"
-              >
-                Studio Acoustics
-              </a>
-              <a
-                href="/categories/health-ayurvedic-wellness"
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-all whitespace-nowrap"
-              >
-                Ayurvedic Wellness
-              </a>
-              <a
-                href="/collections"
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-all whitespace-nowrap"
-              >
-                Collections
-              </a>
-              <a
-                href="/offers"
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase text-[#9E6E3E] bg-[#C28E5C]/15 border border-[#C28E5C]/30 hover:bg-[#C28E5C]/25 transition-all whitespace-nowrap flex items-center gap-1.5"
-              >
-                <span>Offers</span>
-                <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-[#C28E5C] text-white">
-                  SALE
-                </span>
-              </a>
-            </div>
-
-            <a
-              href="/products"
-              className="hidden lg:flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-semibold text-stone-600 hover:text-stone-950 transition-colors shrink-0 pl-3 border-l border-stone-200"
-            >
-              <span>Directory</span>
-              <span>→</span>
-            </a>
-          </div>
         </div>
       </section>
     </>

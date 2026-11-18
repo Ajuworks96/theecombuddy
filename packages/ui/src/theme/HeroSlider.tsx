@@ -175,7 +175,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
           </div>
 
           {/* Main 3-Column / Showcase Presentation Stage */}
-          <div className="relative z-10 px-6 sm:px-12 py-8 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 items-center min-h-[480px] lg:min-h-[520px]">
+          <div className="relative z-10 px-12 sm:px-16 lg:px-20 py-8 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 items-center min-h-[480px] lg:min-h-[520px]">
             
             {/* Left Column: Product Lead, Headline & Action */}
             <div className="md:col-span-4 flex flex-col justify-center items-start space-y-4 sm:space-y-6 text-left order-2 md:order-1">
@@ -316,11 +316,14 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
           {/* Minimalist Prev / Next Navigation Arrows */}
           {showArrows && count > 1 && (
-            <div className="absolute inset-y-0 left-0 right-0 pointer-events-none flex items-center justify-between px-3 sm:px-6">
+            <div className="absolute inset-y-0 left-0 right-0 z-30 pointer-events-none flex items-center justify-between px-2.5 sm:px-5">
               <button
                 type="button"
-                onClick={goToPrev}
-                className="pointer-events-auto w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md backdrop-blur-sm border border-stone-200/60 flex items-center justify-center transition-all hover:scale-105 active:scale-95 focus:outline-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goToPrev();
+                }}
+                className="pointer-events-auto cursor-pointer w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow-md backdrop-blur-sm border border-stone-200/70 flex items-center justify-center transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#27593B]/40"
                 aria-label="Previous slide"
               >
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -329,8 +332,11 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
               </button>
               <button
                 type="button"
-                onClick={goToNext}
-                className="pointer-events-auto w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md backdrop-blur-sm border border-stone-200/60 flex items-center justify-center transition-all hover:scale-105 active:scale-95 focus:outline-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goToNext();
+                }}
+                className="pointer-events-auto cursor-pointer w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow-md backdrop-blur-sm border border-stone-200/70 flex items-center justify-center transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#27593B]/40"
                 aria-label="Next slide"
               >
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -342,13 +348,13 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
           {/* Minimalist Slide Selector Dots at bottom */}
           {count > 1 && (
-            <div className="relative z-10 pb-6 flex items-center justify-center gap-2">
+            <div className="relative z-30 pb-6 flex items-center justify-center gap-2">
               {activeSlides.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  className={`transition-all duration-300 rounded-full ${
+                  className={`cursor-pointer transition-all duration-300 rounded-full ${
                     idx === currentIndex
                       ? "w-7 h-1.5 bg-[#27593B]"
                       : "w-2 h-1.5 bg-stone-300 hover:bg-stone-400"

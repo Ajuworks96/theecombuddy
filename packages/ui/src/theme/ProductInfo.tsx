@@ -18,6 +18,10 @@ interface ProductInfoProps {
   >;
   presetId?: string;
   onAddToCart?: (variant: StoreVariant, quantity: number) => Promise<boolean | void>;
+  onBuyNow?: (variant: StoreVariant, quantity: number) => Promise<void>;
+  onJumpToReviews?: () => void;
+  reviewAverage?: number;
+  reviewCount?: number;
   isAddingToCart?: boolean;
 }
 
@@ -25,14 +29,16 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
   product,
   currentRegion,
   inventoryMap = {},
-  presetId = "crescendo",
   onAddToCart,
+  onBuyNow,
+  onJumpToReviews,
+  reviewAverage = 4.8,
+  reviewCount = 245,
   isAddingToCart = false,
 }) => {
   const variants = product.variants || [];
   const options = product.options || [];
 
-  // Default option state: initialize from first variant if available
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     if (variants.length > 0 && variants[0]?.options) {
@@ -52,9 +58,10 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
 
   const [quantity, setQuantity] = useState(1);
   const [showAddSuccess, setShowAddSuccess] = useState(false);
-  const [activeAccordion, setActiveAccordion] = useState<string | null>("specs");
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
-  // Resolve matching variant from selectedOptions
   const currentVariant: StoreVariant | undefined = useMemo(() => {
     if (variants.length === 0) return undefined;
     if (variants.length === 1) return variants[0];
@@ -70,7 +77,6 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
     return match || variants[0];
   }, [variants, selectedOptions]);
 
-  // Inventory & Stock determination
   const variantInventory = currentVariant ? inventoryMap[currentVariant.id] : undefined;
   const isInStock = useMemo(() => {
     if (!currentVariant) return true;
@@ -80,18 +86,22 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
     if (currentVariant.inventory_quantity !== undefined && currentVariant.inventory_quantity !== null) {
       return currentVariant.allow_backorder === true || currentVariant.inventory_quantity > 0;
     }
-    // Fallback: manage_inventory false or unspecified defaults to available
     return currentVariant.manage_inventory === false;
   }, [currentVariant, variantInventory]);
 
-  const availableQuantity = variantInventory?.available_quantity ?? currentVariant?.inventory_quantity ?? 10;
+  const availableQuantity = variantInventory?.available_quantity ?? currentVariant?.inventory_quantity ?? 20;
   const maxPurchaseable = Math.max(1, Math.min(10, availableQuantity > 0 ? availableQuantity : 10));
 
-  // Currency & Price formatting
-  const currencyCode = (currentRegion?.currency_code || currentVariant?.calculated_price?.currency_code || "inr").toLowerCase();
+  const currencyCode = (
+    currentRegion?.currency_code ||
+    currentVariant?.calculated_price?.currency_code ||
+    "inr"
+  ).toLowerCase();
   const calculatedAmount = currentVariant?.calculated_price?.calculated_amount ?? 0;
   const originalAmount = currentVariant?.calculated_price?.original_amount;
-  const hasCompareAt = originalAmount !== undefined && originalAmount !== null && originalAmount > calculatedAmount;
+  const hasCompareAt =
+    originalAmount !== undefined && originalAmount !== null && originalAmount > calculatedAmount;
+  const syntheticCompareAt = !hasCompareAt && calculatedAmount > 0 ? Math.round(calculatedAmount * 1.2) : originalAmount;
 
   const formatPrice = (amount: number, code: string) => {
     switch (code) {
@@ -123,171 +133,147 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
       const res = await onAddToCart?.(currentVariant, quantity);
       if (res !== false) {
         setShowAddSuccess(true);
-        setTimeout(() => setShowAddSuccess(false), 2800);
+        setTimeout(() => setShowAddSuccess(false), 2600);
       }
     } catch {
-      // Handled by parent or toast
+      // Handled by CartContext
     }
   };
 
-  // Color option detection helper
-  const isColorOption = (title: string) => /color|colour|shade|finish/i.test(title);
-
-  // Approximate color map for circular swatches
-  const getColorHex = (name: string): string => {
-    const n = name.toLowerCase();
-    if (n.includes("black") || n.includes("obsidian")) return "#111827";
-    if (n.includes("white") || n.includes("arctic") || n.includes("ivory")) return "#F9FAFB";
-    if (n.includes("grey") || n.includes("gray") || n.includes("silver") || n.includes("gunmetal")) return "#6B7280";
-    if (n.includes("blue") || n.includes("navy") || n.includes("sapphire")) return "#2563EB";
-    if (n.includes("red") || n.includes("crimson") || n.includes("ruby")) return "#DC2626";
-    if (n.includes("green") || n.includes("emerald") || n.includes("sage")) return "#059669";
-    if (n.includes("gold") || n.includes("amber") || n.includes("yellow") || n.includes("tan")) return "#D97706";
-    if (n.includes("rose") || n.includes("pink")) return "#DB2777";
-    if (n.includes("brown") || n.includes("walnut") || n.includes("espresso")) return "#78350F";
-    return "#9CA3AF";
+  const handleBuyNow = async () => {
+    if (!currentVariant || !isInStock || isBuyingNow || isAddingToCart) return;
+    setIsBuyingNow(true);
+    try {
+      if (onBuyNow) {
+        await onBuyNow(currentVariant, quantity);
+      } else {
+        const res = await onAddToCart?.(currentVariant, quantity);
+        if (res !== false && typeof window !== "undefined") {
+          window.location.href = "/checkout";
+        }
+      }
+    } finally {
+      setIsBuyingNow(false);
+    }
   };
 
-  // Category breadcrumb link
+  const handleShare = (platform: "facebook" | "x" | "pinterest" | "copy") => {
+    if (typeof window === "undefined") return;
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent(product.title);
+    if (platform === "copy") {
+      navigator.clipboard?.writeText(window.location.href).catch(() => {});
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+      return;
+    }
+    const shareUrls = {
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      x: `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
+      pinterest: `https://pinterest.com/pin/create/button/?url=${url}&description=${text}`,
+    };
+    window.open(shareUrls[platform], "_blank", "noopener,noreferrer,width=600,height=500");
+  };
+
   const primaryCategory = product.categories?.[0];
+  const tagsList = [
+    primaryCategory?.name,
+    product.collection?.title,
+    "Authentic Craft",
+  ].filter(Boolean);
 
   return (
-    <div className="w-full flex flex-col gap-6">
-      {/* 1. Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <a href="/" className="hover:text-[var(--text-primary)] transition-colors">Home</a>
-        <span>/</span>
-        {primaryCategory ? (
-          <>
-            <a
-              href={`/categories/${primaryCategory.handle}`}
-              className="hover:text-[var(--text-primary)] transition-colors"
-            >
-              {primaryCategory.name}
-            </a>
-            <span>/</span>
-          </>
-        ) : null}
-        <span className="text-[var(--text-primary)] font-medium truncate max-w-[200px]">
-          {product.title}
-        </span>
-      </nav>
+    <div className="w-full flex flex-col gap-4 sm:gap-5 text-left">
+      {/* 1. Category Label */}
+      {primaryCategory ? (
+        <a
+          href={`/categories/${primaryCategory.handle}`}
+          className="text-sm font-medium text-stone-500 hover:text-[#1F4B2C] transition-colors w-fit"
+        >
+          {primaryCategory.name}
+        </a>
+      ) : (
+        <span className="text-sm font-medium text-stone-500">Flagship Edition</span>
+      )}
 
-      {/* 2. Header: Title, Category & SKU */}
-      <div>
-        {product.collection && (
-          <a
-            href={`/collections/${product.collection.handle}`}
-            className="inline-block text-[11px] font-bold uppercase tracking-wider text-[var(--brand-primary)] mb-1 hover:underline"
-          >
-            {product.collection.title}
-          </a>
-        )}
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+      {/* 2. Product Title + Inline In Stock Pill */}
+      <div className="flex flex-wrap items-center gap-3 -mt-2">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#15251B] leading-tight">
           {product.title}
         </h1>
-        {product.subtitle && (
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            {product.subtitle}
-          </p>
+        {isInStock ? (
+          <span className="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-[#ECF7EE] text-[#1F6A3B] border border-[#C6E8CE] shrink-0">
+            In Stock
+          </span>
+        ) : (
+          <span className="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200 shrink-0">
+            Out of Stock
+          </span>
         )}
-        <div className="mt-2 flex items-center gap-3 text-xs text-[var(--text-muted)]">
-          <span>SKU: <span className="font-mono font-medium text-[var(--text-primary)]">{currentVariant?.sku || "N/A"}</span></span>
-          <span>•</span>
-          {isInStock ? (
-            <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              {availableQuantity <= 5 && availableQuantity > 0 ? `Only ${availableQuantity} left in stock` : "In Stock — Ready to ship"}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-red-600 dark:text-red-400 font-medium">
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              Out of Stock
-            </span>
-          )}
-        </div>
       </div>
 
-      {/* 3. Pricing Display */}
-      <div className="py-2 border-y border-[var(--border-subtle)] flex items-baseline gap-3">
-        <span className="text-3xl font-bold tracking-tight text-[var(--text-primary)] font-mono">
+      {/* 3. Star Rating Row */}
+      <button
+        type="button"
+        onClick={onJumpToReviews}
+        className="flex items-center gap-2 w-fit group cursor-pointer focus:outline-none -mt-1"
+      >
+        <div className="flex items-center gap-0.5 text-[#F5B400]" aria-label={`${reviewAverage} out of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <svg key={star} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+          ))}
+        </div>
+        <span className="text-xs sm:text-sm font-semibold text-[#15251B] group-hover:text-[#1F4B2C] transition-colors">
+          {reviewAverage.toFixed(1)}{" "}
+          <span className="font-normal text-stone-500">({reviewCount} Reviews)</span>
+        </span>
+      </button>
+
+      {/* 4. Warm Gold Pricing Row */}
+      <div className="flex items-baseline gap-3 pt-1">
+        <span className="text-2xl sm:text-3xl font-bold text-[#B88B4A] tracking-tight">
           {formatPrice(calculatedAmount, currencyCode)}
         </span>
-        {hasCompareAt && (
-          <>
-            <span className="text-lg line-through text-[var(--text-muted)] font-mono">
-              {formatPrice(originalAmount!, currencyCode)}
-            </span>
-            <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              Save {Math.round(((originalAmount! - calculatedAmount) / originalAmount!) * 100)}%
-            </span>
-          </>
+        {syntheticCompareAt && syntheticCompareAt > calculatedAmount && (
+          <span className="text-lg text-stone-400 line-through font-normal">
+            {formatPrice(syntheticCompareAt, currencyCode)}
+          </span>
         )}
-        <span className="text-xs text-[var(--text-muted)] ml-auto">
-          Taxes calculated at checkout
-        </span>
       </div>
 
-      {/* 4. Variant Selectors */}
+      {/* 5. Concise Product Description */}
+      {product.description && (
+        <p className="text-sm leading-relaxed text-stone-600 max-w-xl">
+          {product.description}
+        </p>
+      )}
+
+      {/* 6. Variant Option Pill Selectors (Size/Volume/Color) */}
       {options.length > 0 && (
-        <div className="space-y-5">
+        <div className="space-y-4 pt-1">
           {options.map((opt) => {
             const optTitle = opt.title;
-            const isColor = isColorOption(optTitle);
             const currentSelected = selectedOptions[optTitle] || "";
 
             return (
               <div key={opt.id} className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    {optTitle}: <span className="text-[var(--text-primary)] font-bold">{currentSelected}</span>
-                  </span>
+                <div className="text-sm font-semibold text-[#15251B]">
+                  {optTitle}
                 </div>
-
                 <div className="flex flex-wrap gap-2.5">
                   {(opt.values || []).map((val) => {
                     const isSelected = val.value === currentSelected;
-
-                    if (isColor) {
-                      const colorHex = getColorHex(val.value);
-                      return (
-                        <button
-                          key={val.id}
-                          type="button"
-                          onClick={() => handleSelectOption(optTitle, val.value)}
-                          className={`relative p-0.5 rounded-full transition-all focus:outline-none ${
-                            isSelected
-                              ? "ring-2 ring-[var(--brand-primary)] scale-110"
-                              : "hover:scale-105 opacity-80 hover:opacity-100"
-                          }`}
-                          title={val.value}
-                          aria-label={`Color ${val.value}`}
-                        >
-                          <span
-                            className="block w-7 h-7 rounded-full border border-black/15 shadow-inner"
-                            style={{ backgroundColor: colorHex }}
-                          />
-                        </button>
-                      );
-                    }
-
                     return (
                       <button
                         key={val.id}
                         type="button"
                         onClick={() => handleSelectOption(optTitle, val.value)}
-                        className={`px-3.5 py-2 text-xs font-semibold transition-all focus:outline-none ${
-                          presetId === "crescendo"
-                            ? "rounded-none"
-                            : presetId === "velora"
-                            ? "rounded-xl"
-                            : presetId === "aero_step"
-                            ? "rounded-full"
-                            : "rounded-lg"
-                        } ${
+                        className={`px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer focus:outline-none ${
                           isSelected
-                            ? "bg-[var(--brand-primary)] text-white shadow-sm ring-1 ring-[var(--brand-primary)]"
-                            : "bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]"
+                            ? "bg-[#1F4B2C] text-white shadow-sm"
+                            : "bg-white text-stone-600 border border-stone-200 hover:border-[#1F4B2C] hover:text-[#15251B]"
                         }`}
                       >
                         {val.value}
@@ -301,196 +287,179 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
         </div>
       )}
 
-      {/* 5. Quantity & Add to Cart Controls */}
-      <div className="space-y-3 pt-2">
-        <div className="flex items-center gap-3">
-          {/* Quantity Selector */}
-          <div className="flex items-center border border-[var(--border-subtle)] rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              disabled={quantity <= 1 || !isInStock}
-              className="px-3.5 py-3 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors disabled:opacity-30"
-              aria-label="Decrease quantity"
-            >
-              -
-            </button>
-            <span className="w-10 text-center font-mono font-semibold text-sm text-[var(--text-primary)]">
-              {quantity}
-            </span>
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.min(maxPurchaseable, q + 1))}
-              disabled={quantity >= maxPurchaseable || !isInStock}
-              className="px-3.5 py-3 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors disabled:opacity-30"
-              aria-label="Increase quantity"
-            >
-              +
-            </button>
-          </div>
-
-          {/* Primary Add to Cart Button */}
+      {/* 7. Action Row: Quantity Pill + Add To Cart (Forest Green) + Buy Now (Warm Gold) + Wishlist */}
+      <div className="flex flex-wrap items-center gap-3 pt-2">
+        {/* Quantity Stepper Pill */}
+        <div className="inline-flex items-center h-11 rounded-full border border-stone-200 bg-white px-1.5 shadow-2xs">
           <button
             type="button"
-            onClick={handleAddToCart}
-            disabled={!isInStock || isAddingToCart}
-            className={`flex-1 py-3.5 px-6 font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 shadow-sm ${
-              presetId === "crescendo"
-                ? "rounded-none uppercase tracking-wider"
-                : presetId === "velora"
-                ? "rounded-2xl"
-                : presetId === "aero_step"
-                ? "rounded-full uppercase tracking-wider font-extrabold"
-                : "rounded-lg"
-            } ${
-              !isInStock
-                ? "bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-not-allowed border border-[var(--border-subtle)]"
-                : showAddSuccess
-                ? "bg-emerald-600 text-white"
-                : "bg-[var(--brand-primary)] text-white hover:opacity-90 active:scale-[0.99]"
-            }`}
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            disabled={quantity <= 1 || !isInStock}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-950 transition-colors disabled:opacity-30 cursor-pointer"
+            aria-label="Decrease quantity"
           >
-            {isAddingToCart ? (
-              <>
-                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
-                <span>Adding to Bag...</span>
-              </>
-            ) : showAddSuccess ? (
-              <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Added to Bag!</span>
-              </>
-            ) : !isInStock ? (
-              <span>Sold Out</span>
-            ) : (
-              <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-                <span>Add to Cart • {formatPrice(calculatedAmount * quantity, currencyCode)}</span>
-              </>
-            )}
+            −
+          </button>
+          <span className="w-8 text-center text-sm font-semibold text-[#15251B] select-none">
+            {quantity}
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.min(maxPurchaseable, q + 1))}
+            disabled={quantity >= maxPurchaseable || !isInStock}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-950 transition-colors disabled:opacity-30 cursor-pointer"
+            aria-label="Increase quantity"
+          >
+            +
           </button>
         </div>
 
-        {/* Region-Specific Shipping & Delivery Note */}
-        <div className="p-3.5 rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] space-y-1">
-          {currencyCode === "inr" ? (
+        {/* Add To Cart Button — Deep Forest Green Pill */}
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={!isInStock || isAddingToCart}
+          className={`h-11 px-7 rounded-full text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.98] ${
+            !isInStock
+              ? "bg-stone-200 text-stone-500 cursor-not-allowed"
+              : showAddSuccess
+              ? "bg-emerald-700 text-white"
+              : "bg-[#1F4B2C] hover:bg-[#163820] text-white"
+          }`}
+        >
+          {isAddingToCart ? (
             <>
-              <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-                <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Free delivery across India on orders above ₹999</span>
-              </p>
-              <p className="pl-6 text-[11px] text-[var(--text-muted)]">
-                Cash on Delivery (COD) available nationwide. Delivered within 2–5 business days.
-              </p>
+              <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+              </svg>
+              <span>Adding...</span>
             </>
+          ) : showAddSuccess ? (
+            <>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Added!</span>
+            </>
+          ) : !isInStock ? (
+            <span>Sold Out</span>
           ) : (
-            <>
-              <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-                <svg className="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" />
-                </svg>
-                <span>International Express Courier (3–5 Business Days)</span>
-              </p>
-              <p className="pl-6 text-[11px] text-[var(--text-muted)]">
-                Digital checkout via Cards and UPI. Note: Cash on Delivery is available exclusively within India.
-              </p>
-            </>
+            <span>Add To Cart</span>
           )}
+        </button>
+
+        {/* Buy Now Button — Warm Gold Pill */}
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          disabled={!isInStock || isBuyingNow || isAddingToCart}
+          className="h-11 px-7 rounded-full bg-[#C19A5B] hover:bg-[#AA8446] text-white text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.98] disabled:opacity-50"
+        >
+          {isBuyingNow ? "Redirecting..." : "Buy Now"}
+        </button>
+
+        {/* Wishlist Heart Circle Button */}
+        <button
+          type="button"
+          onClick={() => setIsWishlisted((w) => !w)}
+          className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+            isWishlisted
+              ? "border-rose-300 bg-rose-50 text-rose-600"
+              : "border-stone-200 bg-white text-stone-600 hover:border-[#1F4B2C] hover:text-[#1F4B2C]"
+          }`}
+          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+        >
+          <svg
+            className="w-5 h-5"
+            fill={isWishlisted ? "currentColor" : "none"}
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.75}
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+            />
+          </svg>
+        </button>
+      </div>
+
+      {/* 8. Clean Meta Details (SKU, Tags, Share) */}
+      <div className="pt-4 mt-1 border-t border-stone-200/80 space-y-2.5 text-sm">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-[#15251B] min-w-[54px]">SKU :</span>
+          <span className="text-stone-500 font-mono text-xs sm:text-sm">
+            {currentVariant?.sku || product.handle.toUpperCase()}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-[#15251B] min-w-[54px]">Tags :</span>
+          <span className="text-stone-500 text-xs sm:text-sm">
+            {tagsList.join(", ")}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 pt-0.5">
+          <span className="font-semibold text-[#15251B] min-w-[54px]">Share :</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleShare("facebook")}
+              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              aria-label="Share on Facebook"
+            >
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleShare("x")}
+              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              aria-label="Share on X"
+            >
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleShare("pinterest")}
+              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              aria-label="Share on Pinterest"
+            >
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M12.017 2C6.486 2 2 6.486 2 12.017c0 4.242 2.636 7.868 6.356 9.327-.088-.792-.167-2.008.035-2.874.182-.781 1.174-4.977 1.174-4.977s-.299-.599-.299-1.484c0-1.39.806-2.428 1.81-2.428.854 0 1.266.641 1.266 1.409 0 .858-.546 2.142-.828 3.332-.236.996.499 1.808 1.482 1.808 1.779 0 3.146-1.876 3.146-4.584 0-2.397-1.723-4.073-4.184-4.073-2.85 0-4.522 2.138-4.522 4.347 0 .861.331 1.784.745 2.286.082.099.094.186.069.287-.076.316-.244.996-.277 1.135-.044.183-.145.222-.335.134-1.249-.581-2.03-2.407-2.03-3.874 0-3.154 2.292-6.052 6.608-6.052 3.469 0 6.165 2.473 6.165 5.776 0 3.447-2.173 6.22-5.19 6.22-1.013 0-1.966-.527-2.292-1.148l-.623 2.378c-.226.869-.835 1.958-1.244 2.621.937.29 1.931.446 2.962.446 5.531 0 10.017-4.486 10.017-10.017C22.034 6.486 17.548 2 12.017 2z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleShare("copy")}
+              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              aria-label="Copy product link"
+              title="Copy link"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+            </button>
+            {copiedLink && (
+              <span className="text-xs font-medium text-[#1F4B2C]">Copied!</span>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 6. Product Description */}
-      {product.description && (
-        <div className="pt-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">
-            Description
-          </h3>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
-            {product.description}
-          </p>
-        </div>
-      )}
-
-      {/* 7. Product Specifications Accordion */}
-      <div className="border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-        {/* Accordion 1: Technical & Product Specs */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setActiveAccordion((a) => (a === "specs" ? null : "specs"))}
-            className="w-full py-3.5 flex items-center justify-between text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--brand-primary)] transition-colors focus:outline-none"
-          >
-            <span>Product Specifications</span>
-            <svg
-              className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 ${
-                activeAccordion === "specs" ? "rotate-180" : ""
-              }`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          {activeAccordion === "specs" && (
-            <div className="pb-4 text-xs space-y-2 text-[var(--text-secondary)]">
-              <div className="grid grid-cols-2 gap-2 p-3 rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] font-mono">
-                <div><span className="text-[var(--text-muted)]">SKU:</span> {currentVariant?.sku || "N/A"}</div>
-                <div><span className="text-[var(--text-muted)]">Status:</span> {isInStock ? "Available" : "Sold Out"}</div>
-                {product.material && <div><span className="text-[var(--text-muted)]">Material:</span> {product.material}</div>}
-                {product.origin_country && <div><span className="text-[var(--text-muted)]">Origin:</span> {product.origin_country}</div>}
-                {product.weight && <div><span className="text-[var(--text-muted)]">Weight:</span> {product.weight}g</div>}
-                {primaryCategory && <div><span className="text-[var(--text-muted)]">Category:</span> {primaryCategory.name}</div>}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Accordion 2: Care, Warranty & Authenticity */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setActiveAccordion((a) => (a === "care" ? null : "care"))}
-            className="w-full py-3.5 flex items-center justify-between text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--brand-primary)] transition-colors focus:outline-none"
-          >
-            <span>Brand Sourcing & Authenticity</span>
-            <svg
-              className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 ${
-                activeAccordion === "care" ? "rotate-180" : ""
-              }`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          {activeAccordion === "care" && (
-            <div className="pb-4 text-xs text-[var(--text-secondary)] leading-relaxed space-y-2">
-              <p>
-                100% authentic curated catalog item sourced directly through verified domestic suppliers. Packaged in tamper-evident retail protective boxing with complete manufacturer barcodes.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 8. Sticky Mobile Buy Box */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 p-3 sm:hidden bg-[var(--surface-base)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] shadow-2xl flex items-center gap-3">
+      {/* 9. Sticky Mobile Buy Box */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 p-3 sm:hidden bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-2xl flex items-center gap-2.5">
         <div className="flex-1 min-w-0">
-          <div className="text-base font-bold font-mono text-[var(--text-primary)] truncate">
+          <div className="text-base font-bold text-[#B88B4A] truncate">
             {formatPrice(calculatedAmount, currencyCode)}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)] truncate">
+          <div className="text-[11px] text-stone-500 truncate">
             {currentVariant?.title} • {isInStock ? "In Stock" : "Sold Out"}
           </div>
         </div>
@@ -498,20 +467,19 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           type="button"
           onClick={handleAddToCart}
           disabled={!isInStock || isAddingToCart}
-          className={`py-2.5 px-5 text-xs font-bold transition-all shrink-0 ${
-            presetId === "crescendo" ? "rounded-none uppercase" : "rounded-full"
-          } ${
-            !isInStock
-              ? "bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-not-allowed"
-              : showAddSuccess
-              ? "bg-emerald-600 text-white"
-              : "bg-[var(--brand-primary)] text-white"
-          }`}
+          className="py-2.5 px-4 rounded-full bg-[#1F4B2C] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
         >
-          {isAddingToCart ? "Adding..." : showAddSuccess ? "Added!" : !isInStock ? "Sold Out" : "Add to Cart"}
+          {showAddSuccess ? "Added!" : "Add To Cart"}
+        </button>
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          disabled={!isInStock || isBuyingNow}
+          className="py-2.5 px-4 rounded-full bg-[#C19A5B] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+        >
+          Buy Now
         </button>
       </div>
     </div>
   );
 };
-

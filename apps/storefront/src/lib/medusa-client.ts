@@ -317,6 +317,69 @@ export async function getProductByHandle(
   return null;
 }
 
+export interface ProductReviewItem {
+  id: string;
+  product_id: string;
+  product_handle?: string | null;
+  product_title?: string | null;
+  author_name: string;
+  rating: number;
+  headline: string;
+  body: string;
+  photos: string[];
+  is_verified: boolean;
+  status: string;
+  created_at: string;
+}
+
+export interface ProductReviewSummary {
+  average_rating: number;
+  total_count: number;
+  breakdown: Record<number, { count: number; percentage: number }>;
+}
+
+const EMPTY_REVIEW_SUMMARY: ProductReviewSummary = {
+  average_rating: 0,
+  total_count: 0,
+  breakdown: {
+    5: { count: 0, percentage: 0 },
+    4: { count: 0, percentage: 0 },
+    3: { count: 0, percentage: 0 },
+    2: { count: 0, percentage: 0 },
+    1: { count: 0, percentage: 0 },
+  },
+};
+
+/**
+ * Fetch genuine published customer reviews for a product from Medusa backend
+ */
+export async function getProductReviews(
+  productId: string
+): Promise<{ reviews: ProductReviewItem[]; summary: ProductReviewSummary }> {
+  try {
+    const res = await fetch(
+      `${MEDUSA_BACKEND_URL}/store/reviews?product_id=${encodeURIComponent(productId)}`,
+      {
+        headers: defaultHeaders,
+        cache: "no-store",
+      }
+    );
+
+    if (!res.ok) {
+      return { reviews: [], summary: EMPTY_REVIEW_SUMMARY };
+    }
+
+    const json = await res.json();
+    return {
+      reviews: Array.isArray(json.reviews) ? json.reviews : [],
+      summary: json.summary || EMPTY_REVIEW_SUMMARY,
+    };
+  } catch (err: any) {
+    console.warn("[Storefront] Failed to load product reviews:", err?.message);
+    return { reviews: [], summary: EMPTY_REVIEW_SUMMARY };
+  }
+}
+
 /**
  * Query real-time inventory levels for a product's variants
  */

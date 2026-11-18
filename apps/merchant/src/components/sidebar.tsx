@@ -18,6 +18,7 @@ import {
   SettingsIcon,
   LogOutIcon,
   PackageIcon,
+  ReviewsIcon,
 } from "./icons";
 import { merchantConfig } from "../config/merchant.config";
 
@@ -98,6 +99,7 @@ export function Sidebar({ userEmail = "admin@theecombuddy.com" }: SidebarProps) 
     {
       title: "Marketing & Growth",
       items: [
+        { label: "Reviews", href: "/reviews", icon: ReviewsIcon, isImplemented: true },
         { label: "Discounts", href: "/discounts", icon: DiscountsIcon },
         { label: "Global Selling", href: "/global-selling", icon: GlobeIcon },
       ],

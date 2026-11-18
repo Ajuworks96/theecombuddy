@@ -15,6 +15,7 @@ import {
 } from "@the-ecom-buddy/ui";
 import { CartProvider, useCart } from "../context/CartContext";
 import { persistSelectedRegion } from "../lib/region-helper";
+import type { ProductReviewItem, ProductReviewSummary } from "../lib/medusa-client";
 
 interface ProductDetailClientProps {
   theme: PublicPublishedTheme;
@@ -29,64 +30,47 @@ interface ProductDetailClientProps {
       sku: string;
     }
   >;
+  initialReviews?: ProductReviewItem[];
+  initialReviewSummary?: ProductReviewSummary;
   relatedProducts: StoreProduct[];
   regions: StoreRegion[];
   initialRegion?: StoreRegion;
 }
 
-interface CustomerReview {
-  id: string;
-  author: string;
-  avatar: string;
-  verified: boolean;
-  dateLabel: string;
-  timestamp: number;
-  rating: number;
-  headline: string;
-  body: string;
-  photos?: string[];
-}
+const EMPTY_SUMMARY: ProductReviewSummary = {
+  average_rating: 0,
+  total_count: 0,
+  breakdown: {
+    5: { count: 0, percentage: 0 },
+    4: { count: 0, percentage: 0 },
+    3: { count: 0, percentage: 0 },
+    2: { count: 0, percentage: 0 },
+    1: { count: 0, percentage: 0 },
+  },
+};
 
-const DEFAULT_REVIEWS: CustomerReview[] = [
-  {
-    id: "rev_1",
-    author: "Ananya Nair",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
-    verified: true,
-    dateLabel: "2 weeks ago",
-    timestamp: 3,
-    rating: 5,
-    headline: "Absolutely love this product!",
-    body: "The craftsmanship and packaging immediately feel boutique-grade. Delivery arrived in 3 days with protective eco-friendly wrapping, and the finish exceeded every expectation.",
-  },
-  {
-    id: "rev_2",
-    author: "Meera Krishnan",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&q=80",
-    verified: true,
-    dateLabel: "1 month ago",
-    timestamp: 2,
-    rating: 5,
-    headline: "Perfect addition to my daily routine!",
-    body: "Clean formulation, thoughtful details, and genuine quality. I have already ordered a second one as a gift for my sister — checkout and tracking were seamless.",
-  },
-  {
-    id: "rev_3",
-    author: "Rohan Varma",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
-    verified: true,
-    dateLabel: "2 months ago",
-    timestamp: 1,
-    rating: 4,
-    headline: "Premium build and fast shipping",
-    body: "Really impressed by the attention to detail and authentic finish. Multi-currency pricing made ordering from abroad super transparent with zero surprises.",
-  },
-];
+function formatRelativeDate(isoDate: string): string {
+  const created = new Date(isoDate).getTime();
+  if (Number.isNaN(created)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - created) / 1000));
+  if (diffSec < 60) return "Just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 30) return `${diffDay} day${diffDay === 1 ? "" : "s"} ago`;
+  const diffMonth = Math.floor(diffDay / 30);
+  if (diffMonth < 12) return `${diffMonth} month${diffMonth === 1 ? "" : "s"} ago`;
+  return new Date(isoDate).toLocaleDateString();
+}
 
 const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
   theme,
   initialProduct,
   initialInventory,
+  initialReviews = [],
+  initialReviewSummary = EMPTY_SUMMARY,
   relatedProducts = [],
   regions = [],
   initialRegion,
@@ -98,20 +82,19 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
   const [inventoryMap] = useState(initialInventory);
   const [isUpdatingRegion, setIsUpdatingRegion] = useState(false);
 
-  // Tabs & Reviews State
+  // Genuine Database Reviews State
   const [activeTab, setActiveTab] = useState<"description" | "additional" | "review">("review");
   const [reviewSort, setReviewSort] = useState<"newest" | "highest" | "lowest">("newest");
-  const [reviews, setReviews] = useState<CustomerReview[]>(() => {
-    const prodPhotos = (initialProduct.images || [])
-      .map((i) => i.url)
-      .filter(Boolean)
-      .slice(0, 3);
-    return DEFAULT_REVIEWS.map((r, idx) =>
-      idx === 0 && prodPhotos.length > 0 ? { ...r, photos: prodPhotos } : r
-    );
-  });
+  const [reviews, setReviews] = useState<ProductReviewItem[]>(initialReviews);
+  const [reviewSummary, setReviewSummary] = useState<ProductReviewSummary>(initialReviewSummary);
+
+  // Interactive Review Form State
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewSuccess, setReviewSuccess] = useState(false);
   const [newReviewName, setNewReviewName] = useState("");
+  const [newReviewEmail, setNewReviewEmail] = useState("");
   const [newReviewRating, setNewReviewRating] = useState(5);
   const [newReviewHeadline, setNewReviewHeadline] = useState("");
   const [newReviewBody, setNewReviewBody] = useState("");
@@ -186,33 +169,72 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
     tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const refreshLiveReviews = async () => {
+    try {
+      const res = await fetch(
+        `/api/medusa/store/reviews?product_id=${encodeURIComponent(product.id)}`,
+        { cache: "no-store" }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.reviews)) setReviews(json.reviews);
+        if (json.summary) setReviewSummary(json.summary);
+      }
+    } catch {}
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReviewName.trim() || !newReviewHeadline.trim() || !newReviewBody.trim()) return;
-    const entry: CustomerReview = {
-      id: `rev_${Date.now()}`,
-      author: newReviewName.trim(),
-      avatar: "",
-      verified: true,
-      dateLabel: "Just now",
-      timestamp: Date.now(),
-      rating: newReviewRating,
-      headline: newReviewHeadline.trim(),
-      body: newReviewBody.trim(),
-    };
-    setReviews((prev) => [entry, ...prev]);
-    setNewReviewName("");
-    setNewReviewHeadline("");
-    setNewReviewBody("");
-    setNewReviewRating(5);
-    setShowReviewForm(false);
+
+    setSubmittingReview(true);
+    setReviewError(null);
+    setReviewSuccess(false);
+
+    try {
+      const res = await fetch("/api/medusa/store/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: product.id,
+          product_handle: product.handle,
+          product_title: product.title,
+          author_name: newReviewName.trim(),
+          author_email: newReviewEmail.trim() || undefined,
+          rating: newReviewRating,
+          headline: newReviewHeadline.trim(),
+          body: newReviewBody.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || "Could not submit review");
+      }
+
+      await refreshLiveReviews();
+      setNewReviewName("");
+      setNewReviewEmail("");
+      setNewReviewHeadline("");
+      setNewReviewBody("");
+      setNewReviewRating(5);
+      setShowReviewForm(false);
+      setReviewSuccess(true);
+      setTimeout(() => setReviewSuccess(false), 3500);
+    } catch (err: any) {
+      setReviewError(err?.message || "Failed to save your review. Please try again.");
+    } finally {
+      setSubmittingReview(false);
+    }
   };
 
   const sortedReviews = useMemo(() => {
     const copy = [...reviews];
     if (reviewSort === "highest") return copy.sort((a, b) => b.rating - a.rating);
     if (reviewSort === "lowest") return copy.sort((a, b) => a.rating - b.rating);
-    return copy.sort((a, b) => b.timestamp - a.timestamp);
+    return copy.sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
   }, [reviews, reviewSort]);
 
   const currencyCode = (currentRegion?.currency_code || "inr").toLowerCase();
@@ -235,13 +257,12 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
     }
   };
 
-  const ratingBars = [
-    { label: "5 Star", pct: 82 },
-    { label: "4 Star", pct: 12 },
-    { label: "3 Star", pct: 4 },
-    { label: "2 Star", pct: 1.5 },
-    { label: "1 Star", pct: 0.5 },
-  ];
+  const ratingBars = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    label: `${star} Star`,
+    count: reviewSummary.breakdown?.[star]?.count ?? 0,
+    pct: reviewSummary.breakdown?.[star]?.percentage ?? 0,
+  }));
 
   return (
     <ThemeRoot theme={theme}>
@@ -266,9 +287,8 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
           </div>
         )}
 
-        {/* Boutique Centered Page Banner (Matches Reference Image) */}
+        {/* Boutique Centered Page Banner */}
         <section className="relative w-full bg-[#F6F7F4] border-b border-stone-200/70 py-8 sm:py-11 px-4 overflow-hidden">
-          {/* Subtle decorative dotted clusters */}
           <div
             className="hidden sm:block absolute top-3 left-[15%] w-24 h-12 opacity-25 pointer-events-none"
             style={{
@@ -311,7 +331,6 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 pb-24 sm:pb-16">
           {/* 1. Dual Column Boutique Showcase */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left Column: Image Gallery */}
             <div className="lg:col-span-6">
               <ProductGallery
                 images={product.images || []}
@@ -322,7 +341,6 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
               />
             </div>
 
-            {/* Right Column: Product Info & Actions */}
             <div className="lg:col-span-6 lg:sticky lg:top-24">
               <ProductInfo
                 product={product}
@@ -332,8 +350,8 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                 onAddToCart={handleAddToCart}
                 onBuyNow={handleBuyNow}
                 onJumpToReviews={handleJumpToReviews}
-                reviewAverage={4.8}
-                reviewCount={242 + reviews.length}
+                reviewAverage={reviewSummary.average_rating}
+                reviewCount={reviewSummary.total_count}
                 isAddingToCart={isAdding}
               />
             </div>
@@ -345,7 +363,13 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
               {[
                 { id: "description" as const, label: "Description" },
                 { id: "additional" as const, label: "Additional Information" },
-                { id: "review" as const, label: "Review" },
+                {
+                  id: "review" as const,
+                  label:
+                    reviewSummary.total_count > 0
+                      ? `Review (${reviewSummary.total_count})`
+                      : "Review",
+                },
               ].map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -439,40 +463,54 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                 </div>
               )}
 
-              {/* TAB 3: Review (Directly Matching Reference Image) */}
+              {/* TAB 3: 100% Genuine Database Reviews */}
               {activeTab === "review" && (
                 <div className="space-y-10">
                   {/* Rating Summary Row */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-8 border-b border-stone-200">
-                    {/* Left Big Score */}
                     <div className="md:col-span-4 flex flex-col items-center justify-center text-center md:border-r md:border-stone-200 md:pr-8">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-4xl sm:text-5xl font-bold text-[#15251B]">4.8</span>
+                        <span className="text-4xl sm:text-5xl font-bold text-[#15251B]">
+                          {reviewSummary.average_rating.toFixed(1)}
+                        </span>
                         <span className="text-sm text-stone-500 font-medium">out of 5</span>
                       </div>
-                      <div className="mt-2 flex items-center gap-1 text-[#F5B400]">
+                      <div className="mt-2 flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((s) => (
-                          <svg key={s} className="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                          <svg
+                            key={s}
+                            className={`w-5 h-5 fill-current ${
+                              reviewSummary.total_count > 0 &&
+                              s <= Math.round(reviewSummary.average_rating)
+                                ? "text-[#F5B400]"
+                                : "text-stone-200"
+                            }`}
+                            viewBox="0 0 20 20"
+                          >
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                           </svg>
                         ))}
                       </div>
                       <span className="mt-1.5 text-xs text-stone-500">
-                        ({242 + reviews.length} Reviews)
+                        ({reviewSummary.total_count}{" "}
+                        {reviewSummary.total_count === 1 ? "Review" : "Reviews"})
                       </span>
                     </div>
 
-                    {/* Right Horizontal Gold Rating Bars */}
+                    {/* Real Calculated Horizontal Star Bars */}
                     <div className="md:col-span-8 space-y-2.5 max-w-xl w-full mx-auto">
                       {ratingBars.map((bar) => (
                         <div key={bar.label} className="flex items-center gap-4 text-xs sm:text-sm">
                           <span className="w-14 text-stone-600 font-medium shrink-0">{bar.label}</span>
                           <div className="flex-1 h-2 rounded-full bg-stone-200/80 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#F5B400]"
+                              className="h-full rounded-full bg-[#F5B400] transition-all duration-500"
                               style={{ width: `${bar.pct}%` }}
                             />
                           </div>
+                          <span className="w-8 text-right text-xs text-stone-400 font-mono">
+                            {bar.count}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -483,7 +521,9 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                     <div>
                       <h3 className="text-lg font-bold text-[#15251B]">Review List</h3>
                       <p className="text-xs text-stone-500 mt-0.5">
-                        Showing 1–{sortedReviews.length} of {242 + reviews.length} verified reviews
+                        {sortedReviews.length === 0
+                          ? "No published reviews yet for this product."
+                          : `Showing 1–${sortedReviews.length} of ${reviewSummary.total_count} genuine reviews`}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -494,35 +534,56 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                       >
                         {showReviewForm ? "Cancel" : "Write a Review"}
                       </button>
-                      <div className="flex items-center gap-2 text-xs text-stone-500">
-                        <span>Sort by :</span>
-                        <select
-                          value={reviewSort}
-                          onChange={(e) => setReviewSort(e.target.value as any)}
-                          className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#15251B] focus:outline-none focus:border-[#1F4B2C]"
-                        >
-                          <option value="newest">Newest</option>
-                          <option value="highest">Highest Rated</option>
-                          <option value="lowest">Lowest Rated</option>
-                        </select>
-                      </div>
+                      {sortedReviews.length > 1 && (
+                        <div className="flex items-center gap-2 text-xs text-stone-500">
+                          <span>Sort by :</span>
+                          <select
+                            value={reviewSort}
+                            onChange={(e) => setReviewSort(e.target.value as any)}
+                            className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#15251B] focus:outline-none focus:border-[#1F4B2C]"
+                          >
+                            <option value="newest">Newest</option>
+                            <option value="highest">Highest Rated</option>
+                            <option value="lowest">Lowest Rated</option>
+                          </select>
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* Interactive Write a Review Box */}
+                  {reviewSuccess && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+                      Thank you! Your review has been published directly to the store.
+                    </div>
+                  )}
+
+                  {reviewError && (
+                    <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                      {reviewError}
+                    </div>
+                  )}
+
+                  {/* Interactive Write a Review Form (Saves directly to PostgreSQL) */}
                   {showReviewForm && (
                     <form
                       onSubmit={handleSubmitReview}
                       className="p-6 rounded-2xl bg-[#F6F7F4] border border-stone-200 space-y-4"
                     >
-                      <div className="text-sm font-bold text-[#15251B]">Share your experience</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="text-sm font-bold text-[#15251B]">Write a Review</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <input
                           type="text"
                           required
                           value={newReviewName}
                           onChange={(e) => setNewReviewName(e.target.value)}
-                          placeholder="Your Name"
+                          placeholder="Your Name *"
+                          className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
+                        />
+                        <input
+                          type="email"
+                          value={newReviewEmail}
+                          onChange={(e) => setNewReviewEmail(e.target.value)}
+                          placeholder="Your Email (optional)"
                           className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
                         />
                         <select
@@ -542,7 +603,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                         required
                         value={newReviewHeadline}
                         onChange={(e) => setNewReviewHeadline(e.target.value)}
-                        placeholder="Review headline (e.g. Absolutely love this product!)"
+                        placeholder="Review headline *"
                         className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
                       />
                       <textarea
@@ -550,96 +611,117 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                         required
                         value={newReviewBody}
                         onChange={(e) => setNewReviewBody(e.target.value)}
-                        placeholder="Tell other shoppers what you liked..."
+                        placeholder="Share your honest experience with this product... *"
                         className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
                       />
                       <button
                         type="submit"
-                        className="px-6 py-2.5 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white text-xs font-semibold cursor-pointer"
+                        disabled={submittingReview}
+                        className="px-6 py-2.5 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                       >
-                        Post Verified Review
+                        {submittingReview ? "Publishing..." : "Submit Review"}
                       </button>
                     </form>
                   )}
 
-                  {/* Verified Review Cards */}
-                  <div className="divide-y divide-stone-200">
-                    {sortedReviews.map((rev) => (
-                      <article key={rev.id} className="py-6 first:pt-2 space-y-3">
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-3">
-                            {rev.avatar ? (
-                              <img
-                                src={rev.avatar}
-                                alt={rev.author}
-                                className="w-11 h-11 rounded-full object-cover border border-stone-200"
-                              />
-                            ) : (
-                              <div className="w-11 h-11 rounded-full bg-[#1F4B2C] text-white font-bold text-sm flex items-center justify-center">
-                                {rev.author.charAt(0).toUpperCase()}
+                  {/* Genuine Reviews List or Clean Empty State */}
+                  {sortedReviews.length === 0 ? (
+                    <div className="py-12 px-6 text-center rounded-2xl border border-dashed border-stone-200 bg-[#FAFBF9] space-y-2.5">
+                      <p className="text-sm font-semibold text-[#15251B]">
+                        No customer reviews yet
+                      </p>
+                      <p className="text-xs text-stone-500 max-w-md mx-auto">
+                        Be the first to share your experience with {product.title}, or publish verified reviews directly from your Merchant Dashboard.
+                      </p>
+                      {!showReviewForm && (
+                        <button
+                          type="button"
+                          onClick={() => setShowReviewForm(true)}
+                          className="mt-2 px-5 py-2 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Write the First Review
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-stone-200">
+                      {sortedReviews.map((rev) => (
+                        <article key={rev.id} className="py-6 first:pt-2 space-y-3">
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-11 h-11 rounded-full bg-[#1F4B2C] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                {rev.author_name.charAt(0).toUpperCase()}
                               </div>
-                            )}
-                            <div>
-                              <div className="text-sm font-bold text-[#15251B]">{rev.author}</div>
-                              {rev.verified && (
-                                <div className="text-xs text-stone-400">(Verified)</div>
-                              )}
+                              <div>
+                                <div className="text-sm font-bold text-[#15251B]">
+                                  {rev.author_name}
+                                </div>
+                                {rev.is_verified && (
+                                  <div className="text-xs text-emerald-700 font-medium">
+                                    (Verified Buyer)
+                                  </div>
+                                )}
+                              </div>
                             </div>
+                            <span className="text-xs text-stone-400">
+                              {formatRelativeDate(rev.created_at)}
+                            </span>
                           </div>
-                          <span className="text-xs text-stone-400">{rev.dateLabel}</span>
-                        </div>
 
-                        <h4 className="text-sm sm:text-base font-bold text-[#15251B]">
-                          {rev.headline}
-                        </h4>
+                          <h4 className="text-sm sm:text-base font-bold text-[#15251B]">
+                            {rev.headline}
+                          </h4>
 
-                        <p className="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-3xl">
-                          {rev.body}
-                        </p>
+                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-3xl whitespace-pre-line">
+                            {rev.body}
+                          </p>
 
-                        <div className="flex items-center gap-2 pt-0.5">
-                          <div className="flex items-center gap-0.5 text-[#F5B400]">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <svg
-                                key={s}
-                                className={`w-4 h-4 ${s <= rev.rating ? "fill-current" : "text-stone-200 fill-current"}`}
-                                viewBox="0 0 20 20"
-                              >
-                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                              </svg>
-                            ))}
+                          <div className="flex items-center gap-2 pt-0.5">
+                            <div className="flex items-center gap-0.5 text-[#F5B400]">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <svg
+                                  key={s}
+                                  className={`w-4 h-4 fill-current ${
+                                    s <= rev.rating ? "text-[#F5B400]" : "text-stone-200"
+                                  }`}
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                              ))}
+                            </div>
+                            <span className="text-xs font-semibold text-[#15251B]">
+                              {Number(rev.rating).toFixed(1)}
+                            </span>
                           </div>
-                          <span className="text-xs font-semibold text-[#15251B]">
-                            {rev.rating.toFixed(1)}
-                          </span>
-                        </div>
 
-                        {rev.photos && rev.photos.length > 0 && (
-                          <div className="flex items-center gap-3 pt-2">
-                            {rev.photos.map((photo, pIdx) => (
-                              <div
-                                key={pIdx}
-                                className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#F4F5F2] border border-stone-200"
-                              >
-                                <img
-                                  src={photo}
-                                  alt="Customer review photo"
-                                  className="w-full h-full object-cover"
-                                  loading="lazy"
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </article>
-                    ))}
-                  </div>
+                          {Array.isArray(rev.photos) && rev.photos.length > 0 && (
+                            <div className="flex items-center gap-3 pt-2">
+                              {rev.photos.map((photo, pIdx) => (
+                                <div
+                                  key={pIdx}
+                                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#F4F5F2] border border-stone-200"
+                                >
+                                  <img
+                                    src={photo}
+                                    alt="Customer review photo"
+                                    className="w-full h-full object-cover"
+                                    loading="lazy"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           </div>
 
-          {/* 3. Related Products Section (Clean Boutique Cards) */}
+          {/* 3. Related Products Section */}
           {relatedProducts.length > 0 && (
             <div className="mt-14 pt-12 border-t border-stone-200">
               <div className="mb-8 text-center">
@@ -698,7 +780,6 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
           )}
         </main>
 
-        {/* Footer */}
         <Footer theme={theme} />
       </div>
 

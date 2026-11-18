@@ -32,8 +32,8 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
   onAddToCart,
   onBuyNow,
   onJumpToReviews,
-  reviewAverage = 4.8,
-  reviewCount = 245,
+  reviewAverage = 0,
+  reviewCount = 0,
   isAddingToCart = false,
 }) => {
   const variants = product.variants || [];
@@ -212,23 +212,39 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
         )}
       </div>
 
-      {/* 3. Star Rating Row */}
+      {/* 3. Star Rating Row (100% Genuine Backend Ratings) */}
       <button
         type="button"
         onClick={onJumpToReviews}
         className="flex items-center gap-2 w-fit group cursor-pointer focus:outline-none -mt-1"
       >
-        <div className="flex items-center gap-0.5 text-[#F5B400]" aria-label={`${reviewAverage} out of 5 stars`}>
+        <div className="flex items-center gap-0.5" aria-label={`${reviewAverage} out of 5 stars`}>
           {[1, 2, 3, 4, 5].map((star) => (
-            <svg key={star} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+            <svg
+              key={star}
+              className={`w-4 h-4 fill-current ${
+                reviewCount > 0 && star <= Math.round(reviewAverage)
+                  ? "text-[#F5B400]"
+                  : "text-stone-200"
+              }`}
+              viewBox="0 0 20 20"
+            >
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
             </svg>
           ))}
         </div>
-        <span className="text-xs sm:text-sm font-semibold text-[#15251B] group-hover:text-[#1F4B2C] transition-colors">
-          {reviewAverage.toFixed(1)}{" "}
-          <span className="font-normal text-stone-500">({reviewCount} Reviews)</span>
-        </span>
+        {reviewCount > 0 ? (
+          <span className="text-xs sm:text-sm font-semibold text-[#15251B] group-hover:text-[#1F4B2C] transition-colors">
+            {reviewAverage.toFixed(1)}{" "}
+            <span className="font-normal text-stone-500">
+              ({reviewCount} {reviewCount === 1 ? "Review" : "Reviews"})
+            </span>
+          </span>
+        ) : (
+          <span className="text-xs sm:text-sm font-medium text-stone-500 group-hover:text-[#1F4B2C] transition-colors">
+            No reviews yet • Be the first to review
+          </span>
+        )}
       </button>
 
       {/* 4. Warm Gold Pricing Row */}

@@ -6,11 +6,14 @@ import {
   getStoreRegions,
   getProductByHandle,
   getProductInventory,
+  getProductReviews,
   getRelatedProducts,
 } from "../../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
 import { ProductDetailClient } from "../../../components/ProductDetailClient";
 import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../../lib/region-helper";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ handle: string }>;
@@ -78,8 +81,11 @@ export default async function ProductPage({ params }: PageProps) {
   const theme = await getPublishedTheme();
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
 
-  // 4. Fetch live inventory status
-  const inventory = await getProductInventory(product.id);
+  // 4. Fetch live inventory status & genuine database reviews
+  const [inventory, reviewsData] = await Promise.all([
+    getProductInventory(product.id),
+    getProductReviews(product.id),
+  ]);
 
   // 5. Fetch related products
   const relatedProducts = await getRelatedProducts(
@@ -168,6 +174,8 @@ export default async function ProductPage({ params }: PageProps) {
         theme={activeTheme}
         initialProduct={product}
         initialInventory={inventory}
+        initialReviews={reviewsData.reviews}
+        initialReviewSummary={reviewsData.summary}
         relatedProducts={relatedProducts}
         regions={regions}
         initialRegion={activeRegion}

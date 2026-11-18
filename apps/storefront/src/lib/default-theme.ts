@@ -87,12 +87,12 @@ export const DEFAULT_STOREFRONT_THEME: PublicPublishedTheme = {
         subheading: "skincare • botanical craft",
         description:
           "Using the power of nature to produce the most beautiful, enduring glow to your skin.",
-        ctaLabel: "Add to Cart",
-        ctaDestination: "/categories/health-ayurvedic-wellness",
+        ctaLabel: "Shop Now",
+        ctaDestination: "/products/botanical-glow-body-lotion",
         desktopImageUrl:
-          "https://images.unsplash.com/photo-1608248597359-5776c5b6b107?auto=format&fit=crop&w=1200&q=90",
+          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=90",
         mobileImageUrl:
-          "https://images.unsplash.com/photo-1608248597359-5776c5b6b107?auto=format&fit=crop&w=800&q=85",
+          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=85",
         textAlignment: "left",
         overlayColor: "#1C1917",
         overlayOpacity: 0,
@@ -110,11 +110,11 @@ export const DEFAULT_STOREFRONT_THEME: PublicPublishedTheme = {
         description:
           "Engineered with 40mm titanium drivers and 60-hour lossless playback in serene minimalist matte finishes.",
         ctaLabel: "Explore Acoustics",
-        ctaDestination: "/categories/electronics-audio",
+        ctaDestination: "/products/studio-reference-anc-headphones",
         desktopImageUrl:
-          "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=90",
+          "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=1000&q=90",
         mobileImageUrl:
-          "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=85",
+          "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=85",
         textAlignment: "left",
         overlayColor: "#1C1917",
         overlayOpacity: 0,
@@ -132,11 +132,11 @@ export const DEFAULT_STOREFRONT_THEME: PublicPublishedTheme = {
         description:
           "Hand-hammered pure copper cookware and natural stoneware curated directly for discerning modern homes.",
         ctaLabel: "Discover Living",
-        ctaDestination: "/categories/home-kitchen-living",
+        ctaDestination: "/products/hammered-copper-carafe-set",
         desktopImageUrl:
-          "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=90",
+          "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=90",
         mobileImageUrl:
-          "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=85",
+          "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=85",
         textAlignment: "left",
         overlayColor: "#1C1917",
         overlayOpacity: 0,

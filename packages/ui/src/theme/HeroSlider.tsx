@@ -107,13 +107,13 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
   return (
     <>
-      {/* Keyframe animation for smooth floating product and progress bar */}
+      {/* Keyframe animation for progress bar & scrollbar hiding */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
-            @keyframes heroFloat {
-              0%, 100% { transform: translateY(0px) rotate(0deg); }
-              50% { transform: translateY(-10px) rotate(0.5deg); }
+            @keyframes heroFadeIn {
+              0% { opacity: 0.4; transform: scale(1.03); }
+              100% { opacity: 1; transform: scale(1); }
             }
             @keyframes heroLineProgress {
               0% { width: 0%; }
@@ -226,54 +226,34 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
               </div>
             </div>
 
-            {/* Center Column: Floating 3D Product Centerpiece */}
-            <div className="md:col-span-5 flex flex-col items-center justify-center relative order-1 md:order-2 py-4">
-              
-              {/* Product Visual Container with Ambient Floating Animation */}
-              <div
-                className="relative w-64 sm:w-80 md:w-88 lg:w-96 aspect-square flex items-center justify-center transition-all duration-700"
-                style={{
-                  animation: "heroFloat 6s ease-in-out infinite",
-                }}
-              >
-                {/* Soft Radial Ambient Glow */}
-                <div className="absolute inset-0 bg-emerald-700/10 rounded-full blur-2xl transform scale-90 pointer-events-none" />
+            {/* Center Column: Sculptural Architectural Arch Editorial Showcase */}
+            <div className="md:col-span-5 flex flex-col items-center justify-center relative order-1 md:order-2 py-2">
+              {/* Soft Ambient Botanical Halo behind Arch */}
+              <div className="absolute w-72 h-72 sm:w-88 sm:h-88 rounded-full bg-[#27593B]/[0.09] blur-3xl pointer-events-none" />
 
-                {/* Floating Realistic Product Hero Image */}
-                <img
-                  key={currentSlide.id}
-                  src={currentSlide.desktopImageUrl || currentSlide.mobileImageUrl}
-                  alt={currentSlide.heading}
-                  className="max-h-full max-w-full object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.22)] transition-opacity duration-700 ease-in-out"
-                />
+              {/* Outer Luxury Gallery Mat Arch Frame */}
+              <div className="relative group w-64 sm:w-76 md:w-80 lg:w-[340px] aspect-[4/5] rounded-t-[180px] rounded-b-[28px] p-2.5 bg-white/85 backdrop-blur-md ring-1 ring-white shadow-[0_32px_68px_-20px_rgba(21,37,27,0.32)] transition-all duration-700">
+                {/* Inner Full-Bleed Architectural Photo Mask */}
+                <div className="relative w-full h-full rounded-t-[170px] rounded-b-[20px] overflow-hidden bg-[#DCE6DE]">
+                  <img
+                    key={currentSlide.id}
+                    src={currentSlide.desktopImageUrl || currentSlide.mobileImageUrl}
+                    alt={currentSlide.heading}
+                    style={{ animation: "heroFadeIn 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards" }}
+                    className="w-full h-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.04]"
+                  />
 
-                {/* Botanical Accent Element: Tropical fronds & white flower nestled at base */}
-                <div className="absolute -bottom-2 -left-4 sm:-bottom-4 sm:-left-6 w-20 sm:w-24 h-20 sm:h-24 pointer-events-none">
-                  {/* Subtle decorative botanical SVG motif echoing Image 3 */}
-                  <svg viewBox="0 0 100 100" fill="none" className="w-full h-full drop-shadow-md">
-                    {/* Palm frond leaves */}
-                    <path
-                      d="M10 80 C 25 65, 45 60, 70 75 C 50 65, 30 65, 10 80 Z"
-                      fill="#2C5B3E"
-                      opacity="0.85"
-                    />
-                    <path
-                      d="M15 85 C 35 60, 60 55, 85 65 C 60 60, 35 70, 15 85 Z"
-                      fill="#3D7552"
-                      opacity="0.9"
-                    />
-                    {/* Pristine white flower petal blossom */}
-                    <circle cx="45" cy="70" r="8" fill="#FDFEFA" />
-                    <circle cx="53" cy="65" r="7" fill="#FBFDF9" />
-                    <circle cx="40" cy="63" r="6.5" fill="#FFFFFF" />
-                    <circle cx="48" cy="76" r="6" fill="#F6FAF5" />
-                    <circle cx="46" cy="68" r="3" fill="#D3A056" />
-                  </svg>
+                  {/* Subtle Editorial Lighting Vignette */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#15251B]/25 via-transparent to-white/10 pointer-events-none" />
+
+                  {/* Refined Bottom Glass Edition Tag */}
+                  <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-white/90 shadow-sm whitespace-nowrap">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#15251B]">
+                      {currentSlide.badge || "Studio Edition"}
+                    </span>
+                  </div>
                 </div>
               </div>
-
-              {/* Realistic Ground Soft Radial Shadow */}
-              <div className="w-48 sm:w-60 h-4 bg-stone-900/15 rounded-full blur-md -mt-3 pointer-events-none" />
             </div>
 
             {/* Right Column: Product Description & Craft Notes */}

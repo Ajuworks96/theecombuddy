@@ -1,16 +1,86 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import {
-  getReviewsPool,
-  ensureReviewsTable,
-  generateReviewId,
-  sanitizePhotos,
-  computeReviewSummary,
-} from "../../../lib/reviews-db";
+import { Pool } from "pg";
+import crypto from "crypto";
+
+let pool: Pool | null = null;
+let schemaReady = false;
+
+function getPool(): Pool {
+  if (!pool) {
+    pool = new Pool({
+      connectionString:
+        process.env.DATABASE_URL ||
+        "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
+      max: 5,
+    });
+  }
+  return pool;
+}
+
+async function ensureTable(): Promise<void> {
+  if (schemaReady) return;
+  const db = getPool();
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS product_reviews (
+      id VARCHAR(64) PRIMARY KEY,
+      product_id VARCHAR(128) NOT NULL,
+      product_handle VARCHAR(255),
+      product_title VARCHAR(255),
+      author_name VARCHAR(255) NOT NULL,
+      author_email VARCHAR(255),
+      rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+      headline VARCHAR(255) NOT NULL,
+      body TEXT NOT NULL,
+      photos JSONB NOT NULL DEFAULT '[]'::jsonb,
+      is_verified BOOLEAN NOT NULL DEFAULT true,
+      status VARCHAR(20) NOT NULL DEFAULT 'published',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_product_reviews_product_id ON product_reviews (product_id);
+    CREATE INDEX IF NOT EXISTS idx_product_reviews_handle ON product_reviews (product_handle);
+    CREATE INDEX IF NOT EXISTS idx_product_reviews_status ON product_reviews (status);
+    CREATE INDEX IF NOT EXISTS idx_product_reviews_created ON product_reviews (created_at DESC);
+  `);
+  schemaReady = true;
+}
+
+function sanitizePhotos(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .filter((u): u is string => typeof u === "string")
+    .map((u) => u.trim())
+    .filter((u) => /^https?:\/\//i.test(u) || u.startsWith("/"))
+    .slice(0, 5);
+}
+
+function computeSummary(rows: Array<{ rating: number }>) {
+  const total = rows.length;
+  const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  let sum = 0;
+  for (const r of rows) {
+    const val = Math.max(1, Math.min(5, Math.round(Number(r.rating) || 5)));
+    counts[val] = (counts[val] || 0) + 1;
+    sum += val;
+  }
+  const breakdown: Record<number, { count: number; percentage: number }> = {
+    5: { count: counts[5], percentage: total > 0 ? Math.round((counts[5] / total) * 100) : 0 },
+    4: { count: counts[4], percentage: total > 0 ? Math.round((counts[4] / total) * 100) : 0 },
+    3: { count: counts[3], percentage: total > 0 ? Math.round((counts[3] / total) * 100) : 0 },
+    2: { count: counts[2], percentage: total > 0 ? Math.round((counts[2] / total) * 100) : 0 },
+    1: { count: counts[1], percentage: total > 0 ? Math.round((counts[1] / total) * 100) : 0 },
+  };
+  return {
+    average_rating: total > 0 ? Number((sum / total).toFixed(1)) : 0,
+    total_count: total,
+    breakdown,
+  };
+}
 
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
-    await ensureReviewsTable();
-    const db = getReviewsPool();
+    await ensureTable();
+    const db = getPool();
 
     const productId = typeof req.query.product_id === "string" ? req.query.product_id.trim() : "";
     const productHandle =
@@ -40,7 +110,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       ...r,
       photos: Array.isArray(r.photos) ? r.photos : [],
     }));
-    const summary = computeReviewSummary(reviews);
+    const summary = computeSummary(reviews);
 
     return res.status(200).json({ reviews, summary });
   } catch (err: any) {
@@ -51,8 +121,8 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
 
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
-    await ensureReviewsTable();
-    const db = getReviewsPool();
+    await ensureTable();
+    const db = getPool();
     const payload = (req.body || {}) as Record<string, any>;
 
     const product_id = String(payload.product_id || "").trim();
@@ -71,7 +141,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       });
     }
 
-    const id = generateReviewId();
+    const id = `rev_${crypto.randomBytes(10).toString("hex")}`;
     const inserted = await db.query(
       `INSERT INTO product_reviews
         (id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at)
@@ -98,4 +168,3 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     return res.status(500).json({ message: "Failed to submit review" });
   }
 };
-

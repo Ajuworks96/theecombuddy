@@ -1,10 +1,58 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { getReviewsPool, ensureReviewsTable, sanitizePhotos } from "../../../../lib/reviews-db";
+import { Pool } from "pg";
+
+let pool: Pool | null = null;
+let schemaReady = false;
+
+function getPool(): Pool {
+  if (!pool) {
+    pool = new Pool({
+      connectionString:
+        process.env.DATABASE_URL ||
+        "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
+      max: 5,
+    });
+  }
+  return pool;
+}
+
+async function ensureTable(): Promise<void> {
+  if (schemaReady) return;
+  const db = getPool();
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS product_reviews (
+      id VARCHAR(64) PRIMARY KEY,
+      product_id VARCHAR(128) NOT NULL,
+      product_handle VARCHAR(255),
+      product_title VARCHAR(255),
+      author_name VARCHAR(255) NOT NULL,
+      author_email VARCHAR(255),
+      rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+      headline VARCHAR(255) NOT NULL,
+      body TEXT NOT NULL,
+      photos JSONB NOT NULL DEFAULT '[]'::jsonb,
+      is_verified BOOLEAN NOT NULL DEFAULT true,
+      status VARCHAR(20) NOT NULL DEFAULT 'published',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  schemaReady = true;
+}
+
+function sanitizePhotos(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .filter((u): u is string => typeof u === "string")
+    .map((u) => u.trim())
+    .filter((u) => /^https?:\/\//i.test(u) || u.startsWith("/"))
+    .slice(0, 5);
+}
 
 export const PATCH = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
-    await ensureReviewsTable();
-    const db = getReviewsPool();
+    await ensureTable();
+    const db = getPool();
     const { id } = req.params;
     const payload = (req.body || {}) as Record<string, any>;
 
@@ -32,7 +80,10 @@ export const PATCH = async (req: MedusaRequest, res: MedusaResponse) => {
       values.push(payload.is_verified);
       updates.push(`is_verified = $${values.length}`);
     }
-    if (typeof payload.status === "string" && ["published", "pending", "hidden"].includes(payload.status)) {
+    if (
+      typeof payload.status === "string" &&
+      ["published", "pending", "hidden"].includes(payload.status)
+    ) {
       values.push(payload.status);
       updates.push(`status = $${values.length}`);
     }
@@ -69,8 +120,8 @@ export const PATCH = async (req: MedusaRequest, res: MedusaResponse) => {
 
 export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
-    await ensureReviewsTable();
-    const db = getReviewsPool();
+    await ensureTable();
+    const db = getPool();
     const { id } = req.params;
 
     const deleted = await db.query(
@@ -88,4 +139,3 @@ export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
     return res.status(500).json({ message: "Failed to delete review" });
   }
 };
-

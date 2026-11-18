@@ -8,7 +8,7 @@ const MEDUSA_BACKEND_URL =
 const PUBLISHABLE_KEY =
   process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
   process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
+  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
 
 const headers = {
   "Content-Type": "application/json",
@@ -18,7 +18,11 @@ const headers = {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { cart_id, provider_id = "pp_system_default" } = body || {};
+    const {
+      cart_id,
+      provider_id = "pp_system_default",
+      razorpay_verified = false,
+    } = body || {};
 
     if (!cart_id || typeof cart_id !== "string") {
       return NextResponse.json({ error: "cart_id is required" }, { status: 400 });
@@ -52,7 +56,7 @@ export async function POST(req: NextRequest) {
       cart.currency_code?.toLowerCase() === "inr" ||
       cart.shipping_address?.country_code?.toLowerCase() === "in";
 
-    if (provider_id === "pp_system_default" && !isDomesticIndia) {
+    if (provider_id === "pp_system_default" && !isDomesticIndia && !razorpay_verified) {
       return NextResponse.json(
         {
           error:

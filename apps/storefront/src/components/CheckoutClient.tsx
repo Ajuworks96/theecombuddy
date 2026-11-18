@@ -115,6 +115,19 @@ const CheckoutClientContent: React.FC<CheckoutClientProps> = ({
     }
   };
 
+  const loadRazorpayScript = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined") return resolve(false);
+      if ((window as any).Razorpay) return resolve(true);
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
   const handleSubmitOrder = async (data: {
     paymentProviderId: string;
     deliveryInstructions?: string;
@@ -124,13 +137,138 @@ const CheckoutClientContent: React.FC<CheckoutClientProps> = ({
     }
 
     try {
-      // 1. Initialize payment collection & payment session
+      let razorpayVerified = false;
+
+      // GENUINE LIVE RAZORPAY CHECKOUT POPUP FLOW
+      if (data.paymentProviderId === "pp_razorpay_razorpay") {
+        // 1. Create authentic Razorpay order via Hostinger VPS backend
+        const orderRes = await fetch("/api/medusa/store/razorpay/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cart_id: cart.id }),
+        });
+        const orderData = await orderRes.json().catch(() => ({}));
+        if (!orderRes.ok || !orderData.razorpay_order_id || !orderData.key_id) {
+          return {
+            success: false,
+            error:
+              orderData.message ||
+              "Razorpay is not configured yet. Please add your Razorpay Key ID & Secret in Merchant Dashboard → Settings.",
+          };
+        }
+
+        // 2. Load official Razorpay Checkout SDK
+        const sdkLoaded = await loadRazorpayScript();
+        if (!sdkLoaded || !(window as any).Razorpay) {
+          return {
+            success: false,
+            error: "Unable to load Razorpay Checkout SDK. Please check your internet connection.",
+          };
+        }
+
+        // 3. Launch official Razorpay Popup & await cryptographic payment callback
+        const rzpPaymentResult = await new Promise<{
+          ok: boolean;
+          payload?: {
+            razorpay_payment_id: string;
+            razorpay_order_id: string;
+            razorpay_signature: string;
+          };
+          error?: string;
+        }>((resolve) => {
+          const customerName = [
+            cart.shipping_address?.first_name,
+            cart.shipping_address?.last_name,
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          const rzp = new (window as any).Razorpay({
+            key: orderData.key_id,
+            amount: orderData.amount,
+            currency: orderData.currency,
+            name: theme.identity?.storeName || "The Ecom Buddy",
+            description: "Secure Direct Checkout",
+            order_id: orderData.razorpay_order_id,
+            prefill: {
+              name: customerName || undefined,
+              email: cart.email || undefined,
+              contact: cart.shipping_address?.phone || undefined,
+            },
+            theme: {
+              color: "#1F4B2C",
+            },
+            handler: (response: any) => {
+              resolve({
+                ok: true,
+                payload: {
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_signature: response.razorpay_signature,
+                },
+              });
+            },
+            modal: {
+              ondismiss: () => {
+                resolve({
+                  ok: false,
+                  error: "Razorpay payment was cancelled before completion.",
+                });
+              },
+            },
+          });
+
+          rzp.on("payment.failed", (resp: any) => {
+            resolve({
+              ok: false,
+              error: resp?.error?.description || "Payment declined by bank or card issuer.",
+            });
+          });
+
+          rzp.open();
+        });
+
+        if (!rzpPaymentResult.ok || !rzpPaymentResult.payload) {
+          return {
+            success: false,
+            error: rzpPaymentResult.error || "Razorpay payment was not completed.",
+          };
+        }
+
+        // 4. Cryptographically verify Razorpay signature & live capture status on Hostinger VPS
+        const verifyRes = await fetch("/api/medusa/store/razorpay/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cart_id: cart.id,
+            ...rzpPaymentResult.payload,
+          }),
+        });
+        const verifyData = await verifyRes.json().catch(() => ({}));
+        if (!verifyRes.ok || !verifyData.verified) {
+          return {
+            success: false,
+            error:
+              verifyData.message ||
+              "Razorpay payment verification failed. Please contact support with your payment ID.",
+          };
+        }
+
+        razorpayVerified = true;
+      }
+
+      // 5. Initialize Medusa payment collection & session
+      const sessionProviderId = razorpayVerified
+        ? "pp_system_default"
+        : data.paymentProviderId;
+
       const payRes = await fetch("/api/cart/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cart_id: cart.id,
-          provider_id: data.paymentProviderId,
+          provider_id: sessionProviderId,
+          razorpay_verified: razorpayVerified,
         }),
       });
 
@@ -142,7 +280,7 @@ const CheckoutClientContent: React.FC<CheckoutClientProps> = ({
         };
       }
 
-      // 2. Complete cart to create order
+      // 6. Complete cart to create real Medusa order
       const compRes = await fetch("/api/cart/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

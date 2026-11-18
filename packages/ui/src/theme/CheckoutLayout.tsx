@@ -83,6 +83,13 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
   const currency = cart?.currency_code || currentRegion?.currency_code || "inr";
   const isIndia = currency.toLowerCase() === "inr" && countryCode.toLowerCase() === "in";
 
+  // Auto-switch payment provider if customer switches between India and International markets
+  useEffect(() => {
+    if (!isIndia && selectedPaymentProvider === "pp_system_default") {
+      setSelectedPaymentProvider("pp_razorpay_razorpay");
+    }
+  }, [isIndia, selectedPaymentProvider]);
+
   // Auto-select shipping option if only one exists and none selected
   useEffect(() => {
     if (shippingOptions.length > 0 && !selectedShippingOptionId) {
@@ -598,12 +605,12 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                   </div>
                 )}
 
-                {/* Razorpay Online Payment */}
+                {/* Razorpay Online Payment (All 5 Currencies: INR, USD, AED, GBP, EUR) */}
                 <label
-                  className={`p-4 rounded-[var(--theme-radius)] border transition-all flex items-start gap-3 opacity-90 ${
+                  className={`p-4 rounded-[var(--theme-radius)] border transition-all flex items-start gap-3 cursor-pointer ${
                     selectedPaymentProvider === "pp_razorpay_razorpay"
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5"
-                      : "border-[var(--border-subtle)] bg-[var(--surface-base)]"
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 ring-1 ring-[var(--brand-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-base)] hover:border-[var(--text-muted)]"
                   }`}
                 >
                   <input
@@ -612,7 +619,6 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                     value="pp_razorpay_razorpay"
                     checked={selectedPaymentProvider === "pp_razorpay_razorpay"}
                     onChange={() => setSelectedPaymentProvider("pp_razorpay_razorpay")}
-                    disabled={!isIndia}
                     className="mt-1 w-4 h-4 text-[var(--brand-primary)] border-[var(--border-subtle)] focus:ring-[var(--brand-primary)]"
                   />
                   <div className="flex-1">
@@ -621,13 +627,13 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                         UPI / Cards / NetBanking (Razorpay)
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
-                        {isIndia ? "Instant & Secure" : "INR Only"}
+                        {isIndia ? "Instant & Secure" : `Global ${currency.toUpperCase()}`}
                       </span>
                     </div>
                     <p className="text-[11px] text-[var(--text-muted)] mt-1">
                       {isIndia
-                        ? "Instant checkout via PhonePe, Google Pay, RuPay, Visa, Mastercard, and NetBanking."
-                        : "Online gateway transactions currently enabled for domestic INR checkout."}
+                        ? "Instant checkout via Google Pay, PhonePe, UPI, Visa, Mastercard, RuPay & NetBanking."
+                        : `Secure international card checkout powered by Razorpay in ${currency.toUpperCase()}.`}
                     </p>
                   </div>
                 </label>

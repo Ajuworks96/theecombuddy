@@ -28,6 +28,14 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
   const [licenseSaving, setLicenseSaving] = useState(false);
   const [licenseMessage, setLicenseMessage] = useState<string | null>(null);
 
+  // Live Razorpay Credentials Form State
+  const [rzpMode, setRzpMode] = useState<"live" | "test">("live");
+  const [rzpKeyId, setRzpKeyId] = useState("");
+  const [rzpKeySecret, setRzpKeySecret] = useState("");
+  const [rzpWebhookSecret, setRzpWebhookSecret] = useState("");
+  const [rzpSaving, setRzpSaving] = useState(false);
+  const [rzpNotice, setRzpNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   const fetchLicenseData = async () => {
     try {
       const res = await fetch("/api/settings/license");
@@ -50,9 +58,12 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
       if (resPay) {
         setGatewaysData(resPay.gateways || []);
         setReconciliation(resPay.reconciliation || null);
+        if (Array.isArray(resPay.events) && resPay.events.length > 0) {
+          setEvents(resPay.events);
+        }
       }
-      if (resEvents) {
-        setEvents(resEvents.events || []);
+      if (resEvents && Array.isArray(resEvents.events) && resEvents.events.length > 0) {
+        setEvents(resEvents.events);
       }
     } catch (err) {
       console.error("Failed to load payment settings data:", err);
@@ -65,6 +76,47 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
     fetchPaymentData();
     fetchLicenseData();
   }, []);
+
+  const handleSaveRazorpay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rzpKeyId.trim() || !rzpKeySecret.trim()) return;
+    setRzpSaving(true);
+    setRzpNotice(null);
+    try {
+      const res = await fetch("/api/settings/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: "razorpay",
+          mode: rzpMode,
+          key_id: rzpKeyId.trim(),
+          key_secret: rzpKeySecret.trim(),
+          webhook_secret: rzpWebhookSecret.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRzpNotice({
+          type: "error",
+          text: data.message || data.error || "Failed to verify Razorpay credentials.",
+        });
+      } else {
+        setRzpNotice({
+          type: "success",
+          text: data.message || "Razorpay credentials verified and activated!",
+        });
+        setRzpKeySecret("");
+        await fetchPaymentData();
+      }
+    } catch (err: any) {
+      setRzpNotice({
+        type: "error",
+        text: err.message || "Network error saving Razorpay credentials.",
+      });
+    } finally {
+      setRzpSaving(false);
+    }
+  };
 
   const handleInstallLicense = async () => {
     if (!newLicenseInput.trim()) return;
@@ -358,6 +410,96 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
             </div>
           ))}
         </div>
+
+        {/* Genuine Live / Test Razorpay Credential Configuration Form */}
+        <form
+          onSubmit={handleSaveRazorpay}
+          className="mt-4 p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 className="text-xs font-bold text-slate-900">
+                Connect Genuine Razorpay Account (Live or Test)
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Get your Key ID &amp; Key Secret from Razorpay Dashboard → Account &amp; Settings → API Keys. Verified live against api.razorpay.com on save.
+              </p>
+            </div>
+            <select
+              value={rzpMode}
+              onChange={(e) => setRzpMode(e.target.value as "live" | "test")}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-600"
+            >
+              <option value="live">Live Mode (rzp_live_...)</option>
+              <option value="test">Test / Sandbox Mode (rzp_test_...)</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Razorpay Key ID *
+              </label>
+              <input
+                type="text"
+                required
+                value={rzpKeyId}
+                onChange={(e) => setRzpKeyId(e.target.value)}
+                placeholder={rzpMode === "live" ? "rzp_live_xxxxxxxxxxxx" : "rzp_test_xxxxxxxxxxxx"}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Razorpay Key Secret *
+              </label>
+              <input
+                type="password"
+                required
+                value={rzpKeySecret}
+                onChange={(e) => setRzpKeySecret(e.target.value)}
+                placeholder="Enter Key Secret"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Webhook Secret (Optional)
+              </label>
+              <input
+                type="password"
+                value={rzpWebhookSecret}
+                onChange={(e) => setRzpWebhookSecret(e.target.value)}
+                placeholder="Optional webhook secret"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600"
+              />
+            </div>
+          </div>
+
+          {rzpNotice && (
+            <div
+              className={`p-3 rounded-lg text-xs font-medium border ${
+                rzpNotice.type === "success"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  : "bg-rose-50 border-rose-200 text-rose-700"
+              }`}
+            >
+              {rzpNotice.text}
+            </div>
+          )}
+
+          <div className="flex items-center justify-end">
+            <button
+              type="submit"
+              disabled={rzpSaving}
+              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {rzpSaving ? "Verifying with Razorpay..." : "Verify & Activate Razorpay"}
+            </button>
+          </div>
+        </form>
       </div>
 
       {/* Section 4: Webhook Reconciliation & Event Inbox */}

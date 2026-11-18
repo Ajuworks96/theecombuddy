@@ -52,12 +52,6 @@ const StorefrontClientContent: React.FC<StorefrontClientProps> = ({
     setIsLoadingProducts(true);
 
     try {
-      const backendUrl =
-        process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000";
-      const key =
-        process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-        "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
-
       const params = new URLSearchParams({
         region_id: region.id,
         limit: "24",
@@ -65,11 +59,11 @@ const StorefrontClientContent: React.FC<StorefrontClientProps> = ({
           "*variants.calculated_price,*variants.prices,*categories,*collection",
       });
 
-      const res = await fetch(`${backendUrl}/store/products?${params.toString()}`, {
+      const res = await fetch(`/api/medusa/store/products?${params.toString()}`, {
         headers: {
           "Content-Type": "application/json",
-          "x-publishable-api-key": key,
         },
+        cache: "no-store",
       });
 
       if (res.ok) {

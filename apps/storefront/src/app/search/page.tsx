@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -6,7 +7,10 @@ import {
   searchStoreProducts,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
+import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   searchParams: Promise<{ q?: string }>;
@@ -44,6 +48,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function SearchPage({ searchParams }: PageProps) {
   const { q } = await searchParams;
   const query = q?.trim() || "";
+  const cookieStore = await cookies();
+  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
 
   // 1. Fetch store regions, categories, and theme
   const [regions, categories, theme] = await Promise.all([
@@ -52,14 +58,14 @@ export default async function SearchPage({ searchParams }: PageProps) {
     getPublishedTheme(),
   ]);
 
-  const defaultRegion = regions.find((r) => r.currency_code === "inr") || regions[0];
+  const activeRegion = resolveActiveRegion(savedRegionId, regions);
 
   // 2. Perform search if query provided
   let products: any[] = [];
   let count = 0;
 
   if (query) {
-    const searchRes = await searchStoreProducts(query, defaultRegion?.id, 100);
+    const searchRes = await searchStoreProducts(query, activeRegion?.id, 100);
     products = searchRes.products;
     count = searchRes.count;
   }
@@ -95,7 +101,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
       products={products}
       categories={categories}
       regions={regions}
-      currentRegion={defaultRegion}
+      currentRegion={activeRegion}
       categoryPills={categoryPills}
       initialQuery={query}
       isSearchPage={true}

@@ -163,8 +163,21 @@ export const Header: React.FC<HeaderProps> = ({
                         key={reg.id}
                         type="button"
                         onClick={() => {
-                          onSelectRegion?.(reg);
+                          if (typeof document !== "undefined") {
+                            document.cookie = `_medusa_region_id=${encodeURIComponent(reg.id)}; path=/; max-age=31536000; SameSite=Lax`;
+                          }
+                          if (typeof window !== "undefined") {
+                            try {
+                              window.localStorage.setItem("_medusa_region_id", reg.id);
+                              window.localStorage.setItem("_medusa_currency_code", reg.currency_code);
+                            } catch {}
+                          }
                           setIsCurrencyDropdownOpen(false);
+                          if (onSelectRegion) {
+                            onSelectRegion(reg);
+                          } else if (typeof window !== "undefined") {
+                            window.location.reload();
+                          }
                         }}
                         className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-stone-50 transition-colors ${
                           currentRegion?.id === reg.id
@@ -243,7 +256,22 @@ export const Header: React.FC<HeaderProps> = ({
         regions={regions}
         currentRegion={currentRegion}
         cartItemCount={cartItemCount}
-        onSelectRegion={onSelectRegion}
+        onSelectRegion={(reg) => {
+          if (typeof document !== "undefined") {
+            document.cookie = `_medusa_region_id=${encodeURIComponent(reg.id)}; path=/; max-age=31536000; SameSite=Lax`;
+          }
+          if (typeof window !== "undefined") {
+            try {
+              window.localStorage.setItem("_medusa_region_id", reg.id);
+              window.localStorage.setItem("_medusa_currency_code", reg.currency_code);
+            } catch {}
+          }
+          if (onSelectRegion) {
+            onSelectRegion(reg);
+          } else if (typeof window !== "undefined") {
+            window.location.reload();
+          }
+        }}
         onOpenSearch={onOpenSearch}
       />
     </header>

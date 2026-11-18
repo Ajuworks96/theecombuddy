@@ -11,6 +11,7 @@ import {
   type StoreRegion,
 } from "@the-ecom-buddy/ui";
 import { CartProvider, useCart } from "../context/CartContext";
+import { persistSelectedRegion } from "../lib/region-helper";
 
 interface CartClientProps {
   theme: PublicPublishedTheme;
@@ -43,6 +44,7 @@ const CartClientContent: React.FC<CartClientProps> = ({
 
   const handleSelectRegion = async (region: StoreRegion) => {
     setCurrentRegion(region);
+    persistSelectedRegion(region);
     await updateCartRegion(region.id);
   };
 

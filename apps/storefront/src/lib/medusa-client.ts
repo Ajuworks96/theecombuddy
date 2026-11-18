@@ -8,28 +8,32 @@ import type {
 } from "@the-ecom-buddy/ui";
 
 const MEDUSA_BACKEND_URL =
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000";
+  typeof window !== "undefined"
+    ? "/api/medusa"
+    : (
+        process.env.MEDUSA_BACKEND_URL ||
+        process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
+        "http://localhost:9000"
+      ).replace(/\/$/, "");
 
 const PUBLISHABLE_KEY =
   process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
   process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
+  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
 
 const defaultHeaders = {
   "Content-Type": "application/json",
   "x-publishable-api-key": PUBLISHABLE_KEY,
 };
 
-export const DEFAULT_INDIA_REGION_ID = "reg_01M617GB6G0JD57ZT481HYV9MV";
+export const DEFAULT_INDIA_REGION_ID = "reg_01M7PQ9Z63MR5C4NTD2DDTB4AA";
 
 export const DEFAULT_REGIONS: StoreRegion[] = [
-  { id: "reg_01M617GB6G0JD57ZT481HYV9MV", name: "India", currency_code: "inr" },
-  { id: "reg_01M6351W7B0HRW2SYNDCNHHPJ6", name: "United Arab Emirates", currency_code: "aed" },
-  { id: "reg_01M6351W7B431VGASFQD9TN1VX", name: "United States", currency_code: "usd" },
-  { id: "reg_01M6351W7BARPAY3B4BHP4RFVV", name: "United Kingdom", currency_code: "gbp" },
-  { id: "reg_01M6351W7BVQ2KAXF81ZV6P288", name: "European Union", currency_code: "eur" },
+  { id: "reg_01M7PQ9Z63MR5C4NTD2DDTB4AA", name: "India", currency_code: "inr" },
+  { id: "reg_01M7PQ9Z63WE78XYNTNRQF3WCH", name: "United Arab Emirates", currency_code: "aed" },
+  { id: "reg_01M7PQ9Z63P3GBP8DE1FXYHYBY", name: "United States", currency_code: "usd" },
+  { id: "reg_01M7PQ9Z64VK5EAERQJRGE2PHK", name: "United Kingdom", currency_code: "gbp" },
+  { id: "reg_01M7PQ9Z64WPVQQ36TK4NS9GWS", name: "European Union", currency_code: "eur" },
 ];
 
 export const DEFAULT_CATEGORIES: StoreCategory[] = [

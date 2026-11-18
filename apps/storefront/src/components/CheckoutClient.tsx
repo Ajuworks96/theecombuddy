@@ -12,6 +12,7 @@ import {
   type StoreCartAddress,
 } from "@the-ecom-buddy/ui";
 import { CartProvider, useCart } from "../context/CartContext";
+import { persistSelectedRegion } from "../lib/region-helper";
 
 interface CheckoutClientProps {
   theme: PublicPublishedTheme;
@@ -62,6 +63,7 @@ const CheckoutClientContent: React.FC<CheckoutClientProps> = ({
 
   const handleSelectRegion = async (region: StoreRegion) => {
     setCurrentRegion(region);
+    persistSelectedRegion(region);
     await updateCartRegion(region.id);
   };
 

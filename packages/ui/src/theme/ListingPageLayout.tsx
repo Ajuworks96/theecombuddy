@@ -204,7 +204,7 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
 
             {/* Category / Subcategory Pills */}
             {categoryPills.length > 0 && (
-              <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                 {categoryPills.map((pill, idx) => (
                   <a
                     key={idx}

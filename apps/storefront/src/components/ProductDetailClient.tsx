@@ -74,12 +74,6 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
     setIsUpdatingRegion(true);
 
     try {
-      const backendUrl =
-        process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000";
-      const key =
-        process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-        "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
-
       const params = new URLSearchParams({
         handle: product.handle,
         region_id: reg.id,
@@ -88,11 +82,11 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
           "*variants,*variants.calculated_price,*variants.prices,*variants.options,*options,*options.values,*images,*categories,*collection",
       });
 
-      const res = await fetch(`${backendUrl}/store/products?${params.toString()}`, {
+      const res = await fetch(`/api/medusa/store/products?${params.toString()}`, {
         headers: {
           "Content-Type": "application/json",
-          "x-publishable-api-key": key,
         },
+        cache: "no-store",
       });
 
       if (res.ok) {

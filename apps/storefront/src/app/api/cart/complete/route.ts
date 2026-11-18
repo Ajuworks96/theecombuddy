@@ -107,6 +107,39 @@ export async function POST(req: NextRequest) {
     // 5. Record cart completion in lock manager
     markCartCompleted(cart_id, order.id);
 
+    // 5b. Trigger Automatic Order Confirmation Email (Resend) & WhatsApp (Meta Cloud API)
+    try {
+      const storeBase = (
+        process.env.NEXT_PUBLIC_BASE_URL ||
+        "https://the-ecom-buddy-storefront.vercel.app"
+      ).replace(/\/$/, "");
+      const customerName = [
+        order.shipping_address?.first_name,
+        order.shipping_address?.last_name,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      await fetch(`${MEDUSA_BACKEND_URL}/store/notifications/order-confirmed`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          order_id: order.id,
+          display_id: order.display_id,
+          email: order.email,
+          phone: order.shipping_address?.phone || "",
+          customer_name: customerName || "Valued Customer",
+          total: order.total ?? 0,
+          currency: order.currency_code || "inr",
+          tracking_url: `${storeBase}/order/confirmation/${order.id}`,
+          items: (order.items || []).map((it: any) => ({
+            title: it.title || "Item",
+            quantity: it.quantity || 1,
+            unit_price: it.unit_price || 0,
+          })),
+        }),
+      }).catch(() => {});
+    } catch {}
+
     // 6. Generate cryptographically signed guest access token
     const guestToken = createGuestOrderToken(order.id, order.email || "", 3600);
 

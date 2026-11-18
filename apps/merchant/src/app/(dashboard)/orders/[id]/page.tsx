@@ -20,6 +20,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { Badge } from "@/components/badge";
+import { CourierDispatchCard } from "@/components/CourierDispatchCard";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import { AdminOrder } from "@/lib/medusa-admin-client";
 
@@ -541,6 +542,9 @@ export default function OrderDetailPage({
               )}
             </div>
           </div>
+
+          {/* Courier Auto-Dispatch Card (Shiprocket / Delhivery / Manual AWB) */}
+          <CourierDispatchCard order={order} isCod={Boolean(isCod)} />
         </div>
 
         {/* Right Column (Totals, Payment, Customer, Actions) */}

@@ -11,6 +11,7 @@ import {
   RefreshCwIcon,
   UsersIcon,
 } from "@/components/icons";
+import { IntegrationsPanel } from "@/components/IntegrationsPanel";
 
 export interface SettingsClientProps {
   initialConfig: any;
@@ -501,6 +502,9 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
           </div>
         </form>
       </div>
+
+      {/* Section 3b: Email, WhatsApp & Courier Auto-Tracking Integrations */}
+      <IntegrationsPanel />
 
       {/* Section 4: Webhook Reconciliation & Event Inbox */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">

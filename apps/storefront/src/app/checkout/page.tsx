@@ -1,8 +1,7 @@
 import { Metadata } from "next";
-import { cookies } from "next/headers";
 import { getPublishedTheme, getStoreRegions } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
-import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
+import { getServerActiveRegion } from "../../lib/server-region";
 import { CheckoutClient } from "../../components/CheckoutClient";
 
 export const dynamic = "force-dynamic";
@@ -17,16 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CheckoutPage() {
-  const cookieStore = await cookies();
-  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
-
   const [themeRes, regions] = await Promise.all([
     getPublishedTheme(),
     getStoreRegions(),
   ]);
 
   const theme = themeRes || DEFAULT_STOREFRONT_THEME;
-  const initialRegion = resolveActiveRegion(savedRegionId, regions);
+  const initialRegion = await getServerActiveRegion(regions);
 
   return (
     <CheckoutClient

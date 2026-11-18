@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -7,7 +6,7 @@ import {
   getStoreProducts,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
-import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
+import { getServerActiveRegion } from "../../lib/server-region";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -38,16 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProductsPage() {
-  const cookieStore = await cookies();
-  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
-
   const [regions, categories, theme] = await Promise.all([
     getStoreRegions(),
     getStoreCategories(),
     getPublishedTheme(),
   ]);
 
-  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  const activeRegion = await getServerActiveRegion(regions);
   const products = await getStoreProducts(activeRegion.id, 100);
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
 

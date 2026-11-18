@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -9,7 +8,7 @@ import {
   getStoreCategories,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
-import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
+import { getServerActiveRegion } from "../../lib/server-region";
 import { Header } from "@the-ecom-buddy/ui";
 import { Footer } from "@the-ecom-buddy/ui";
 import { ThemeRoot } from "@the-ecom-buddy/ui";
@@ -42,9 +41,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CollectionsDirectoryPage() {
-  const cookieStore = await cookies();
-  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
-
   const [theme, regions, collections, categories] = await Promise.all([
     getPublishedTheme(),
     getStoreRegions(),
@@ -52,7 +48,7 @@ export default async function CollectionsDirectoryPage() {
     getStoreCategories(),
   ]);
 
-  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  const activeRegion = await getServerActiveRegion(regions);
   const products = await getStoreProducts(activeRegion.id, 24);
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
 

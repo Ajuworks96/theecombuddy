@@ -1,5 +1,4 @@
 import React from "react";
-import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -8,23 +7,20 @@ import {
 } from "@/lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "@/lib/default-theme";
 import { StorefrontClient } from "@/components/StorefrontClient";
-import { resolveActiveRegion, REGION_COOKIE_NAME } from "@/lib/region-helper";
+import { getServerActiveRegion } from "@/lib/server-region";
 import type { PublicPublishedTheme } from "@the-ecom-buddy/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const cookieStore = await cookies();
-  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
-
   const [theme, regions, categories] = await Promise.all([
     getPublishedTheme(),
     getStoreRegions(),
     getStoreCategories(),
   ]);
 
-  // Resolve user-selected region or default to India (INR)
-  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  // Resolve user-selected region, automatic Geo-IP country, or default to India (INR)
+  const activeRegion = await getServerActiveRegion(regions);
 
   // Fetch initial products for the active region with exact currency conversion
   const initialProducts = await getStoreProducts(activeRegion.id, 24);

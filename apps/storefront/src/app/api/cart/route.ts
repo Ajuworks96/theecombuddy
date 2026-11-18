@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerActiveRegion } from "@/lib/server-region";
 
 const MEDUSA_BACKEND_URL =
   process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
@@ -81,7 +82,8 @@ export async function POST(req: NextRequest) {
       const regRes = await fetch(`${MEDUSA_BACKEND_URL}/store/regions`, { headers });
       if (regRes.ok) {
         const regData = await regRes.json();
-        region_id = regData.regions?.[0]?.id;
+        const activeRegion = await getServerActiveRegion(regData.regions || []);
+        region_id = activeRegion?.id || regData.regions?.[0]?.id;
       }
     }
 

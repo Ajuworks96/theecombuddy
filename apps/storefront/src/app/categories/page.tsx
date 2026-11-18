@@ -1,13 +1,12 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
   getStoreCategories,
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
-import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../lib/region-helper";
+import { getServerActiveRegion } from "../../lib/server-region";
 import { Header, Footer, ThemeRoot } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +42,7 @@ const CATEGORY_IMAGES: Record<string, string> = {
   "home-kitchen-living":
     "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80",
   "health-ayurvedic-wellness":
-    "https://images.unsplash.com/photo-1608248597359-3351d38eb5e1?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80",
   "apparel-ethnic-wear":
     "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80",
   "beauty-personal-care":
@@ -57,16 +56,13 @@ const CATEGORY_IMAGES: Record<string, string> = {
 };
 
 export default async function CategoriesIndexPage() {
-  const cookieStore = await cookies();
-  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
-
   const [regions, categories, theme] = await Promise.all([
     getStoreRegions(),
     getStoreCategories(),
     getPublishedTheme(),
   ]);
 
-  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  const activeRegion = await getServerActiveRegion(regions);
   const activeTheme = theme || DEFAULT_STOREFRONT_THEME;
 
   return (

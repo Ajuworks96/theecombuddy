@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
 import {
   getPublishedTheme,
   getStoreRegions,
@@ -9,8 +8,10 @@ import {
   getProductsByCollection,
 } from "../../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
-import { resolveActiveRegion, REGION_COOKIE_NAME } from "../../../lib/region-helper";
+import { getServerActiveRegion } from "../../../lib/server-region";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ handle: string }>;
@@ -57,8 +58,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CollectionPage({ params }: PageProps) {
   const { handle } = await params;
-  const cookieStore = await cookies();
-  const savedRegionId = cookieStore.get(REGION_COOKIE_NAME)?.value;
 
   // 1. Fetch collection
   const collection = await getCollectionByHandle(handle);
@@ -73,7 +72,7 @@ export default async function CollectionPage({ params }: PageProps) {
     getPublishedTheme(),
   ]);
 
-  const activeRegion = resolveActiveRegion(savedRegionId, regions);
+  const activeRegion = await getServerActiveRegion(regions);
 
   // 3. Fetch products in collection with regional currency prices
   const { products } = await getProductsByCollection(

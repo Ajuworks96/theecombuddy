@@ -157,7 +157,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                           SKU: {item.variant.sku}
                         </p>
                       )}
-                      <div className="text-xs sm:text-sm font-bold font-mono text-[var(--brand-primary)] pt-1">
+                      <div className="text-xs sm:text-sm font-bold font-price tabular-nums tracking-tight text-[var(--brand-primary)] pt-1">
                         {formatPrice(item.unit_price, currency)}
                       </div>
                     </div>
@@ -174,7 +174,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                         >
                           -
                         </button>
-                        <span className="px-3 py-1 text-xs font-mono font-semibold text-[var(--text-primary)] min-w-8 text-center">
+                        <span className="px-3 py-1 text-xs font-price font-semibold tabular-nums text-[var(--text-primary)] min-w-8 text-center">
                           {item.quantity}
                         </span>
                         <button
@@ -189,7 +189,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="text-sm sm:text-base font-bold font-mono text-[var(--text-primary)]">
+                        <span className="text-sm sm:text-base font-bold font-price tabular-nums tracking-tight text-[var(--text-primary)]">
                           {formatPrice(item.unit_price * (item.quantity || 1), currency)}
                         </span>
                         <button
@@ -233,7 +233,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                 <div className="space-y-3 text-xs sm:text-sm">
                   <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Items Subtotal</span>
-                    <span className="font-mono font-medium text-[var(--text-primary)]">
+                    <span className="font-price font-medium tabular-nums text-[var(--text-primary)]">
                       {formatPrice(subtotal, currency)}
                     </span>
                   </div>
@@ -241,13 +241,13 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                   {discountTotal > 0 && (
                     <div className="flex justify-between text-emerald-600 font-medium">
                       <span>Promotions / Coupons</span>
-                      <span className="font-mono">-{formatPrice(discountTotal, currency)}</span>
+                      <span className="font-price font-medium tabular-nums">-{formatPrice(discountTotal, currency)}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Estimated Shipping</span>
-                    <span className="font-mono text-[var(--text-muted)]">
+                    <span className="font-price tabular-nums text-[var(--text-muted)]">
                       {shippingTotal > 0 ? formatPrice(shippingTotal, currency) : "Calculated at checkout"}
                     </span>
                   </div>
@@ -255,7 +255,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                   {taxTotal > 0 && (
                     <div className="flex justify-between text-[var(--text-secondary)]">
                       <span>Estimated Tax</span>
-                      <span className="font-mono text-[var(--text-primary)]">
+                      <span className="font-price font-medium tabular-nums text-[var(--text-primary)]">
                         {formatPrice(taxTotal, currency)}
                       </span>
                     </div>
@@ -263,7 +263,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
 
                   <div className="pt-3 border-t border-[var(--border-subtle)] flex justify-between items-baseline">
                     <span className="text-base font-bold text-[var(--text-primary)]">Estimated Total</span>
-                    <span className="text-xl font-black font-mono text-[var(--brand-primary)]">
+                    <span className="text-xl font-black font-price tabular-nums tracking-tight text-[var(--brand-primary)]">
                       {formatPrice(total, currency)}
                     </span>
                   </div>

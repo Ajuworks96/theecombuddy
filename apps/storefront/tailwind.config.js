@@ -34,6 +34,7 @@ module.exports = {
         display: ["var(--font-display, 'Plus Jakarta Sans', sans-serif)"],
         body: ["var(--font-body, 'Inter', sans-serif)"],
         mono: ["var(--font-mono, 'JetBrains Mono', monospace)"],
+        price: ["var(--font-price, 'Plus Jakarta Sans', 'Inter', sans-serif)"],
       },
       borderRadius: {
         theme: "var(--theme-radius, 0.375rem)",

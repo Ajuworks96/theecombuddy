@@ -146,11 +146,11 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                     {/* Price and CTA */}
                     <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
                       <div className="flex items-baseline gap-2">
-                        <span className="font-serif text-base font-semibold text-stone-950">
+                        <span className="font-price font-bold text-base text-stone-950 tabular-nums tracking-tight">
                           {formatPrice(amount, currency)}
                         </span>
                         {hasDiscount && (
-                          <span className="font-serif text-xs text-stone-400 line-through">
+                          <span className="font-price font-normal text-xs text-stone-400 line-through tabular-nums">
                             {formatPrice(originalAmount, currency)}
                           </span>
                         )}

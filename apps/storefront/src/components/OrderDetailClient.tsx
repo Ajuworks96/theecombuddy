@@ -273,7 +273,7 @@ export const OrderDetailClient: React.FC<OrderDetailClientProps> = ({
                   </div>
 
                   <div className="text-right">
-                    <span className="text-xs font-bold text-[var(--text-primary)]">
+                    <span className="text-xs font-bold font-price tabular-nums text-[var(--text-primary)]">
                       {formatPrice((item.unit_price || 0) * (item.quantity || 1), order.currency_code)}
                     </span>
                   </div>
@@ -293,34 +293,34 @@ export const OrderDetailClient: React.FC<OrderDetailClientProps> = ({
               <div className="space-y-2 text-[var(--text-secondary)]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="font-semibold font-price tabular-nums text-[var(--text-primary)]">
                     {formatPrice(order.item_subtotal || order.subtotal || 0, order.currency_code)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
-                  <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="font-semibold font-price tabular-nums text-[var(--text-primary)]">
                     {formatPrice(order.shipping_total || 0, order.currency_code)}
                   </span>
                 </div>
                 {order.discount_total > 0 && (
                   <div className="flex justify-between text-emerald-600">
                     <span>Discount</span>
-                    <span className="font-semibold">
+                    <span className="font-semibold font-price tabular-nums">
                       -{formatPrice(order.discount_total, order.currency_code)}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span>Taxes (Included/Calculated)</span>
-                  <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="font-semibold font-price tabular-nums text-[var(--text-primary)]">
                     {formatPrice(order.tax_total || 0, order.currency_code)}
                   </span>
                 </div>
 
                 <div className="my-2 border-t border-[var(--border-subtle)] pt-2 flex justify-between text-sm font-bold text-[var(--text-primary)]">
                   <span>Total Amount</span>
-                  <span className="text-[var(--brand-primary)]">
+                  <span className="text-[var(--brand-primary)] font-price tabular-nums">
                     {formatPrice(order.total || 0, order.currency_code)}
                   </span>
                 </div>

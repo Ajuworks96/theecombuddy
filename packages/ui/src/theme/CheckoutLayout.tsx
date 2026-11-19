@@ -541,7 +541,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                             </p>
                           </div>
                         </div>
-                        <div className="text-xs sm:text-sm font-bold font-mono text-[var(--text-primary)]">
+                        <div className="text-xs sm:text-sm font-bold font-price tabular-nums tracking-tight text-[var(--text-primary)]">
                           {optAmount === 0 ? "FREE" : formatPrice(optAmount, currency)}
                         </div>
                       </label>
@@ -699,7 +699,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                         Qty: {item.quantity} {item.variant?.title && item.variant.title !== "Default" ? `• ${item.variant.title}` : ""}
                       </p>
                     </div>
-                    <div className="text-xs font-bold font-mono text-[var(--text-primary)] shrink-0">
+                    <div className="text-xs font-bold font-price tabular-nums tracking-tight text-[var(--text-primary)] shrink-0">
                       {formatPrice(item.unit_price * (item.quantity || 1), currency)}
                     </div>
                   </div>
@@ -752,19 +752,19 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
               <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)] text-xs sm:text-sm">
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Subtotal</span>
-                  <span className="font-mono font-medium text-[var(--text-primary)]">{formatPrice(subtotal, currency)}</span>
+                  <span className="font-price font-medium tabular-nums text-[var(--text-primary)]">{formatPrice(subtotal, currency)}</span>
                 </div>
 
                 {discountTotal > 0 && (
                   <div className="flex justify-between text-emerald-600 font-medium">
                     <span>Discount</span>
-                    <span className="font-mono">-{formatPrice(discountTotal, currency)}</span>
+                    <span className="font-price font-medium tabular-nums">-{formatPrice(discountTotal, currency)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Shipping</span>
-                  <span className="font-mono text-[var(--text-primary)]">
+                  <span className="font-price font-medium tabular-nums text-[var(--text-primary)]">
                     {shippingTotal === 0 ? "FREE" : formatPrice(shippingTotal, currency)}
                   </span>
                 </div>
@@ -772,13 +772,13 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                 {taxTotal > 0 && (
                   <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Tax</span>
-                    <span className="font-mono text-[var(--text-primary)]">{formatPrice(taxTotal, currency)}</span>
+                    <span className="font-price font-medium tabular-nums text-[var(--text-primary)]">{formatPrice(taxTotal, currency)}</span>
                   </div>
                 )}
 
                 <div className="pt-3 border-t border-[var(--border-subtle)] flex justify-between items-baseline">
                   <span className="text-base font-bold text-[var(--text-primary)]">Grand Total</span>
-                  <span className="text-xl font-black font-mono text-[var(--brand-primary)]">
+                  <span className="text-xl font-black font-price tabular-nums tracking-tight text-[var(--brand-primary)]">
                     {formatPrice(total, currency)}
                   </span>
                 </div>

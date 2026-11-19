@@ -389,11 +389,11 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
 
                       <div className="pt-2 border-t border-[var(--border-subtle)]/50 flex items-baseline justify-between gap-2">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-sm sm:text-base font-bold font-mono text-[var(--text-primary)]">
+                          <span className="text-sm sm:text-base font-bold font-price tabular-nums tracking-tight text-[var(--text-primary)]">
                             {formatPrice(price, currencyCode)}
                           </span>
                           {hasDiscount && (
-                            <span className="text-xs line-through font-mono text-[var(--text-muted)]">
+                            <span className="text-xs line-through font-price tabular-nums text-[var(--text-muted)]">
                               {formatPrice(origPrice!, currencyCode)}
                             </span>
                           )}

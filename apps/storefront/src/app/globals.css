@@ -26,7 +26,15 @@
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --font-price: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --theme-radius: 0.75rem;
+}
+
+/* Dedicated crisp, non-fancy, modern commerce price typography */
+.font-price {
+  font-family: var(--font-price, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif) !important;
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
+  font-variant-numeric: tabular-nums;
 }
 
 * {

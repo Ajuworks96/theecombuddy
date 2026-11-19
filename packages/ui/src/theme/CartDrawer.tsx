@@ -166,7 +166,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         {item.variant.title}
                       </p>
                     )}
-                    <div className="text-xs font-bold font-mono text-[var(--brand-primary)] mt-1">
+                    <div className="text-xs font-bold font-price tabular-nums tracking-tight text-[var(--brand-primary)] mt-1">
                       {formatPrice(item.unit_price, currency)}
                     </div>
                   </div>
@@ -219,13 +219,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {discountTotal > 0 && (
               <div className="flex items-center justify-between text-xs text-emerald-600 font-medium">
                 <span>Promotional Savings</span>
-                <span className="font-mono">-{formatPrice(discountTotal, currency)}</span>
+                <span className="font-price font-medium tabular-nums">-{formatPrice(discountTotal, currency)}</span>
               </div>
             )}
 
             <div className="flex items-center justify-between text-sm">
               <span className="font-semibold text-[var(--text-secondary)]">Subtotal</span>
-              <span className="text-base font-bold font-mono text-[var(--text-primary)]">
+              <span className="text-base font-bold font-price tabular-nums tracking-tight text-[var(--text-primary)]">
                 {formatPrice(subtotal, currency)}
               </span>
             </div>

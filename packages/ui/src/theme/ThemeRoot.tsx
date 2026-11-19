@@ -68,6 +68,7 @@ export const ThemeRoot: React.FC<ThemeRootProps> = ({
       "--font-display": displayFont,
       "--font-body": bodyFont,
       "--font-mono": monoFont,
+      "--font-price": "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
       "--theme-radius": radius,
     } as React.CSSProperties;
   }, [theme]);

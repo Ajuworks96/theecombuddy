@@ -249,11 +249,11 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
 
       {/* 4. Warm Gold Pricing Row */}
       <div className="flex items-baseline gap-3 pt-1">
-        <span className="text-2xl sm:text-3xl font-bold text-[#B88B4A] tracking-tight">
+        <span className="text-2xl sm:text-3xl font-bold font-price tabular-nums tracking-tight text-[#B88B4A]">
           {formatPrice(calculatedAmount, currencyCode)}
         </span>
         {syntheticCompareAt && syntheticCompareAt > calculatedAmount && (
-          <span className="text-lg text-stone-400 line-through font-normal">
+          <span className="text-lg text-stone-400 line-through font-normal font-price tabular-nums">
             {formatPrice(syntheticCompareAt, currencyCode)}
           </span>
         )}
@@ -472,7 +472,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
       {/* 9. Sticky Mobile Buy Box */}
       <div className="fixed bottom-0 left-0 right-0 z-30 p-3 sm:hidden bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-2xl flex items-center gap-2.5">
         <div className="flex-1 min-w-0">
-          <div className="text-base font-bold text-[#B88B4A] truncate">
+          <div className="text-base font-bold font-price tabular-nums tracking-tight text-[#B88B4A] truncate">
             {formatPrice(calculatedAmount, currencyCode)}
           </div>
           <div className="text-[11px] text-stone-500 truncate">

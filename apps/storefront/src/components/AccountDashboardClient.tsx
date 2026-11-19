@@ -240,7 +240,7 @@ export const AccountDashboardClient: React.FC<AccountDashboardClientProps> = ({
                         )}
                       </div>
                       <p className="text-xs text-[var(--text-secondary)] mt-1">
-                        {order.items?.length || 0} item{(order.items?.length || 0) === 1 ? "" : "s"} • {formatPrice(order.total || 0, order.currency_code)}
+                        {order.items?.length || 0} item{(order.items?.length || 0) === 1 ? "" : "s"} • <span className="font-price font-semibold tabular-nums">{formatPrice(order.total || 0, order.currency_code)}</span>
                       </p>
                     </div>
 

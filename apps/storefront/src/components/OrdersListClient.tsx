@@ -133,7 +133,7 @@ export const OrdersListClient: React.FC<OrdersListClientProps> = ({
 
                       <div>
                         <span className="text-[10px] text-[var(--text-muted)] uppercase block">Total</span>
-                        <span className="font-bold text-[var(--text-primary)]">
+                        <span className="font-bold font-price tabular-nums text-[var(--text-primary)]">
                           {formatPrice(order.total || 0, order.currency_code)}
                         </span>
                       </div>
@@ -195,7 +195,7 @@ export const OrdersListClient: React.FC<OrdersListClientProps> = ({
                         </div>
 
                         <div className="text-right">
-                          <span className="text-xs font-semibold">
+                          <span className="text-xs font-semibold font-price tabular-nums">
                             {formatPrice((item.unit_price || 0) * (item.quantity || 1), order.currency_code)}
                           </span>
                         </div>

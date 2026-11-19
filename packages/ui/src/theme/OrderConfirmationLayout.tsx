@@ -158,7 +158,7 @@ export const OrderConfirmationLayout: React.FC<OrderConfirmationLayoutProps> = (
                   </div>
                 </div>
 
-                <div className="text-xs font-mono font-bold text-[var(--text-primary)]">
+                <div className="text-xs font-price font-bold tabular-nums text-[var(--text-primary)]">
                   {formatPrice(it.unit_price * (it.quantity || 1), currency)}
                 </div>
               </div>
@@ -170,19 +170,19 @@ export const OrderConfirmationLayout: React.FC<OrderConfirmationLayoutProps> = (
             {order.subtotal !== undefined && (
               <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Subtotal</span>
-                <span className="font-mono">{formatPrice(order.subtotal, currency)}</span>
+                <span className="font-price font-medium tabular-nums">{formatPrice(order.subtotal, currency)}</span>
               </div>
             )}
             {order.discount_total !== undefined && order.discount_total > 0 && (
               <div className="flex justify-between text-emerald-600 font-medium">
                 <span>Discounts</span>
-                <span className="font-mono">-{formatPrice(order.discount_total, currency)}</span>
+                <span className="font-price font-medium tabular-nums">-{formatPrice(order.discount_total, currency)}</span>
               </div>
             )}
             {order.shipping_total !== undefined && (
               <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Shipping</span>
-                <span className="font-mono">
+                <span className="font-price font-medium tabular-nums">
                   {order.shipping_total === 0 ? "FREE" : formatPrice(order.shipping_total, currency)}
                 </span>
               </div>
@@ -190,12 +190,12 @@ export const OrderConfirmationLayout: React.FC<OrderConfirmationLayoutProps> = (
             {order.tax_total !== undefined && order.tax_total > 0 && (
               <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Tax</span>
-                <span className="font-mono">{formatPrice(order.tax_total, currency)}</span>
+                <span className="font-price font-medium tabular-nums">{formatPrice(order.tax_total, currency)}</span>
               </div>
             )}
             <div className="pt-2 border-t border-[var(--border-subtle)] flex justify-between items-baseline text-sm">
               <span className="font-bold text-[var(--text-primary)]">Total Paid / Payable</span>
-              <span className="text-lg font-black font-mono text-[var(--brand-primary)]">
+              <span className="text-lg font-black font-price tabular-nums tracking-tight text-[var(--brand-primary)]">
                 {formatPrice(order.total, currency)}
               </span>
             </div>

@@ -764,7 +764,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                           {rel.title}
                         </h4>
                         <div className="pt-2 border-t border-stone-100 flex items-baseline justify-between">
-                          <span className="text-xs sm:text-sm font-bold text-[#B88B4A]">
+                          <span className="text-xs sm:text-sm font-bold font-price tabular-nums tracking-tight text-[#B88B4A]">
                             {formatPrice(relPrice, currencyCode)}
                           </span>
                           <span className="text-[11px] font-semibold text-[#1F4B2C] group-hover:underline">

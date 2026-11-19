@@ -98,7 +98,7 @@ export default async function OffersPage() {
                     <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[#C28E5C]/15 text-[#9E6E3E]">
                       LIMITED CODE
                     </span>
-                    <span className="text-xs font-mono text-stone-400">15% OFF</span>
+                    <span className="text-xs font-price font-bold tabular-nums text-stone-500">15% OFF</span>
                   </div>
                   <h3 className="font-serif text-lg text-stone-900 mb-2">Private Archive Privilege</h3>
                   <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">
@@ -118,7 +118,7 @@ export default async function OffersPage() {
                     <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-stone-100 text-stone-700">
                       FIRST ORDER
                     </span>
-                    <span className="text-xs font-mono text-stone-400">10% OFF</span>
+                    <span className="text-xs font-price font-bold tabular-nums text-stone-500">10% OFF</span>
                   </div>
                   <h3 className="font-serif text-lg text-stone-900 mb-2">Welcome Patron Invitation</h3>
                   <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">
@@ -138,7 +138,7 @@ export default async function OffersPage() {
                     <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-emerald-50 text-emerald-700">
                       ALL ORDERS
                     </span>
-                    <span className="text-xs font-mono text-stone-400">₹0 FEE</span>
+                    <span className="text-xs font-price font-bold tabular-nums text-stone-500">₹0 FEE</span>
                   </div>
                   <h3 className="font-serif text-lg text-stone-900 mb-2">Complimentary Express Transit</h3>
                   <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">

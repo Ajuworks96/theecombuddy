@@ -32,6 +32,7 @@ async function ensureThemeTable(): Promise<void> {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       published_at TIMESTAMPTZ
     );
+    ALTER TABLE theme_configurations ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
   `);
   schemaReady = true;
 }
@@ -308,44 +309,54 @@ function hydrateRow(row: any): Record<string, any> {
   };
 }
 
-async function getOrBootstrapTheme(db: Pool, status: "draft" | "published") {
+async function getOrBootstrapTheme(db: Pool, status: "draft" | "published", tenantId: string) {
   const res = await db.query(
-    "SELECT id, version, status, preset_id, name, theme_data, updated_at, published_at FROM theme_configurations WHERE status = $1 ORDER BY version DESC LIMIT 1",
-    [status]
+    "SELECT id, version, status, preset_id, name, theme_data, updated_at, published_at FROM theme_configurations WHERE status = $1 AND COALESCE(tenant_id, 'ten_flagship') = $2 ORDER BY version DESC LIMIT 1",
+    [status, tenantId]
   );
   if (res.rows.length > 0) return hydrateRow(res.rows[0]);
 
   if (status === "draft") {
     const pubRes = await db.query(
-      "SELECT id, version, status, preset_id, name, theme_data, updated_at, published_at FROM theme_configurations WHERE status = 'published' ORDER BY version DESC LIMIT 1"
+      "SELECT id, version, status, preset_id, name, theme_data, updated_at, published_at FROM theme_configurations WHERE status = 'published' AND COALESCE(tenant_id, 'ten_flagship') = $1 ORDER BY version DESC LIMIT 1",
+      [tenantId]
     );
     if (pubRes.rows.length > 0) {
       const pubRow = pubRes.rows[0];
-      const draftId = `theme_cfg_draft_${Date.now()}`;
+      const draftId = `theme_cfg_draft_${tenantId}_${Date.now()}`;
       const draftData = { ...pubRow.theme_data, id: draftId, status: "draft", publishedAt: null };
       await db.query(
-        `INSERT INTO theme_configurations (id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at)
-         VALUES ($1, $2, 'draft', $3, $4, $5::jsonb, 'system', NOW(), NOW())`,
-        [draftId, pubRow.version, pubRow.preset_id, pubRow.name, JSON.stringify(draftData)]
+        `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at)
+         VALUES ($1, $2, $3, 'draft', $4, $5, $6::jsonb, 'system', NOW(), NOW())`,
+        [draftId, tenantId, pubRow.version, pubRow.preset_id, pubRow.name, JSON.stringify(draftData)]
       );
       return { ...draftData, updatedAt: new Date().toISOString() };
     }
   }
 
   const def = buildDefaultTheme();
-  const pubId = `theme_cfg_v1_${Date.now()}`;
-  const draftId = `theme_cfg_draft_init`;
+  if (tenantId !== "ten_flagship") {
+    try {
+      const tRes = await db.query("SELECT store_name, slug FROM saas_tenants WHERE id = $1 LIMIT 1", [tenantId]);
+      if (tRes.rows[0]?.store_name) {
+        def.identity.storeName = tRes.rows[0].store_name;
+        def.identity.contactEmail = `support@${tRes.rows[0].slug}.theecombuddy.com`;
+      }
+    } catch {}
+  }
+  const pubId = `theme_cfg_v1_${tenantId}_${Date.now()}`;
+  const draftId = `theme_cfg_draft_${tenantId}_init`;
   await db.query(
-    `INSERT INTO theme_configurations (id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at, published_at)
-     VALUES ($1, 1, 'published', $2, $3, $4::jsonb, 'system', NOW(), NOW(), NOW())
+    `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at, published_at)
+     VALUES ($1, $2, 1, 'published', $3, $4, $5::jsonb, 'system', NOW(), NOW(), NOW())
      ON CONFLICT (id) DO NOTHING`,
-    [pubId, def.presetId, def.presetName, JSON.stringify({ ...def, id: pubId, status: "published" })]
+    [pubId, tenantId, def.presetId, def.presetName, JSON.stringify({ ...def, id: pubId, status: "published" })]
   );
   await db.query(
-    `INSERT INTO theme_configurations (id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at)
-     VALUES ($1, 1, 'draft', $2, $3, $4::jsonb, 'system', NOW(), NOW())
+    `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at)
+     VALUES ($1, $2, 1, 'draft', $3, $4, $5::jsonb, 'system', NOW(), NOW())
      ON CONFLICT (id) DO NOTHING`,
-    [draftId, def.presetId, def.presetName, JSON.stringify({ ...def, id: draftId, status: "draft", publishedAt: null })]
+    [draftId, tenantId, def.presetId, def.presetName, JSON.stringify({ ...def, id: draftId, status: "draft", publishedAt: null })]
   );
   return status === "published" ? { ...def, id: pubId, status: "published" } : { ...def, id: draftId, status: "draft", publishedAt: null };
 }
@@ -354,14 +365,17 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureThemeTable();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const status = (req.query as any)?.status === "published" ? "published" : "draft";
-    const theme = await getOrBootstrapTheme(db, status);
+    const theme = await getOrBootstrapTheme(db, status, tenantId);
 
     const histRes = await db.query(
       `SELECT id, version, status, preset_id, name, created_by, created_at, published_at
        FROM theme_configurations
+       WHERE COALESCE(tenant_id, 'ten_flagship') = $1
        ORDER BY version DESC, created_at DESC
-       LIMIT 30`
+       LIMIT 30`,
+      [tenantId]
     );
 
     const history = histRes.rows.map((row: any) => ({
@@ -386,17 +400,18 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureThemeTable();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const body = (req.body || {}) as Record<string, any>;
     const action = String(body.action || "save_draft").trim();
     const userId = String(body.user_id || "admin@theecombuddy.com").trim();
 
     if (action === "save_draft") {
-      const current = await getOrBootstrapTheme(db, "draft");
+      const current = await getOrBootstrapTheme(db, "draft", tenantId);
       const sanitized = sanitizeInput(body.updates || {});
       const merged: Record<string, any> = {
         ...current,
         ...sanitized,
-        id: current.id || `theme_cfg_draft_${Date.now()}`,
+        id: current.id || `theme_cfg_draft_${tenantId}_${Date.now()}`,
         status: "draft",
         updatedAt: new Date().toISOString(),
         identity: { ...(current.identity || {}), ...(sanitized.identity || {}) },
@@ -411,19 +426,22 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
         domain: { ...(current.domain || {}), ...(sanitized.domain || {}) },
       };
 
-      const check = await db.query("SELECT id FROM theme_configurations WHERE status = 'draft' LIMIT 1");
+      const check = await db.query(
+        "SELECT id FROM theme_configurations WHERE status = 'draft' AND COALESCE(tenant_id, 'ten_flagship') = $1 LIMIT 1",
+        [tenantId]
+      );
       if (check.rows.length > 0) {
         await db.query(
           `UPDATE theme_configurations
            SET preset_id = $1, name = $2, theme_data = $3::jsonb, updated_at = NOW(), created_by = $4
-           WHERE status = 'draft'`,
-          [merged.presetId || "velora", merged.presetName || "Custom Theme", JSON.stringify(merged), userId]
+           WHERE status = 'draft' AND COALESCE(tenant_id, 'ten_flagship') = $5`,
+          [merged.presetId || "velora", merged.presetName || "Custom Theme", JSON.stringify(merged), userId, tenantId]
         );
       } else {
         await db.query(
-          `INSERT INTO theme_configurations (id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at)
-           VALUES ($1, $2, 'draft', $3, $4, $5::jsonb, $6, NOW(), NOW())`,
-          [merged.id, merged.version || 1, merged.presetId || "velora", merged.presetName || "Custom Theme", JSON.stringify(merged), userId]
+          `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at)
+           VALUES ($1, $2, $3, 'draft', $4, $5, $6::jsonb, $7, NOW(), NOW())`,
+          [merged.id, tenantId, merged.version || 1, merged.presetId || "velora", merged.presetName || "Custom Theme", JSON.stringify(merged), userId]
         );
       }
 
@@ -431,14 +449,20 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     if (action === "publish") {
-      const draft = await getOrBootstrapTheme(db, "draft");
+      const draft = await getOrBootstrapTheme(db, "draft", tenantId);
       const now = new Date().toISOString();
-      const maxRes = await db.query("SELECT COALESCE(MAX(version), 0)::int as max_ver FROM theme_configurations");
+      const maxRes = await db.query(
+        "SELECT COALESCE(MAX(version), 0)::int as max_ver FROM theme_configurations WHERE COALESCE(tenant_id, 'ten_flagship') = $1",
+        [tenantId]
+      );
       const nextVersion = Number(maxRes.rows[0]?.max_ver || 0) + 1;
 
-      await db.query("UPDATE theme_configurations SET status = 'archived' WHERE status = 'published'");
+      await db.query(
+        "UPDATE theme_configurations SET status = 'archived' WHERE status = 'published' AND COALESCE(tenant_id, 'ten_flagship') = $1",
+        [tenantId]
+      );
 
-      const pubId = `theme_cfg_v${nextVersion}_${Date.now()}`;
+      const pubId = `theme_cfg_v${nextVersion}_${tenantId}_${Date.now()}`;
       const publishedConfig = {
         ...draft,
         id: pubId,
@@ -449,10 +473,11 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       };
 
       await db.query(
-        `INSERT INTO theme_configurations (id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at, published_at)
-         VALUES ($1, $2, 'published', $3, $4, $5::jsonb, $6, NOW(), NOW(), NOW())`,
+        `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at, published_at)
+         VALUES ($1, $2, $3, 'published', $4, $5, $6::jsonb, $7, NOW(), NOW(), NOW())`,
         [
           pubId,
+          tenantId,
           nextVersion,
           publishedConfig.presetId || "velora",
           publishedConfig.presetName || "Custom Theme",
@@ -462,8 +487,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       );
 
       await db.query(
-        `UPDATE theme_configurations SET version = $1, theme_data = $2::jsonb, updated_at = NOW() WHERE status = 'draft'`,
-        [nextVersion, JSON.stringify({ ...publishedConfig, status: "draft" })]
+        `UPDATE theme_configurations SET version = $1, theme_data = $2::jsonb, updated_at = NOW() WHERE status = 'draft' AND COALESCE(tenant_id, 'ten_flagship') = $3`,
+        [nextVersion, JSON.stringify({ ...publishedConfig, status: "draft" }), tenantId]
       );
 
       return res.status(200).json({ theme: publishedConfig });
@@ -475,8 +500,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
         return res.status(400).json({ message: "Valid target version number required" });
       }
       const targetRes = await db.query(
-        "SELECT id, version, preset_id, name, theme_data FROM theme_configurations WHERE version = $1 ORDER BY created_at DESC LIMIT 1",
-        [version]
+        "SELECT id, version, preset_id, name, theme_data FROM theme_configurations WHERE version = $1 AND COALESCE(tenant_id, 'ten_flagship') = $2 ORDER BY created_at DESC LIMIT 1",
+        [version, tenantId]
       );
       if (targetRes.rows.length === 0) {
         return res.status(404).json({ message: `Theme version ${version} not found` });
@@ -484,7 +509,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       const targetRow = targetRes.rows[0];
       const rolledDraft = {
         ...(targetRow.theme_data || {}),
-        id: `theme_cfg_draft_${Date.now()}`,
+        id: `theme_cfg_draft_${tenantId}_${Date.now()}`,
         status: "draft",
         presetId: targetRow.preset_id,
         presetName: targetRow.name,
@@ -493,8 +518,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       await db.query(
         `UPDATE theme_configurations
          SET preset_id = $1, name = $2, theme_data = $3::jsonb, updated_at = NOW(), created_by = $4
-         WHERE status = 'draft'`,
-        [rolledDraft.presetId, rolledDraft.presetName, JSON.stringify(rolledDraft), userId]
+         WHERE status = 'draft' AND COALESCE(tenant_id, 'ten_flagship') = $5`,
+        [rolledDraft.presetId, rolledDraft.presetName, JSON.stringify(rolledDraft), userId, tenantId]
       );
       return res.status(200).json({ theme: rolledDraft });
     }

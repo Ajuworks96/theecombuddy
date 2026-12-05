@@ -1,19 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateCustomerSession } from "@/lib/customer-auth";
-
-const MEDUSA_BACKEND_URL = (
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000"
-).replace(/\/$/, "");
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
 export async function POST(req: NextRequest) {
   try {
+    const tenant = await getRequestTenantContext(req);
     const session = await validateCustomerSession(req);
     if (!session.isAuthenticated || !session.token) {
       return NextResponse.json(
@@ -36,7 +27,8 @@ export async function POST(req: NextRequest) {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.token}`,
-          "x-publishable-api-key": PUBLISHABLE_KEY,
+          "x-publishable-api-key": tenant.publishableKey,
+          "x-tenant-id": tenant.tenantId,
         },
         body: JSON.stringify({
           action: "claim",

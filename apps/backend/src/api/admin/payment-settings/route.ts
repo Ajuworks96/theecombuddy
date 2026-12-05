@@ -21,7 +21,8 @@ async function ensurePaymentTables(): Promise<void> {
   const db = getPool();
   await db.query(`
     CREATE TABLE IF NOT EXISTS payment_gateway_credentials (
-      provider_id VARCHAR(64) PRIMARY KEY,
+      provider_id VARCHAR(64) NOT NULL,
+      tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
       mode VARCHAR(20) NOT NULL DEFAULT 'test',
       key_id VARCHAR(255) NOT NULL DEFAULT '',
       key_secret VARCHAR(255) NOT NULL DEFAULT '',
@@ -30,44 +31,50 @@ async function ensurePaymentTables(): Promise<void> {
       status VARCHAR(40) NOT NULL DEFAULT 'not_configured',
       last_verified_at TIMESTAMPTZ,
       verification_error TEXT,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (tenant_id, provider_id)
     );
+    ALTER TABLE payment_gateway_credentials ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
   `);
   schemaReady = true;
 }
 
-async function getStoredRazorpay(db: Pool) {
+async function getStoredRazorpay(db: Pool, tenantId: string) {
   const res = await db.query(
-    "SELECT provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error FROM payment_gateway_credentials WHERE provider_id = 'razorpay' LIMIT 1"
+    "SELECT provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error FROM payment_gateway_credentials WHERE provider_id = 'razorpay' AND COALESCE(tenant_id, 'ten_flagship') = $1 LIMIT 1",
+    [tenantId]
   );
   if (res.rows.length > 0 && res.rows[0].key_id && res.rows[0].key_secret) {
     return res.rows[0];
   }
-  const envKey = process.env.RAZORPAY_KEY_ID || "";
-  const envSecret = process.env.RAZORPAY_KEY_SECRET || "";
-  if (envKey && envSecret && !envKey.includes("placeholder") && !envSecret.includes("placeholder")) {
-    const mode = envKey.startsWith("rzp_live_") ? "live" : "test";
-    return {
-      provider_id: "razorpay",
-      mode,
-      key_id: envKey,
-      key_secret: envSecret,
-      webhook_secret: process.env.RAZORPAY_WEBHOOK_SECRET || "",
-      is_enabled: true,
-      status: mode === "live" ? "live_verified" : "sandbox_verified",
-      last_verified_at: null,
-      verification_error: null,
-    };
+  if (tenantId === "ten_flagship") {
+    const envKey = process.env.RAZORPAY_KEY_ID || "";
+    const envSecret = process.env.RAZORPAY_KEY_SECRET || "";
+    if (envKey && envSecret && !envKey.includes("placeholder") && !envSecret.includes("placeholder")) {
+      const mode = envKey.startsWith("rzp_live_") ? "live" : "test";
+      return {
+        provider_id: "razorpay",
+        mode,
+        key_id: envKey,
+        key_secret: envSecret,
+        webhook_secret: process.env.RAZORPAY_WEBHOOK_SECRET || "",
+        is_enabled: true,
+        status: mode === "live" ? "live_verified" : "sandbox_verified",
+        last_verified_at: null,
+        verification_error: null,
+      };
+    }
   }
   return null;
 }
 
-export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
+export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensurePaymentTables();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
 
-    const rzp = await getStoredRazorpay(db);
+    const rzp = await getStoredRazorpay(db, tenantId);
 
     const inboxCounts: Record<string, number> = {
       received: 0,
@@ -78,13 +85,15 @@ export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
     let recentEvents: any[] = [];
     try {
       const inboxRes = await db.query(
-        "SELECT status, COUNT(*)::int as count FROM payment_event_inbox GROUP BY status"
+        "SELECT status, COUNT(*)::int as count FROM payment_event_inbox WHERE COALESCE(tenant_id, 'ten_flagship') = $1 GROUP BY status",
+        [tenantId]
       );
       for (const r of inboxRes.rows) {
         inboxCounts[r.status] = r.count;
       }
       const evRes = await db.query(
-        "SELECT id, provider_id, event_id, event_type, entity_id, status, received_at, processed_at, last_error FROM payment_event_inbox ORDER BY received_at DESC LIMIT 15"
+        "SELECT id, provider_id, event_id, event_type, entity_id, status, received_at, processed_at, last_error FROM payment_event_inbox WHERE COALESCE(tenant_id, 'ten_flagship') = $1 ORDER BY received_at DESC LIMIT 15",
+        [tenantId]
       );
       recentEvents = evRes.rows;
     } catch {
@@ -196,12 +205,13 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     const verifiedStatus = detectedMode === "live" ? "live_verified" : "sandbox_verified";
+    const tenantId = (req as any).tenant_id || "ten_flagship";
 
     await db.query(
       `INSERT INTO payment_gateway_credentials
-        (provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error, updated_at)
-       VALUES ('razorpay', $1, $2, $3, $4, true, $5, NOW(), NULL, NOW())
-       ON CONFLICT (provider_id) DO UPDATE SET
+        (tenant_id, provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error, updated_at)
+       VALUES ($1, 'razorpay', $2, $3, $4, $5, true, $6, NOW(), NULL, NOW())
+       ON CONFLICT (tenant_id, provider_id) DO UPDATE SET
          mode = EXCLUDED.mode,
          key_id = EXCLUDED.key_id,
          key_secret = EXCLUDED.key_secret,
@@ -211,7 +221,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
          last_verified_at = NOW(),
          verification_error = NULL,
          updated_at = NOW()`,
-      [detectedMode, keyId, keySecret, webhookSecret, verifiedStatus]
+      [tenantId, detectedMode, keyId, keySecret, webhookSecret, verifiedStatus]
     );
 
     return res.status(200).json({

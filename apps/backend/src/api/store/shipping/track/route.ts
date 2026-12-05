@@ -17,6 +17,7 @@ function getPool(): Pool {
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     const db = getPool();
+    const tenantId = (req as any).store_tenant_id || "ten_flagship";
     const orderId = typeof req.query.order_id === "string" ? req.query.order_id.trim() : "";
     const awbParam = typeof req.query.awb === "string" ? req.query.awb.trim() : "";
 
@@ -27,8 +28,14 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     let shipment: any = null;
     try {
       const q = orderId
-        ? await db.query("SELECT * FROM order_shipments WHERE order_id = $1 LIMIT 1", [orderId])
-        : await db.query("SELECT * FROM order_shipments WHERE awb_code = $1 LIMIT 1", [awbParam]);
+        ? await db.query(
+            "SELECT * FROM order_shipments WHERE order_id = $1 AND COALESCE(tenant_id, 'ten_flagship') = $2 LIMIT 1",
+            [orderId, tenantId]
+          )
+        : await db.query(
+            "SELECT * FROM order_shipments WHERE awb_code = $1 AND COALESCE(tenant_id, 'ten_flagship') = $2 LIMIT 1",
+            [awbParam, tenantId]
+          );
       shipment = q.rows[0] || null;
     } catch {
       return res.status(200).json({
@@ -62,7 +69,8 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     if (shipment.provider === "shiprocket" && shipment.awb_code && !shipment.awb_code.startsWith("SR-SHIP-")) {
       try {
         const cfgRes = await db.query(
-          "SELECT config FROM merchant_integrations WHERE provider = 'shiprocket' AND is_enabled = true LIMIT 1"
+          "SELECT config FROM merchant_integrations WHERE provider = 'shiprocket' AND COALESCE(tenant_id, 'ten_flagship') = $1 AND is_enabled = true LIMIT 1",
+          [shipment.tenant_id || tenantId]
         );
         const cfg = cfgRes.rows[0]?.config;
         if (cfg?.email && cfg?.password) {
@@ -102,7 +110,8 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     if (shipment.provider === "delhivery" && shipment.awb_code) {
       try {
         const cfgRes = await db.query(
-          "SELECT config FROM merchant_integrations WHERE provider = 'delhivery' AND is_enabled = true LIMIT 1"
+          "SELECT config FROM merchant_integrations WHERE provider = 'delhivery' AND COALESCE(tenant_id, 'ten_flagship') = $1 AND is_enabled = true LIMIT 1",
+          [shipment.tenant_id || tenantId]
         );
         const cfg = cfgRes.rows[0]?.config;
         if (cfg?.api_token) {

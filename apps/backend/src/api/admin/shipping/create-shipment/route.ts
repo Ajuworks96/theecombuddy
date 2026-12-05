@@ -35,6 +35,7 @@ async function ensureShipmentTable() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE order_shipments ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
     CREATE INDEX IF NOT EXISTS idx_order_shipments_awb ON order_shipments (awb_code);
   `);
   schemaReady = true;
@@ -44,14 +45,19 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureShipmentTable();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const orderId = typeof req.query.order_id === "string" ? req.query.order_id.trim() : "";
     if (!orderId) {
-      const all = await db.query("SELECT * FROM order_shipments ORDER BY created_at DESC LIMIT 100");
+      const all = await db.query(
+        "SELECT * FROM order_shipments WHERE COALESCE(tenant_id, 'ten_flagship') = $1 ORDER BY created_at DESC LIMIT 100",
+        [tenantId]
+      );
       return res.status(200).json({ shipments: all.rows });
     }
-    const rowRes = await db.query("SELECT * FROM order_shipments WHERE order_id = $1 LIMIT 1", [
-      orderId,
-    ]);
+    const rowRes = await db.query(
+      "SELECT * FROM order_shipments WHERE order_id = $1 AND COALESCE(tenant_id, 'ten_flagship') = $2 LIMIT 1",
+      [orderId, tenantId]
+    );
     return res.status(200).json({ shipment: rowRes.rows[0] || null });
   } catch (err: any) {
     return res.status(500).json({ message: err?.message || "Failed to load shipment" });
@@ -62,6 +68,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureShipmentTable();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const body = (req.body || {}) as Record<string, any>;
 
     const orderId = String(body.order_id || "").trim();
@@ -98,7 +105,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     // ------------------------------------------------------------------
     if (provider === "shiprocket") {
       const cfgRes = await db.query(
-        "SELECT config FROM merchant_integrations WHERE provider = 'shiprocket' AND is_enabled = true LIMIT 1"
+        "SELECT config FROM merchant_integrations WHERE provider = 'shiprocket' AND COALESCE(tenant_id, 'ten_flagship') = $1 AND is_enabled = true LIMIT 1",
+        [tenantId]
       );
       const cfg = cfgRes.rows[0]?.config;
       if (!cfg?.email || !cfg?.password) {
@@ -199,7 +207,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     // ------------------------------------------------------------------
     else if (provider === "delhivery") {
       const cfgRes = await db.query(
-        "SELECT config FROM merchant_integrations WHERE provider = 'delhivery' AND is_enabled = true LIMIT 1"
+        "SELECT config FROM merchant_integrations WHERE provider = 'delhivery' AND COALESCE(tenant_id, 'ten_flagship') = $1 AND is_enabled = true LIMIT 1",
+        [tenantId]
       );
       const cfg = cfgRes.rows[0]?.config;
       if (!cfg?.api_token) {
@@ -284,9 +293,10 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     // Save durable shipment record in PostgreSQL
     const saved = await db.query(
       `INSERT INTO order_shipments
-        (order_id, display_id, provider, courier_name, awb_code, shipment_id, channel_order_id, tracking_url, status, pickup_location, raw_response, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'dispatched', $9, $10::jsonb, NOW(), NOW())
+        (tenant_id, order_id, display_id, provider, courier_name, awb_code, shipment_id, channel_order_id, tracking_url, status, pickup_location, raw_response, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'dispatched', $10, $11::jsonb, NOW(), NOW())
        ON CONFLICT (order_id) DO UPDATE SET
+         tenant_id = EXCLUDED.tenant_id,
          provider = EXCLUDED.provider,
          courier_name = EXCLUDED.courier_name,
          awb_code = EXCLUDED.awb_code,
@@ -299,6 +309,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
          updated_at = NOW()
        RETURNING *`,
       [
+        tenantId,
         orderId,
         displayId,
         provider,
@@ -316,7 +327,10 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     const port = process.env.PORT || "9000";
     fetch(`http://127.0.0.1:${port}/store/notifications/order-confirmed`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
+      },
       body: JSON.stringify({
         order_id: orderId,
         display_id: displayId,

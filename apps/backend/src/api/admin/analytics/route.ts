@@ -17,13 +17,16 @@ function getPool(): Pool {
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     const days = Math.min(Math.max(7, Number((req.query as any)?.days || 30)), 90);
+    const tenantId = (req as any).tenant_id || "ten_flagship";
+    const salesChannelId = (req as any).tenant_sales_channel_id || null;
     const db = getPool();
 
-    // Fetch orders from Medusa Core (using HTTP Admin endpoint locally ensures exact calculated totals across Medusa v2 modules)
+    // Fetch orders from Medusa Core scoped by tenant's sales_channel_id when present
     const port = process.env.PORT || 9000;
     const authHeader = String(req.headers["authorization"] || "");
+    const scParam = salesChannelId ? `&sales_channel_id[]=${encodeURIComponent(salesChannelId)}` : "";
     const ordersRes = await fetch(
-      `http://127.0.0.1:${port}/admin/orders?limit=250&fields=id,display_id,status,payment_status,fulfillment_status,currency_code,total,subtotal,discount_total,shipping_total,tax_total,created_at,email,*items`,
+      `http://127.0.0.1:${port}/admin/orders?limit=250${scParam}&fields=id,display_id,status,payment_status,fulfillment_status,currency_code,total,subtotal,discount_total,shipping_total,tax_total,created_at,email,*items`,
       {
         headers: {
           "Content-Type": "application/json",
@@ -114,12 +117,21 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     let inquiriesCount = 0;
 
     try {
-      const cRes = await db.query("SELECT COUNT(*)::int as cnt FROM customer WHERE deleted_at IS NULL");
-      customersCount = Number(cRes.rows[0]?.cnt || 0);
+      if (salesChannelId) {
+        const cRes = await db.query(
+          `SELECT COUNT(DISTINCT LOWER(email))::int as cnt FROM public."order" WHERE sales_channel_id = $1 AND deleted_at IS NULL AND email IS NOT NULL`,
+          [salesChannelId]
+        );
+        customersCount = Number(cRes.rows[0]?.cnt || 0);
+      } else {
+        const cRes = await db.query("SELECT COUNT(*)::int as cnt FROM customer WHERE deleted_at IS NULL");
+        customersCount = Number(cRes.rows[0]?.cnt || 0);
+      }
     } catch {}
     try {
       const rRes = await db.query(
-        "SELECT COUNT(*)::int as total, COUNT(*) FILTER (WHERE status = 'approved')::int as approved, COALESCE(AVG(rating) FILTER (WHERE status = 'approved'), 0)::float as avg FROM product_reviews"
+        "SELECT COUNT(*)::int as total, COUNT(*) FILTER (WHERE status IN ('approved', 'published'))::int as approved, COALESCE(AVG(rating) FILTER (WHERE status IN ('approved', 'published')), 0)::float as avg FROM product_reviews WHERE COALESCE(tenant_id, 'ten_flagship') = $1",
+        [tenantId]
       );
       if (rRes.rows[0]) {
         reviewsStats = {
@@ -131,12 +143,16 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     } catch {}
     try {
       const nRes = await db.query(
-        "SELECT COUNT(*)::int as cnt FROM newsletter_subscribers WHERE status = 'subscribed'"
+        "SELECT COUNT(*)::int as cnt FROM newsletter_subscribers WHERE status = 'subscribed' AND COALESCE(tenant_id, 'ten_flagship') = $1",
+        [tenantId]
       );
       newsletterCount = Number(nRes.rows[0]?.cnt || 0);
     } catch {}
     try {
-      const iRes = await db.query("SELECT COUNT(*)::int as cnt FROM contact_submissions");
+      const iRes = await db.query(
+        "SELECT COUNT(*)::int as cnt FROM contact_submissions WHERE COALESCE(tenant_id, 'ten_flagship') = $1",
+        [tenantId]
+      );
       inquiriesCount = Number(iRes.rows[0]?.cnt || 0);
     } catch {}
 

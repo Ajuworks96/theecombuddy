@@ -19,6 +19,7 @@ import {
   LogOutIcon,
   PackageIcon,
   ReviewsIcon,
+  CreditCardIcon,
 } from "./icons";
 import { merchantConfig } from "../config/merchant.config";
 
@@ -35,11 +36,19 @@ interface NavSection {
   items: NavItem[];
 }
 
-interface SidebarProps {
-  userEmail?: string;
+interface SidebarTenantInfo {
+  store_name?: string;
+  slug?: string;
+  plan_id?: string;
+  role?: string;
 }
 
-export function Sidebar({ userEmail = "admin@theecombuddy.com" }: SidebarProps) {
+interface SidebarProps {
+  userEmail?: string;
+  tenant?: SidebarTenantInfo | null;
+}
+
+export function Sidebar({ userEmail = "admin@theecombuddy.com", tenant }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = React.useState(false);
@@ -109,9 +118,20 @@ export function Sidebar({ userEmail = "admin@theecombuddy.com" }: SidebarProps) 
       items: [
         { label: "Store Appearance", href: "/appearance", icon: AppearanceIcon },
         { label: "Analytics", href: "/analytics", icon: AnalyticsIcon },
+        { label: "Billing & Domains", href: "/billing", icon: CreditCardIcon },
         { label: "Settings", href: "/settings", icon: SettingsIcon, isImplemented: true },
       ],
     },
+    ...(tenant?.role === "super_admin"
+      ? [
+          {
+            title: "SaaS Platform",
+            items: [
+              { label: "Super Admin (SaaS)", href: "/super-admin", icon: GlobeIcon },
+            ],
+          },
+        ]
+      : []),
   ];
 
   const handleLogout = async () => {
@@ -133,19 +153,19 @@ export function Sidebar({ userEmail = "admin@theecombuddy.com" }: SidebarProps) 
       <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800/60 bg-[#090D16]">
         <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
           <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-inner shrink-0">
-            {merchantConfig.shortName.slice(0, 2)}
+            {(tenant?.store_name || merchantConfig.shortName).slice(0, 2).toUpperCase()}
           </div>
           <div className="flex flex-col truncate">
             <span className="text-xs font-bold text-white tracking-tight truncate">
-              {merchantConfig.name}
+              {tenant?.store_name || merchantConfig.name}
             </span>
             <span className="text-[10px] font-medium text-slate-400 tracking-wide uppercase">
-              Admin Backoffice
+              {tenant?.role === "super_admin" ? "Platform & Store Admin" : "Merchant Console"}
             </span>
           </div>
         </Link>
         <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/60 uppercase">
-          v1.0
+          {tenant?.plan_id || "v1.0"}
         </span>
       </div>
 

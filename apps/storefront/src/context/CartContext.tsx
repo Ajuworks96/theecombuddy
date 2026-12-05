@@ -28,6 +28,13 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export const CART_STORAGE_KEY = "teb_cart_id";
 
+function getTenantCartStorageKey(): string {
+  if (typeof window === "undefined") return CART_STORAGE_KEY;
+  const m = window.location.pathname.match(/^\/s\/([a-z0-9-]+)(?:\/|$)/i);
+  if (m) return `${CART_STORAGE_KEY}_${m[1].toLowerCase()}`;
+  return `${CART_STORAGE_KEY}_${window.location.hostname.toLowerCase()}`;
+}
+
 export const CartProvider: React.FC<{
   children: React.ReactNode;
   currentRegion?: StoreRegion;
@@ -51,10 +58,10 @@ export const CartProvider: React.FC<{
       const urlParams = new URLSearchParams(window.location.search);
       const urlCartId = urlParams.get("cart_id");
       if (urlCartId) {
-        localStorage.setItem(CART_STORAGE_KEY, urlCartId);
+        localStorage.setItem(getTenantCartStorageKey(), urlCartId);
       }
 
-      const storedCartId = urlCartId || localStorage.getItem(CART_STORAGE_KEY);
+      const storedCartId = urlCartId || localStorage.getItem(getTenantCartStorageKey());
       if (storedCartId) {
         try {
           const res = await fetch(`/api/cart?cart_id=${encodeURIComponent(storedCartId)}`);
@@ -63,7 +70,7 @@ export const CartProvider: React.FC<{
             if (data.cart) {
               // If cart is already completed, clear storage and initialize fresh
               if (data.cart.completed_at) {
-                localStorage.removeItem(CART_STORAGE_KEY);
+                localStorage.removeItem(getTenantCartStorageKey());
                 return;
               }
 
@@ -91,7 +98,7 @@ export const CartProvider: React.FC<{
             }
           } else if (res.status === 404) {
             // Expired or invalid cart in storage
-            localStorage.removeItem(CART_STORAGE_KEY);
+            localStorage.removeItem(getTenantCartStorageKey());
           }
         } catch {
           // Fall through
@@ -110,7 +117,7 @@ export const CartProvider: React.FC<{
   const updateCartRegion = useCallback(
     async (newRegionId: string) => {
       if (!newRegionId) return;
-      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null);
+      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(getTenantCartStorageKey()) : null);
       if (!activeCartId) return;
 
       setIsMutating(true);
@@ -144,7 +151,7 @@ export const CartProvider: React.FC<{
       setCartError(null);
 
       try {
-        let activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null);
+        let activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(getTenantCartStorageKey()) : null);
 
         // If no active cart, initialize new cart
         if (!activeCartId) {
@@ -164,7 +171,7 @@ export const CartProvider: React.FC<{
           }
 
           activeCartId = createData.cart.id;
-          localStorage.setItem(CART_STORAGE_KEY, activeCartId!);
+          localStorage.setItem(getTenantCartStorageKey(), activeCartId!);
           setCart(createData.cart);
         }
 
@@ -210,7 +217,7 @@ export const CartProvider: React.FC<{
 
   const updateItemQuantity = useCallback(
     async (lineId: string, quantity: number) => {
-      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null);
+      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(getTenantCartStorageKey()) : null);
       if (!activeCartId || !lineId || quantity < 1) return;
 
       setIsMutating(true);
@@ -247,7 +254,7 @@ export const CartProvider: React.FC<{
 
   const removeItem = useCallback(
     async (lineId: string) => {
-      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null);
+      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(getTenantCartStorageKey()) : null);
       if (!activeCartId || !lineId) return;
 
       setIsMutating(true);
@@ -283,7 +290,7 @@ export const CartProvider: React.FC<{
 
   const applyPromotion = useCallback(
     async (code: string): Promise<boolean> => {
-      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null);
+      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(getTenantCartStorageKey()) : null);
       if (!activeCartId || !code.trim()) return false;
 
       setIsMutating(true);
@@ -318,7 +325,7 @@ export const CartProvider: React.FC<{
 
   const removePromotion = useCallback(
     async (code: string): Promise<boolean> => {
-      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null);
+      const activeCartId = cart?.id || (typeof window !== "undefined" ? localStorage.getItem(getTenantCartStorageKey()) : null);
       if (!activeCartId || !code.trim()) return false;
 
       setIsMutating(true);
@@ -349,7 +356,7 @@ export const CartProvider: React.FC<{
 
   const clearCart = useCallback(() => {
     if (typeof window !== "undefined") {
-      localStorage.removeItem(CART_STORAGE_KEY);
+      localStorage.removeItem(getTenantCartStorageKey());
     }
     setCart(null);
   }, []);

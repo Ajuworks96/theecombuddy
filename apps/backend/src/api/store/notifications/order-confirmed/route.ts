@@ -18,6 +18,7 @@ function getPool(): Pool {
 async function logNotification(
   db: Pool,
   entry: {
+    tenant_id?: string;
     channel: string;
     recipient: string;
     order_id?: string;
@@ -30,6 +31,7 @@ async function logNotification(
     await db.query(`
       CREATE TABLE IF NOT EXISTS notification_logs (
         id VARCHAR(64) PRIMARY KEY,
+        tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
         channel VARCHAR(32) NOT NULL,
         recipient VARCHAR(255) NOT NULL,
         order_id VARCHAR(128),
@@ -38,12 +40,14 @@ async function logNotification(
         provider_response TEXT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+      ALTER TABLE notification_logs ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
     `);
     await db.query(
-      `INSERT INTO notification_logs (id, channel, recipient, order_id, event_type, status, provider_response, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())`,
+      `INSERT INTO notification_logs (id, tenant_id, channel, recipient, order_id, event_type, status, provider_response, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())`,
       [
         `ntf_${crypto.randomBytes(8).toString("hex")}`,
+        entry.tenant_id || "ten_flagship",
         entry.channel,
         entry.recipient,
         entry.order_id || null,
@@ -64,6 +68,8 @@ function normalizePhone(phone?: string): string {
 
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   const db = getPool();
+  const tenantId = (req as any).store_tenant_id || "ten_flagship";
+  const storeName = (req as any).store_tenant_name || "The Ecom Buddy";
   const body = (req.body || {}) as Record<string, any>;
 
   const orderId = String(body.order_id || "").trim();
@@ -91,7 +97,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   let configs: Record<string, any> = {};
   try {
     const resCfg = await db.query(
-      "SELECT provider, config, is_enabled FROM merchant_integrations WHERE is_enabled = true"
+      "SELECT provider, config, is_enabled FROM merchant_integrations WHERE is_enabled = true AND COALESCE(tenant_id, 'ten_flagship') = $1",
+      [tenantId]
     );
     for (const r of resCfg.rows) {
       configs[r.provider] = r.config || {};
@@ -124,7 +131,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       const html = `
         <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
           <div style="background:#1F4B2C;color:#ffffff;padding:24px 28px;">
-            <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:0.85;">${cfg.from_name || "The Ecom Buddy"}</div>
+            <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:0.85;">${cfg.from_name || storeName}</div>
             <h1 style="margin:8px 0 0;font-size:22px;">${isDispatch ? `Order ${displayId} Dispatched` : `Order ${displayId} Confirmed`}</h1>
           </div>
           <div style="padding:24px 28px;color:#1f2937;font-size:14px;line-height:1.6;">
@@ -156,7 +163,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: `${cfg.from_name || "The Ecom Buddy"} <${cfg.from_email || "onboarding@resend.dev"}>`,
+          from: `${cfg.from_name || storeName} <${cfg.from_email || "onboarding@resend.dev"}>`,
           to: [email],
           subject,
           html,
@@ -165,6 +172,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       const respText = await sendRes.text();
       result.email = sendRes.ok ? "sent" : "failed";
       await logNotification(db, {
+        tenant_id: tenantId,
         channel: "email",
         recipient: email,
         order_id: orderId,
@@ -175,6 +183,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     } catch (err: any) {
       result.email = "failed";
       await logNotification(db, {
+        tenant_id: tenantId,
         channel: "email",
         recipient: email,
         order_id: orderId,
@@ -235,6 +244,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       const waText = await waRes.text();
       result.whatsapp = waRes.ok ? "sent" : "failed";
       await logNotification(db, {
+        tenant_id: tenantId,
         channel: "whatsapp",
         recipient: phone,
         order_id: orderId,
@@ -245,6 +255,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     } catch (err: any) {
       result.whatsapp = "failed";
       await logNotification(db, {
+        tenant_id: tenantId,
         channel: "whatsapp",
         recipient: phone,
         order_id: orderId,

@@ -40,6 +40,7 @@ async function ensureMediaTable(): Promise<void> {
       data_base64 TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
   `);
   schemaReady = true;
 }
@@ -47,6 +48,7 @@ async function ensureMediaTable(): Promise<void> {
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureMediaTable();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const db = getPool();
     const body = (req.body || {}) as Record<string, any>;
 
@@ -82,9 +84,9 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     const id = `theme_${assetType}_${Date.now()}_${safeBase}${ext}`;
 
     await db.query(
-      `INSERT INTO media_assets (id, filename, mime_type, asset_type, size_bytes, data_base64, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
-      [id, id, mimeType, assetType, buffer.length, dataBase64]
+      `INSERT INTO media_assets (id, tenant_id, filename, mime_type, asset_type, size_bytes, data_base64, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())`,
+      [id, tenantId, id, mimeType, assetType, buffer.length, dataBase64]
     );
 
     return res.status(201).json({
@@ -105,6 +107,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
 export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureMediaTable();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const db = getPool();
     const filename = path.basename(String((req.query as any)?.filename || "").trim());
     if (!filename) {
@@ -112,7 +115,8 @@ export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     const pubRes = await db.query(
-      "SELECT theme_data FROM theme_configurations WHERE status = 'published' ORDER BY version DESC LIMIT 1"
+      "SELECT theme_data FROM theme_configurations WHERE status = 'published' AND COALESCE(tenant_id, 'ten_flagship') = $1 ORDER BY version DESC LIMIT 1",
+      [tenantId]
     );
     if (pubRes.rows.length > 0 && JSON.stringify(pubRes.rows[0].theme_data).includes(filename)) {
       return res.status(409).json({
@@ -120,7 +124,10 @@ export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
       });
     }
 
-    const del = await db.query("DELETE FROM media_assets WHERE id = $1 OR filename = $1", [filename]);
+    const del = await db.query(
+      "DELETE FROM media_assets WHERE (id = $1 OR filename = $1) AND COALESCE(tenant_id, 'ten_flagship') = $2",
+      [filename, tenantId]
+    );
     if (del.rowCount === 0) {
       return res.status(404).json({ error: "File not found" });
     }

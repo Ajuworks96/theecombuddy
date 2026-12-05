@@ -17,13 +17,15 @@ function getFallbackPool() {
 
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
+    const tenantId = (req as any).store_tenant_id || "ten_flagship";
     let themeData: any = null;
 
     try {
       const pgConnection = req.scope.resolve(ContainerRegistrationKeys.PG_CONNECTION) as any;
       if (pgConnection && typeof pgConnection.raw === "function") {
         const result = await pgConnection.raw(
-          "SELECT theme_data FROM theme_configurations WHERE status = 'published' ORDER BY version DESC LIMIT 1"
+          "SELECT theme_data FROM theme_configurations WHERE status = 'published' AND COALESCE(tenant_id, 'ten_flagship') = ? ORDER BY version DESC LIMIT 1",
+          [tenantId]
         );
         if (result && result.rows && result.rows.length > 0) {
           themeData = result.rows[0].theme_data;
@@ -36,7 +38,8 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     if (!themeData) {
       const pool = getFallbackPool();
       const result = await pool.query(
-        "SELECT theme_data FROM theme_configurations WHERE status = 'published' ORDER BY version DESC LIMIT 1"
+        "SELECT theme_data FROM theme_configurations WHERE status = 'published' AND COALESCE(tenant_id, 'ten_flagship') = $1 ORDER BY version DESC LIMIT 1",
+        [tenantId]
       );
       if (result.rows.length > 0) {
         themeData = result.rows[0].theme_data;

@@ -1,13 +1,5 @@
-const MEDUSA_BACKEND_URL = (
-  process.env.MEDUSA_BACKEND_URL ||
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  "http://localhost:9000"
-).replace(/\/$/, "");
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
+import { MEDUSA_BACKEND_URL } from "./tenant-context";
+import { getServerStoreHeaders } from "./server-tenant";
 
 export interface StorePolicy {
   handle: string;
@@ -56,10 +48,11 @@ const DEFAULT_POLICIES: Record<string, { title: string; content: string }> = {
 
 export async function getStorePolicy(handle: string): Promise<StorePolicy> {
   try {
+    const { headers } = await getServerStoreHeaders();
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/policies/${encodeURIComponent(handle)}`,
       {
-        headers: { "x-publishable-api-key": PUBLISHABLE_KEY },
+        headers,
         cache: "no-store",
       }
     );

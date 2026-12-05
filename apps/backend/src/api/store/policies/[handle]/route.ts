@@ -21,10 +21,11 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       return res.status(400).json({ error: "Policy handle is required" });
     }
 
+    const tenantId = (req as any).store_tenant_id || "ten_flagship";
     const db = getPool();
     const q = await db.query(
-      "SELECT handle, title, content, updated_at FROM store_policies WHERE handle = $1 AND is_published = true LIMIT 1",
-      [handle]
+      "SELECT handle, title, content, updated_at FROM store_policies WHERE handle = $1 AND is_published = true AND COALESCE(tenant_id, 'ten_flagship') = $2 LIMIT 1",
+      [handle, tenantId]
     );
 
     if (q.rows.length === 0) {

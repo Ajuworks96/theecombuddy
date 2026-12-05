@@ -1,26 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { acquireCartLock, releaseCartLock, markCartCompleted, getCompletedCartOrder } from "@/lib/cart-lock";
 import { createGuestOrderToken } from "@/lib/guest-order-token";
-
-const MEDUSA_BACKEND_URL =
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000";
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
-
-const headers = {
-  "Content-Type": "application/json",
-  "x-publishable-api-key": PUBLISHABLE_KEY,
-};
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
 export async function POST(req: NextRequest) {
   let cartIdToUnlock: string | null = null;
 
   try {
+    const tenant = await getRequestTenantContext(req);
+    const headers = {
+      "Content-Type": "application/json",
+      "x-publishable-api-key": tenant.publishableKey,
+      "x-tenant-id": tenant.tenantId,
+    };
     const body = await req.json().catch(() => ({}));
     const { cart_id } = body || {};
 
@@ -130,7 +122,7 @@ export async function POST(req: NextRequest) {
           customer_name: customerName || "Valued Customer",
           total: order.total ?? 0,
           currency: order.currency_code || "inr",
-          tracking_url: `${storeBase}/order/confirmation/${order.id}`,
+          tracking_url: `${storeBase}${tenant.basePath}/order/confirmation/${order.id}`,
           items: (order.items || []).map((it: any) => ({
             title: it.title || "Item",
             quantity: it.quantity || 1,

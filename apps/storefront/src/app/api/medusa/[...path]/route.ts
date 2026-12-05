@@ -1,23 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
 export const dynamic = "force-dynamic";
-
-function getBackendBaseUrl(): string {
-  return (
-    process.env.MEDUSA_BACKEND_URL ||
-    process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-    "http://localhost:9000"
-  ).replace(/\/$/, "");
-}
-
-function getPublishableKey(req: NextRequest): string | undefined {
-  return (
-    req.headers.get("x-publishable-api-key") ||
-    process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-    process.env.MEDUSA_PUBLISHABLE_KEY ||
-    undefined
-  );
-}
 
 async function proxyRequest(
   req: NextRequest,
@@ -31,17 +15,19 @@ async function proxyRequest(
     return NextResponse.json({ message: "Forbidden proxy path" }, { status: 403 });
   }
 
-  const backendBase = getBackendBaseUrl();
+  const backendBase = MEDUSA_BACKEND_URL;
   const search = req.nextUrl.search || "";
   const targetUrl = `${backendBase}/${joinedPath}${search}`;
+
+  const tenant = await getRequestTenantContext(req);
 
   const headers = new Headers();
   const contentType = req.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
   else headers.set("content-type", "application/json");
 
-  const publishableKey = getPublishableKey(req);
-  if (publishableKey) headers.set("x-publishable-api-key", publishableKey);
+  headers.set("x-publishable-api-key", tenant.publishableKey);
+  headers.set("x-tenant-id", tenant.tenantId);
 
   const authHeader = req.headers.get("authorization");
   if (authHeader) headers.set("authorization", authHeader);

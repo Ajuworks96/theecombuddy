@@ -21,16 +21,20 @@ async function ensureIntegrationTables(): Promise<void> {
   const db = getPool();
   await db.query(`
     CREATE TABLE IF NOT EXISTS merchant_integrations (
-      provider VARCHAR(64) PRIMARY KEY,
+      tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
+      provider VARCHAR(64) NOT NULL,
       config JSONB NOT NULL DEFAULT '{}'::jsonb,
       is_enabled BOOLEAN NOT NULL DEFAULT false,
       status VARCHAR(40) NOT NULL DEFAULT 'not_configured',
       last_verified_at TIMESTAMPTZ,
       verification_error TEXT,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (tenant_id, provider)
     );
+    ALTER TABLE merchant_integrations ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
     CREATE TABLE IF NOT EXISTS notification_logs (
       id VARCHAR(64) PRIMARY KEY,
+      tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
       channel VARCHAR(32) NOT NULL,
       recipient VARCHAR(255) NOT NULL,
       order_id VARCHAR(128),
@@ -39,6 +43,7 @@ async function ensureIntegrationTables(): Promise<void> {
       provider_response TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE notification_logs ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
     CREATE INDEX IF NOT EXISTS idx_notification_logs_created ON notification_logs (created_at DESC);
   `);
   schemaReady = true;
@@ -49,13 +54,15 @@ function maskSecret(val?: string): string | null {
   return `${val.slice(0, 6)}******${val.slice(-3)}`;
 }
 
-export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
+export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureIntegrationTables();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
 
     const rowsRes = await db.query(
-      "SELECT provider, config, is_enabled, status, last_verified_at, verification_error, updated_at FROM merchant_integrations"
+      "SELECT provider, config, is_enabled, status, last_verified_at, verification_error, updated_at FROM merchant_integrations WHERE COALESCE(tenant_id, 'ten_flagship') = $1",
+      [tenantId]
     );
     const map: Record<string, any> = {};
     for (const r of rowsRes.rows) {
@@ -83,7 +90,8 @@ export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
     }
 
     const logsRes = await db.query(
-      "SELECT id, channel, recipient, order_id, event_type, status, provider_response, created_at FROM notification_logs ORDER BY created_at DESC LIMIT 20"
+      "SELECT id, channel, recipient, order_id, event_type, status, provider_response, created_at FROM notification_logs WHERE COALESCE(tenant_id, 'ten_flagship') = $1 ORDER BY created_at DESC LIMIT 20",
+      [tenantId]
     );
 
     return res.status(200).json({
@@ -121,6 +129,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureIntegrationTables();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const body = (req.body || {}) as Record<string, any>;
     const provider = String(body.provider || "").trim();
 
@@ -134,7 +143,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
           return res.status(400).json({ message: "test_email address is required" });
         }
         const existing = await db.query(
-          "SELECT config FROM merchant_integrations WHERE provider = 'email_resend' LIMIT 1"
+          "SELECT config FROM merchant_integrations WHERE provider = 'email_resend' AND COALESCE(tenant_id, 'ten_flagship') = $1 LIMIT 1",
+          [tenantId]
         );
         const cfg = existing.rows[0]?.config;
         if (!cfg?.api_key) {
@@ -188,12 +198,12 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
 
       const cfg = { api_key: apiKey, from_email: fromEmail, from_name: fromName };
       await db.query(
-        `INSERT INTO merchant_integrations (provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
-         VALUES ('email_resend', $1::jsonb, true, 'live_verified', NOW(), NULL, NOW())
-         ON CONFLICT (provider) DO UPDATE SET
+        `INSERT INTO merchant_integrations (tenant_id, provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
+         VALUES ($1, 'email_resend', $2::jsonb, true, 'live_verified', NOW(), NULL, NOW())
+         ON CONFLICT (tenant_id, provider) DO UPDATE SET
            config = EXCLUDED.config, is_enabled = true, status = 'live_verified',
            last_verified_at = NOW(), verification_error = NULL, updated_at = NOW()`,
-        [JSON.stringify(cfg)]
+        [tenantId, JSON.stringify(cfg)]
       );
 
       return res.status(200).json({
@@ -240,12 +250,12 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       };
 
       await db.query(
-        `INSERT INTO merchant_integrations (provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
-         VALUES ('whatsapp_cloud', $1::jsonb, true, 'live_verified', NOW(), NULL, NOW())
-         ON CONFLICT (provider) DO UPDATE SET
+        `INSERT INTO merchant_integrations (tenant_id, provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
+         VALUES ($1, 'whatsapp_cloud', $2::jsonb, true, 'live_verified', NOW(), NULL, NOW())
+         ON CONFLICT (tenant_id, provider) DO UPDATE SET
            config = EXCLUDED.config, is_enabled = true, status = 'live_verified',
            last_verified_at = NOW(), verification_error = NULL, updated_at = NOW()`,
-        [JSON.stringify(cfg)]
+        [tenantId, JSON.stringify(cfg)]
       );
 
       return res.status(200).json({
@@ -307,12 +317,12 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       };
 
       await db.query(
-        `INSERT INTO merchant_integrations (provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
-         VALUES ('shiprocket', $1::jsonb, true, 'live_verified', NOW(), NULL, NOW())
-         ON CONFLICT (provider) DO UPDATE SET
+        `INSERT INTO merchant_integrations (tenant_id, provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
+         VALUES ($1, 'shiprocket', $2::jsonb, true, 'live_verified', NOW(), NULL, NOW())
+         ON CONFLICT (tenant_id, provider) DO UPDATE SET
            config = EXCLUDED.config, is_enabled = true, status = 'live_verified',
            last_verified_at = NOW(), verification_error = NULL, updated_at = NOW()`,
-        [JSON.stringify(cfg)]
+        [tenantId, JSON.stringify(cfg)]
       );
 
       return res.status(200).json({
@@ -358,12 +368,12 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       };
 
       await db.query(
-        `INSERT INTO merchant_integrations (provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
-         VALUES ('delhivery', $1::jsonb, true, $2, NOW(), NULL, NOW())
-         ON CONFLICT (provider) DO UPDATE SET
+        `INSERT INTO merchant_integrations (tenant_id, provider, config, is_enabled, status, last_verified_at, verification_error, updated_at)
+         VALUES ($1, 'delhivery', $2::jsonb, true, $3, NOW(), NULL, NOW())
+         ON CONFLICT (tenant_id, provider) DO UPDATE SET
            config = EXCLUDED.config, is_enabled = true, status = EXCLUDED.status,
            last_verified_at = NOW(), verification_error = NULL, updated_at = NOW()`,
-        [JSON.stringify(cfg), mode === "live" ? "live_verified" : "sandbox_verified"]
+        [tenantId, JSON.stringify(cfg), mode === "live" ? "live_verified" : "sandbox_verified"]
       );
 
       return res.status(200).json({

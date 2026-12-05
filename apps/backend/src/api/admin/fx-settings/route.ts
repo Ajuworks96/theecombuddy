@@ -52,19 +52,22 @@ async function ensureFxTable(): Promise<void> {
   const db = getPool();
   await db.query(`
     CREATE TABLE IF NOT EXISTS merchant_fx_settings (
-      id VARCHAR(32) PRIMARY KEY DEFAULT 'default',
+      id VARCHAR(64) PRIMARY KEY DEFAULT 'default',
       config JSONB NOT NULL,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE merchant_fx_settings ALTER COLUMN id TYPE VARCHAR(64);
   `);
   schemaReady = true;
 }
 
-export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
+export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureFxTable();
     const db = getPool();
-    const rowRes = await db.query("SELECT config FROM merchant_fx_settings WHERE id = 'default' LIMIT 1");
+    const tenantId = (req as any).tenant_id || "ten_flagship";
+    const fxId = tenantId === "ten_flagship" ? "default" : tenantId;
+    const rowRes = await db.query("SELECT config FROM merchant_fx_settings WHERE id = $1 LIMIT 1", [fxId]);
     if (rowRes.rows.length > 0 && rowRes.rows[0].config) {
       return res.status(200).json({ settings: rowRes.rows[0].config });
     }
@@ -72,9 +75,9 @@ export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
     const now = new Date().toISOString();
     const initial = { ...DEFAULT_FX_SETTINGS, lastFetchedAt: now, lastVerifiedAt: now };
     await db.query(
-      `INSERT INTO merchant_fx_settings (id, config, updated_at) VALUES ('default', $1::jsonb, NOW())
+      `INSERT INTO merchant_fx_settings (id, config, updated_at) VALUES ($1, $2::jsonb, NOW())
        ON CONFLICT (id) DO NOTHING`,
-      [JSON.stringify(initial)]
+      [fxId, JSON.stringify(initial)]
     );
     return res.status(200).json({ settings: initial });
   } catch (err: any) {
@@ -87,9 +90,11 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureFxTable();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
+    const fxId = tenantId === "ten_flagship" ? "default" : tenantId;
     const body = (req.body || {}) as Record<string, any>;
 
-    const curRes = await db.query("SELECT config FROM merchant_fx_settings WHERE id = 'default' LIMIT 1");
+    const curRes = await db.query("SELECT config FROM merchant_fx_settings WHERE id = $1 LIMIT 1", [fxId]);
     const current = curRes.rows[0]?.config || DEFAULT_FX_SETTINGS;
 
     const merged = {
@@ -116,9 +121,9 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
 
     await db.query(
       `INSERT INTO merchant_fx_settings (id, config, updated_at)
-       VALUES ('default', $1::jsonb, NOW())
+       VALUES ($1, $2::jsonb, NOW())
        ON CONFLICT (id) DO UPDATE SET config = EXCLUDED.config, updated_at = NOW()`,
-      [JSON.stringify(merged)]
+      [fxId, JSON.stringify(merged)]
     );
 
     return res.status(200).json({ settings: merged });

@@ -113,8 +113,11 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       // Dispatch 6-digit OTP via configured Resend integration when enabled
       let emailDispatched = false;
       try {
+        const tenantId = (req as any).store_tenant_id || "ten_flagship";
+        const storeName = (req as any).store_tenant_name || "The Ecom Buddy";
         const cfgRes = await db.query(
-          "SELECT config FROM merchant_integrations WHERE provider = 'email_resend' AND is_enabled = true LIMIT 1"
+          "SELECT config FROM merchant_integrations WHERE provider = 'email_resend' AND COALESCE(tenant_id, 'ten_flagship') = $1 AND is_enabled = true LIMIT 1",
+          [tenantId]
         );
         const cfg = cfgRes.rows[0]?.config;
         if (cfg?.api_key) {
@@ -126,7 +129,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              from: `${cfg.from_name || "The Ecom Buddy"} <${cfg.from_email || "onboarding@resend.dev"}>`,
+              from: `${cfg.from_name || storeName} <${cfg.from_email || "onboarding@resend.dev"}>`,
               to: [email],
               subject: `Your Verification Code for Order ${disp}`,
               html: `<div style="font-family:sans-serif;max-width:520px;padding:24px;border:1px solid #e5e7eb;border-radius:12px;"><h2 style="margin-top:0;color:#1F4B2C;">Order Verification Code</h2><p>Use this 6-digit code to access or claim order <strong>${disp}</strong>:</p><div style="font-size:28px;font-weight:700;letter-spacing:6px;background:#f8fafc;padding:14px 22px;display:inline-block;border-radius:8px;margin:12px 0;">${otpNumber}</div><p style="font-size:12px;color:#6b7280;">Valid for 10 minutes. Do not share this code.</p></div>`,

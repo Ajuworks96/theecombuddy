@@ -26,6 +26,16 @@ const defaultHeaders = {
   "x-publishable-api-key": PUBLISHABLE_KEY,
 };
 
+async function getTenantHeaders(): Promise<Record<string, string>> {
+  try {
+    const { getServerStoreHeaders } = await import("./server-tenant");
+    const { headers } = await getServerStoreHeaders();
+    return headers;
+  } catch {
+    return defaultHeaders;
+  }
+}
+
 export const DEFAULT_INDIA_REGION_ID = "reg_01M7PQ9Z63MR5C4NTD2DDTB4AA";
 
 export const DEFAULT_REGIONS: StoreRegion[] = [
@@ -103,7 +113,7 @@ export const SHOWCASE_PRODUCTS: StoreProduct[] = [];
 export async function getPublishedTheme(): Promise<PublicPublishedTheme | null> {
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/theme`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -126,7 +136,7 @@ export async function getPublishedTheme(): Promise<PublicPublishedTheme | null> 
 export async function getStoreRegions(): Promise<StoreRegion[]> {
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/regions`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -152,7 +162,7 @@ export async function getStoreCategories(): Promise<StoreCategory[]> {
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/product-categories?fields=id,name,handle,description,rank`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );
@@ -179,7 +189,7 @@ export async function getCategoryByHandle(handle: string): Promise<StoreCategory
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/product-categories?handle=${encodeURIComponent(handle)}&fields=id,name,handle,description,rank`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );
@@ -203,7 +213,7 @@ export async function getCategoryByHandle(handle: string): Promise<StoreCategory
 export async function getStoreCollections(): Promise<StoreCollection[]> {
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/collections`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -224,7 +234,7 @@ export async function getCollectionByHandle(handle: string): Promise<StoreCollec
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/collections?handle=${encodeURIComponent(handle)}`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );
@@ -259,7 +269,7 @@ export async function getStoreProducts(
     });
 
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/products?${params.toString()}`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -297,7 +307,7 @@ export async function getProductByHandle(
     });
 
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/products?${params.toString()}`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -360,7 +370,7 @@ export async function getProductReviews(
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/reviews?product_id=${encodeURIComponent(productId)}`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );
@@ -399,7 +409,7 @@ export async function getProductInventory(productId: string): Promise<
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/inventory?product_id=${encodeURIComponent(productId)}`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );
@@ -452,7 +462,7 @@ export async function getProductsByCategory(
     });
 
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/products?${params.toString()}`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -495,7 +505,7 @@ export async function getProductsByCollection(
     });
 
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/products?${params.toString()}`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -538,7 +548,7 @@ export async function searchStoreProducts(
     });
 
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/products?${params.toString()}`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -606,7 +616,7 @@ export async function createCart(regionId: string): Promise<StoreCart | null> {
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/carts`, {
       method: "POST",
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       body: JSON.stringify({ region_id: effectiveRegionId }),
     });
 
@@ -622,7 +632,7 @@ export async function createCart(regionId: string): Promise<StoreCart | null> {
 export async function getCart(cartId: string): Promise<StoreCart | null> {
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}`, {
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       cache: "no-store",
     });
 
@@ -645,7 +655,7 @@ export async function addItemToCart(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/line-items`,
       {
         method: "POST",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         body: JSON.stringify({ variant_id: variantId, quantity }),
       }
     );
@@ -677,7 +687,7 @@ export async function updateCart(
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}`, {
       method: "POST",
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       body: JSON.stringify(data),
     });
 
@@ -701,7 +711,7 @@ export async function updateCartLineItem(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/line-items/${encodeURIComponent(lineId)}`,
       {
         method: "POST",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         body: JSON.stringify({ quantity }),
       }
     );
@@ -725,7 +735,7 @@ export async function deleteCartLineItem(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/line-items/${encodeURIComponent(lineId)}`,
       {
         method: "DELETE",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
       }
     );
 
@@ -748,7 +758,7 @@ export async function applyPromotionToCart(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/promotions`,
       {
         method: "POST",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         body: JSON.stringify({ promo_codes: [code] }),
       }
     );
@@ -772,7 +782,7 @@ export async function removePromotionFromCart(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/promotions`,
       {
         method: "DELETE",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         body: JSON.stringify({ promo_codes: [code] }),
       }
     );
@@ -794,7 +804,7 @@ export async function getCartShippingOptions(
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/shipping-options?cart_id=${encodeURIComponent(cartId)}`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );
@@ -818,7 +828,7 @@ export async function setCartShippingMethod(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/shipping-methods`,
       {
         method: "POST",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         body: JSON.stringify({ option_id: optionId }),
       }
     );
@@ -839,7 +849,7 @@ export async function createCartPaymentCollection(
   try {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/payment-collections`, {
       method: "POST",
-      headers: defaultHeaders,
+      headers: await getTenantHeaders(),
       body: JSON.stringify({ cart_id: cartId }),
     });
 
@@ -862,7 +872,7 @@ export async function createCartPaymentSession(
       `${MEDUSA_BACKEND_URL}/store/payment-collections/${encodeURIComponent(paymentCollectionId)}/payment-sessions`,
       {
         method: "POST",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         body: JSON.stringify({ provider_id: providerId }),
       }
     );
@@ -885,7 +895,7 @@ export async function completeCartOrder(
       `${MEDUSA_BACKEND_URL}/store/carts/${encodeURIComponent(cartId)}/complete`,
       {
         method: "POST",
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
       }
     );
 
@@ -906,7 +916,7 @@ export async function getStoreOrder(
     const res = await fetch(
       `${MEDUSA_BACKEND_URL}/store/orders/${encodeURIComponent(orderId)}?fields=*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments`,
       {
-        headers: defaultHeaders,
+        headers: await getTenantHeaders(),
         cache: "no-store",
       }
     );

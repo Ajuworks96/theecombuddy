@@ -35,9 +35,11 @@ async function ensureLicenseTable(): Promise<void> {
   await db.query(`
     CREATE TABLE IF NOT EXISTS system_licenses (
       id VARCHAR(32) PRIMARY KEY DEFAULT 'primary',
+      manifest_raw TEXT,
       manifest JSONB NOT NULL,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE system_licenses ADD COLUMN IF NOT EXISTS manifest_raw TEXT;
   `);
   schemaReady = true;
 }
@@ -123,7 +125,7 @@ function verifyManifest(manifest: any, activeDomain?: string) {
   }
 }
 
-function readLocalLicenseFile(): any | null {
+function readLocalLicenseRaw(): { raw: string; parsed: any } | null {
   const candidates = [
     process.env.LICENSE_FILE_PATH || "",
     "/app/deploy/license.json",
@@ -133,7 +135,8 @@ function readLocalLicenseFile(): any | null {
   for (const p of candidates) {
     try {
       if (fs.existsSync(p)) {
-        return JSON.parse(fs.readFileSync(p, "utf-8"));
+        const raw = fs.readFileSync(p, "utf-8");
+        return { raw, parsed: JSON.parse(raw) };
       }
     } catch {}
   }
@@ -147,15 +150,20 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     const host = String((req.query as any)?.host || req.headers["host"] || "localhost").split(":")[0];
 
     let manifest: any = null;
-    const rowRes = await db.query("SELECT manifest FROM system_licenses WHERE id = 'primary' LIMIT 1");
-    if (rowRes.rows.length > 0) {
-      manifest = rowRes.rows[0].manifest;
+    const rowRes = await db.query(
+      "SELECT manifest_raw, manifest FROM system_licenses WHERE id = 'primary' LIMIT 1"
+    );
+    if (rowRes.rows.length > 0 && rowRes.rows[0].manifest_raw) {
+      manifest = JSON.parse(rowRes.rows[0].manifest_raw);
     } else {
-      manifest = readLocalLicenseFile();
-      if (manifest) {
+      const local = readLocalLicenseRaw();
+      if (local) {
+        manifest = local.parsed;
         await db.query(
-          `INSERT INTO system_licenses (id, manifest, updated_at) VALUES ('primary', $1::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
-          [JSON.stringify(manifest)]
+          `INSERT INTO system_licenses (id, manifest_raw, manifest, updated_at)
+           VALUES ('primary', $1, $2::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET manifest_raw = EXCLUDED.manifest_raw, manifest = EXCLUDED.manifest, updated_at = NOW()`,
+          [local.raw, JSON.stringify(local.parsed)]
         );
       }
     }
@@ -178,6 +186,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     const db = getPool();
     const body = req.body as any;
     const host = String(req.headers["host"] || "localhost").split(":")[0];
+    const raw = typeof body === "string" ? body : JSON.stringify(body);
     const manifest = typeof body === "string" ? JSON.parse(body) : body;
 
     const verification = verifyManifest(manifest, host);
@@ -186,9 +195,10 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     await db.query(
-      `INSERT INTO system_licenses (id, manifest, updated_at) VALUES ('primary', $1::jsonb, NOW())
-       ON CONFLICT (id) DO UPDATE SET manifest = EXCLUDED.manifest, updated_at = NOW()`,
-      [JSON.stringify(manifest)]
+      `INSERT INTO system_licenses (id, manifest_raw, manifest, updated_at)
+       VALUES ('primary', $1, $2::jsonb, NOW())
+       ON CONFLICT (id) DO UPDATE SET manifest_raw = EXCLUDED.manifest_raw, manifest = EXCLUDED.manifest, updated_at = NOW()`,
+      [raw, JSON.stringify(manifest)]
     );
 
     return res.status(200).json({

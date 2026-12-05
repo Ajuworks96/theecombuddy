@@ -1,23 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerActiveRegion } from "@/lib/server-region";
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
-const MEDUSA_BACKEND_URL =
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000";
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
-
-const headers = {
-  "Content-Type": "application/json",
-  "x-publishable-api-key": PUBLISHABLE_KEY,
-};
+async function getCartHeaders(req: NextRequest) {
+  const tenant = await getRequestTenantContext(req);
+  return {
+    "Content-Type": "application/json",
+    "x-publishable-api-key": tenant.publishableKey,
+    "x-tenant-id": tenant.tenantId,
+  };
+}
 
 export async function GET(req: NextRequest) {
   try {
+    const headers = await getCartHeaders(req);
     const { searchParams } = new URL(req.url);
     const cartId = searchParams.get("cart_id");
 
@@ -49,6 +45,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const headers = await getCartHeaders(req);
     const body = await req.json().catch(() => ({}));
     let { cart_id, region_id, email, shipping_address, billing_address } = body || {};
 

@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateCustomerSession } from "@/lib/customer-auth";
-
-const MEDUSA_BACKEND_URL =
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000";
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const tenant = await getRequestTenantContext(req);
     const { id: addressId } = await params;
     const session = await validateCustomerSession(req);
     if (!session.isAuthenticated || !session.token) {
@@ -37,7 +29,8 @@ export async function POST(
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
-        "x-publishable-api-key": PUBLISHABLE_KEY,
+        "x-publishable-api-key": tenant.publishableKey,
+        "x-tenant-id": tenant.tenantId,
       },
       body: JSON.stringify(body),
     });
@@ -69,6 +62,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const tenant = await getRequestTenantContext(req);
     const { id: addressId } = await params;
     const session = await validateCustomerSession(req);
     if (!session.isAuthenticated || !session.token) {
@@ -88,7 +82,8 @@ export async function DELETE(
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
-        "x-publishable-api-key": PUBLISHABLE_KEY,
+        "x-publishable-api-key": tenant.publishableKey,
+        "x-tenant-id": tenant.tenantId,
       },
     });
 

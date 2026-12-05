@@ -1,18 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendNotification } from "@/lib/notifications";
-
-const MEDUSA_BACKEND_URL =
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000";
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_cfee22fd52344d6a2f23778c3b1614b8e659a22bb4a58feb399864fde668e996";
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
 export async function POST(req: NextRequest) {
   try {
+    const tenant = await getRequestTenantContext(req);
     const body = await req.json().catch(() => ({}));
     const { email, password, first_name, last_name, phone } = body || {};
 
@@ -52,7 +44,8 @@ export async function POST(req: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${regToken}`,
-        "x-publishable-api-key": PUBLISHABLE_KEY,
+        "x-publishable-api-key": tenant.publishableKey,
+        "x-tenant-id": tenant.tenantId,
       },
       body: JSON.stringify({
         email: cleanEmail,

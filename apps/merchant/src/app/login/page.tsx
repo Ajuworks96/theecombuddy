@@ -118,8 +118,19 @@ function LoginForm() {
         </div>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-slate-800/80 text-[11px] text-slate-500 text-center">
-        <span>Protected Merchant Session • SSL 256-bit Encrypted</span>
+      <div className="mt-6 pt-5 border-t border-slate-800/80 text-[11px] text-slate-400 text-center space-y-2">
+        <div>
+          New merchant?{" "}
+          <a
+            href={`${process.env.NEXT_PUBLIC_STOREFRONT_URL || "https://the-ecom-buddy-storefront.vercel.app"}/saas`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-blue-400 hover:text-blue-300 font-semibold hover:underline"
+          >
+            Launch your store in 60 seconds &rarr;
+          </a>
+        </div>
+        <div className="text-slate-500">Protected Merchant Session • SSL 256-bit Encrypted</div>
       </div>
     </div>
   );

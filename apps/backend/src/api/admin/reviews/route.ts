@@ -37,6 +37,7 @@ async function ensureTable(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
     CREATE INDEX IF NOT EXISTS idx_product_reviews_product_id ON product_reviews (product_id);
     CREATE INDEX IF NOT EXISTS idx_product_reviews_handle ON product_reviews (product_handle);
     CREATE INDEX IF NOT EXISTS idx_product_reviews_status ON product_reviews (status);
@@ -58,12 +59,13 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureTable();
     const db = getPool();
+    const tenantId = (req as any).tenant_id || "ten_flagship";
 
     const productId = typeof req.query.product_id === "string" ? req.query.product_id.trim() : "";
     const status = typeof req.query.status === "string" ? req.query.status.trim() : "";
 
-    const conditions: string[] = [];
-    const params: any[] = [];
+    const conditions: string[] = ["COALESCE(tenant_id, 'ten_flagship') = $1"];
+    const params: any[] = [tenantId];
 
     if (productId) {
       params.push(productId);
@@ -124,13 +126,15 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     const id = `rev_${crypto.randomBytes(10).toString("hex")}`;
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     const inserted = await db.query(
       `INSERT INTO product_reviews
-        (id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, NOW(), NOW())
-       RETURNING id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at`,
+        (id, tenant_id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, NOW(), NOW())
+       RETURNING id, tenant_id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at`,
       [
         id,
+        tenantId,
         product_id,
         product_handle,
         product_title,

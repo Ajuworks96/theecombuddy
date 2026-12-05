@@ -23,6 +23,7 @@ async function ensureContactTable(): Promise<void> {
   await db.query(`
     CREATE TABLE IF NOT EXISTS contact_submissions (
       id VARCHAR(64) PRIMARY KEY,
+      tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
       name VARCHAR(255) NOT NULL,
       email VARCHAR(255) NOT NULL,
       phone VARCHAR(50),
@@ -33,6 +34,7 @@ async function ensureContactTable(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       resolved_at TIMESTAMPTZ
     );
+    ALTER TABLE contact_submissions ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
   `);
   schemaReady = true;
 }
@@ -41,6 +43,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   try {
     await ensureContactTable();
     const db = getPool();
+    const tenantId = (req as any).store_tenant_id || "ten_flagship";
+    const storeName = (req as any).store_tenant_name || "The Ecom Buddy";
     const body = (req.body || {}) as Record<string, any>;
     const { name, email, phone, subject, message } = body;
 
@@ -71,15 +75,16 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
 
     const id = `cnt_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
     await db.query(
-      `INSERT INTO contact_submissions (id, name, email, phone, subject, message, status, ip_address, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, 'new', $7, NOW())`,
-      [id, cleanName, cleanEmail, cleanPhone, cleanSubject, cleanMessage, clientIp]
+      `INSERT INTO contact_submissions (id, tenant_id, name, email, phone, subject, message, status, ip_address, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'new', $8, NOW())`,
+      [id, tenantId, cleanName, cleanEmail, cleanPhone, cleanSubject, cleanMessage, clientIp]
     );
 
     // Best-effort merchant alert via Resend if configured
     try {
       const cfgRes = await db.query(
-        "SELECT config FROM merchant_integrations WHERE provider = 'email_resend' AND is_enabled = true LIMIT 1"
+        "SELECT config FROM merchant_integrations WHERE provider = 'email_resend' AND COALESCE(tenant_id, 'ten_flagship') = $1 AND is_enabled = true LIMIT 1",
+        [tenantId]
       );
       const cfg = cfgRes.rows[0]?.config;
       if (cfg?.api_key && cfg?.from_email) {
@@ -90,7 +95,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: `${cfg.from_name || "The Ecom Buddy"} <${cfg.from_email}>`,
+            from: `${cfg.from_name || storeName} <${cfg.from_email}>`,
             to: [cfg.from_email],
             reply_to: cleanEmail,
             subject: `[Store Inquiry] ${cleanSubject} — ${cleanName}`,

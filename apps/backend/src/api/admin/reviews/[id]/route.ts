@@ -36,6 +36,7 @@ async function ensureTable(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship';
   `);
   schemaReady = true;
 }
@@ -97,13 +98,17 @@ export const PATCH = async (req: MedusaRequest, res: MedusaResponse) => {
     }
 
     updates.push("updated_at = NOW()");
+    const tenantId = (req as any).tenant_id || "ten_flagship";
     values.push(id);
+    const idParam = `$${values.length}`;
+    values.push(tenantId);
+    const tenantParam = `$${values.length}`;
 
     const updated = await db.query(
       `UPDATE product_reviews
        SET ${updates.join(", ")}
-       WHERE id = $${values.length}
-       RETURNING id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at`,
+       WHERE id = ${idParam} AND tenant_id = ${tenantParam}
+       RETURNING id, tenant_id, product_id, product_handle, product_title, author_name, author_email, rating, headline, body, photos, is_verified, status, created_at, updated_at`,
       values
     );
 
@@ -123,10 +128,11 @@ export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
     await ensureTable();
     const db = getPool();
     const { id } = req.params;
+    const tenantId = (req as any).tenant_id || "ten_flagship";
 
     const deleted = await db.query(
-      "DELETE FROM product_reviews WHERE id = $1 RETURNING id",
-      [id]
+      "DELETE FROM product_reviews WHERE id = $1 AND tenant_id = $2 RETURNING id",
+      [id, tenantId]
     );
 
     if (deleted.rows.length === 0) {

@@ -1,22 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createGuestOrderToken } from "@/lib/guest-order-token";
-
-const MEDUSA_BACKEND_URL = (
-  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
-  process.env.MEDUSA_BACKEND_URL ||
-  "http://localhost:9000"
-).replace(/\/$/, "");
-
-const PUBLISHABLE_KEY =
-  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
-  process.env.MEDUSA_PUBLISHABLE_KEY ||
-  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
+import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-context";
 
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const tenant = await getRequestTenantContext(req);
     const { id: orderId } = await params;
     const body = await req.json().catch(() => ({}));
     const { action, email, code, simulate_outage } = body || {};
@@ -49,7 +40,8 @@ export async function POST(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-publishable-api-key": PUBLISHABLE_KEY,
+          "x-publishable-api-key": tenant.publishableKey,
+          "x-tenant-id": tenant.tenantId,
         },
         body: JSON.stringify({ action, email, code }),
         cache: "no-store",

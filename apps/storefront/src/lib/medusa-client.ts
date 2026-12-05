@@ -6,6 +6,9 @@ import type {
   StoreCollection,
   StoreCart,
 } from "@the-ecom-buddy/ui";
+import { DEFAULT_INDIA_REGION_ID } from "./region-helper";
+
+export { DEFAULT_INDIA_REGION_ID };
 
 const MEDUSA_BACKEND_URL =
   typeof window !== "undefined"
@@ -27,6 +30,9 @@ const defaultHeaders = {
 };
 
 async function getTenantHeaders(): Promise<Record<string, string>> {
+  if (typeof window !== "undefined") {
+    return defaultHeaders;
+  }
   try {
     const { getServerStoreHeaders } = await import("./server-tenant");
     const { headers } = await getServerStoreHeaders();
@@ -35,8 +41,6 @@ async function getTenantHeaders(): Promise<Record<string, string>> {
     return defaultHeaders;
   }
 }
-
-export const DEFAULT_INDIA_REGION_ID = "reg_01M7PQ9Z63MR5C4NTD2DDTB4AA";
 
 export const DEFAULT_REGIONS: StoreRegion[] = [
   { id: "reg_01M7PQ9Z63MR5C4NTD2DDTB4AA", name: "India", currency_code: "inr" },

@@ -1,6 +1,6 @@
 import type { StoreRegion } from "@the-ecom-buddy/ui";
-import { DEFAULT_INDIA_REGION_ID } from "./medusa-client";
 
+export const DEFAULT_INDIA_REGION_ID = "reg_01M7PQ9Z63MR5C4NTD2DDTB4AA";
 export const REGION_COOKIE_NAME = "_medusa_region_id";
 
 const GCC_COUNTRIES = new Set(["AE", "SA", "QA", "KW", "OM", "BH"]);

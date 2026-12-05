@@ -23,6 +23,58 @@ export async function GET(_req: NextRequest) {
   }
 }
 
+export async function POST(req: NextRequest) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    if (!body?.type) {
+      return NextResponse.json({ error: "Section type is required" }, { status: 400 });
+    }
+    const sections = await themeService.addSection(
+      {
+        type: body.type,
+        title: body.title,
+        subtitle: body.subtitle,
+        config: body.config,
+      },
+      session.user.email,
+      session.token
+    );
+    return NextResponse.json({ sections }, { status: 201 });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || "Failed to create homepage section" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+    if (!id) {
+      return NextResponse.json({ error: "Section id is required" }, { status: 400 });
+    }
+    const sections = await themeService.deleteSection(id, session.user.email, session.token);
+    return NextResponse.json({ sections });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || "Failed to delete homepage section" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function PUT(req: NextRequest) {
   const session = await getSession();
 

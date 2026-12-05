@@ -26,7 +26,7 @@ import {
 } from "@/components/icons";
 import { Badge } from "@/components/badge";
 import { THEME_PRESET_SPECS, StorefrontThemeRenderer } from "@the-ecom-buddy/ui";
-import { ThemeConfig, ThemePresetId, HeroSlide, HomepageSection, ThemeVersionRecord } from "@the-ecom-buddy/types";
+import type { HeroSlide, HomepageSection, SectionType, ThemeConfig, ThemePresetId, ThemeVersionRecord } from "@the-ecom-buddy/types";
 
 export default function AppearancePage() {
   const [activeTab, setActiveTab] = useState<
@@ -54,6 +54,13 @@ export default function AppearancePage() {
   // Preview Mode
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [previewSlideIndex, setPreviewSlideIndex] = useState(0);
+  const [selectedPresetCategory, setSelectedPresetCategory] = useState<string>("All");
+  const [editingSection, setEditingSection] = useState<HomepageSection | null>(null);
+  const [showSectionModal, setShowSectionModal] = useState(false);
+  const [showAddSectionModal, setShowAddSectionModal] = useState(false);
+  const [newNavLabel, setNewNavLabel] = useState("");
+  const [newNavHref, setNewNavHref] = useState("/products");
+  const [newNavBadge, setNewNavBadge] = useState("");
   const [previewData, setPreviewData] = useState<{ categories: any[]; products: any[] }>({
     categories: [],
     products: [],
@@ -155,8 +162,125 @@ export default function AppearancePage() {
   };
 
   // Apply Preset
-  const handleApplyPreset = async (presetId: ThemePresetId) => {
-    if (!confirm(`Apply preset '${THEME_PRESET_SPECS[presetId].name}'? This will update typography, colors, and layout styles.`)) {
+  const handleAddSection = (type: SectionType) => {
+    if (!theme) return;
+    const labelMap: Record<SectionType, { title: string; subtitle: string; config: Record<string, any> }> = {
+      featured_products: { title: "Curated Showcase", subtitle: "Handpicked highlights from our catalog.", config: { limit: 8, columns: theme.styling?.gridColumns || 4 } },
+      new_arrivals: { title: "New Arrivals", subtitle: "Fresh releases crafted for this season.", config: { limit: 4 } },
+      best_sellers: { title: "Bestsellers", subtitle: "Signature favourites loved by our customers.", config: { limit: 4 } },
+      featured_categories: { title: "Shop by Category", subtitle: "Explore departments tailored to your lifestyle.", config: { limit: 6 } },
+      promotional_banner: { title: "Seasonal Archive Sale", subtitle: "Save up to 20% for a limited window.", config: { badge: "SEASONAL OFFER", headline: "Unlock 15% Off — Code WELCOME15", description: "Valid across all flagship collections with complimentary express shipping.", couponCode: "WELCOME15", ctaLabel: "Shop The Offer", ctaLink: "/products" } },
+      split_promo_grid: { title: "Dual Lookbook Spotlight", subtitle: "Seasonal editorial highlights", config: { leftEyebrow: "CAPSULE 01", leftTitle: "The Essential Edit", leftSubtitle: "Crafted for timeless utility.", leftCtaLabel: "Explore", leftCtaLink: "/collections", rightEyebrow: "LIMITED DROP", rightTitle: "New Season Icons", rightSubtitle: "Elevated texture and form.", rightCtaLabel: "Shop Now", rightCtaLink: "/products" } },
+      editorial_story: { title: "Our Story & Craftsmanship", subtitle: "Philosophy & Provenance", config: { badge: "HERITAGE", headline: "Built Without Compromise.", paragraph: "Every piece is thoughtfully sourced, inspected in small batches, and engineered for daily endurance." } },
+      testimonials_row: { title: "Trusted by Thousands", subtitle: "Verified customer reviews from recent orders", config: { eyebrow: "VERIFIED REVIEWS", items: [{ quote: "Remarkable finish and fast doorstep delivery. Feels even better in person.", author: "Aarav M.", role: "Verified Buyer", rating: 5 }, { quote: "Clean packaging, authentic craftsmanship, and responsive support.", author: "Priya K.", role: "Repeat Customer", rating: 5 }, { quote: "Best value in its category—instantly became my everyday favorite.", author: "Rohan S.", role: "Verified Buyer", rating: 5 }] } },
+      faq_accordion: { title: "Frequently Asked Questions", subtitle: "Shipping, warranty, exchanges & care.", config: { eyebrow: "SUPPORT", faqs: [{ q: "How fast is express delivery?", a: "Orders ship within 24 hours from our fulfillment hub and arrive in 2–4 business days." }, { q: "What is your return & exchange policy?", a: "We offer hassle-free 14-day exchanges and returns on all unworn/unused items." }, { q: "Are Cash on Delivery & international cards supported?", a: "Yes! Pay seamlessly via UPI, cards, netbanking, international currencies, or Cash on Delivery." }] } },
+      trust_benefits: { title: "Brand Commitments", subtitle: "Customer confidence guarantees", config: { items: [{ title: "Complimentary Shipping", desc: "Tracked express courier delivery across India & worldwide." }, { title: "Verified Craftsmanship", desc: "Passed through multi-point quality control before dispatch." }, { title: "14-Day Easy Returns", desc: "Simple doorstep pickups with instant store credit or refund." }, { title: "Encrypted Payments", desc: "256-bit SSL secured checkout supporting UPI, Cards & COD." }] } },
+      newsletter: { title: "Join The Private List", subtitle: "Early access to drops, restocks, and private member invitations.", config: { eyebrow: "COMMUNITY & DISPATCHES" } },
+      hero_slider: { title: "Secondary Spotlight Slider", subtitle: "Carousel section", config: {} },
+      footer: { title: "Storefront Footer", subtitle: "Navigation columns & newsletter footer", config: {} },
+    };
+    const meta = labelMap[type];
+    const current = theme.sections || [];
+    const created: HomepageSection = {
+      id: `sec_${type}_${Date.now()}`,
+      type,
+      title: meta.title,
+      subtitle: meta.subtitle,
+      isEnabled: true,
+      displayOrder: current.length + 1,
+      config: meta.config,
+    };
+    setTheme({ ...theme, sections: [...current, created] });
+    setShowAddSectionModal(false);
+    setEditingSection(created);
+    setShowSectionModal(true);
+    setSuccessNotice(`Added '${created.title}' block. Customize its content and click Save Draft / Publish.`);
+  };
+
+  const handleDuplicateSection = (sec: HomepageSection) => {
+    if (!theme) return;
+    const current = theme.sections || [];
+    const copy: HomepageSection = {
+      ...sec,
+      id: `${sec.id}_copy_${Date.now().toString().slice(-4)}`,
+      title: `${sec.title} (Copy)`,
+      displayOrder: current.length + 1,
+      config: sec.config ? JSON.parse(JSON.stringify(sec.config)) : {},
+    };
+    setTheme({ ...theme, sections: [...current, copy] });
+    setSuccessNotice(`Duplicated section '${sec.title}'. Click Save Draft to persist.`);
+  };
+
+  const handleDeleteSection = (sectionId: string) => {
+    if (!theme) return;
+    const filtered = (theme.sections || [])
+      .filter((s) => s.id !== sectionId)
+      .map((s, idx) => ({ ...s, displayOrder: idx + 1 }));
+    setTheme({ ...theme, sections: filtered });
+    setSuccessNotice("Section removed. Click Save Draft or Publish to update storefront.");
+  };
+
+  const openSectionEditor = (sec: HomepageSection) => {
+    setEditingSection({
+      ...sec,
+      config: sec.config ? JSON.parse(JSON.stringify(sec.config)) : {},
+    });
+    setShowSectionModal(true);
+  };
+
+  const handleSaveSectionModal = () => {
+    if (!theme || !editingSection) return;
+    const nextSections = (theme.sections || []).map((s) =>
+      s.id === editingSection.id ? editingSection : s
+    );
+    setTheme({ ...theme, sections: nextSections });
+    setShowSectionModal(false);
+    setSuccessNotice(`Updated '${editingSection.title}' section. Click Save Draft or Publish Live to save.`);
+  };
+
+  const handleAddNavItem = () => {
+    if (!theme || !newNavLabel.trim()) return;
+    const items = [...(theme.navigation?.menuItems || [])];
+    items.push({
+      id: `nav_${Date.now()}`,
+      label: newNavLabel.trim(),
+      href: newNavHref.trim() || "/products",
+      badge: newNavBadge.trim() || undefined,
+    });
+    setTheme({ ...theme, navigation: { ...theme.navigation, menuItems: items } });
+    setNewNavLabel("");
+    setNewNavBadge("");
+  };
+
+  const handleRemoveNavItem = (id: string) => {
+    if (!theme) return;
+    const items = (theme.navigation?.menuItems || []).filter((item) => item.id !== id);
+    setTheme({ ...theme, navigation: { ...theme.navigation, menuItems: items } });
+  };
+
+  const handleAddFooterColumn = () => {
+    if (!theme) return;
+    const cols = [...(theme.footer?.columns || [])];
+    cols.push({
+      id: `fcol_${Date.now()}`,
+      title: "New Column",
+      links: [{ id: `flink_${Date.now()}`, label: "Shop All", href: "/products" }],
+    });
+    setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+  };
+
+  const handleRemoveFooterColumn = (colId: string) => {
+    if (!theme) return;
+    const cols = (theme.footer?.columns || []).filter((c) => c.id !== colId);
+    setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+  };
+
+  const handleApplyPreset = async (presetId: ThemePresetId, mode: "full" | "style_only" = "full") => {
+    const modeLabel =
+      mode === "full"
+        ? "replace palette, typography, layout, hero campaign & homepage sections with this full industry store template"
+        : "update colors, fonts & structural layout while keeping your current sections and hero slides";
+    if (!confirm(`Apply '${THEME_PRESET_SPECS[presetId].name}' (${mode === "full" ? "Full Template" : "Style Only"})? This will ${modeLabel}.`)) {
       return;
     }
     setErrorNotice(null);
@@ -164,7 +288,7 @@ export default function AppearancePage() {
       const res = await fetch("/api/theme/preset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ presetId }),
+        body: JSON.stringify({ presetId, mode }),
       });
       if (!res.ok) throw new Error("Failed to apply preset");
       const data = await res.json();
@@ -409,11 +533,10 @@ export default function AppearancePage() {
           </button>
           <button
             onClick={() => setActiveTab("preview")}
-            className={`px-3 py-2 text-xs font-medium rounded-lg border transition flex items-center gap-1.5 ${
-              activeTab === "preview"
-                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                : "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
-            }`}
+            className={`px-3 py-2 text-xs font-medium rounded-lg border transition flex items-center gap-1.5 ${activeTab === "preview"
+              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+              : "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
+              }`}
           >
             <EyeIcon size={14} />
             Preview
@@ -470,11 +593,10 @@ export default function AppearancePage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-3 text-xs font-medium whitespace-nowrap border-b-2 transition ${
-                isActive
-                  ? "border-emerald-500 text-emerald-400 bg-emerald-500/5"
-                  : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
-              }`}
+              className={`flex items-center gap-2 px-4 py-3 text-xs font-medium whitespace-nowrap border-b-2 transition ${isActive
+                ? "border-emerald-500 text-emerald-400 bg-emerald-500/5"
+                : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
+                }`}
             >
               <Icon size={15} />
               {tab.label}
@@ -484,87 +606,180 @@ export default function AppearancePage() {
       </div>
 
       {/* ==================================================================== */}
-      {/* TAB 1: THEME PRESETS */}
+      {/* TAB 1: THEME STORE & TEMPLATES */}
       {/* ==================================================================== */}
       {activeTab === "themes" && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {(Object.keys(THEME_PRESET_SPECS) as ThemePresetId[]).map((presetId) => {
-              const spec = THEME_PRESET_SPECS[presetId];
-              const isSelected = theme.presetId === presetId;
-              return (
-                <div
-                  key={presetId}
-                  className={`bg-slate-900 border rounded-xl p-6 flex flex-col justify-between transition-all ${
-                    isSelected
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <div>
+              <h2 className="text-sm font-bold text-white">Real-World Storefront Templates ({Object.keys(THEME_PRESET_SPECS).length})</h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Each template applies a distinct layout architecture, typography, color contrast system, and curated section lineup.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {["All", ...Array.from(new Set(Object.values(THEME_PRESET_SPECS).map((s) => s.category)))].map((cat) => {
+                const active = selectedPresetCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedPresetCategory(cat)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${active
+                      ? "bg-emerald-600 text-white"
+                      : "bg-slate-950 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-white"
+                      }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {(Object.keys(THEME_PRESET_SPECS) as ThemePresetId[])
+              .filter((id) => selectedPresetCategory === "All" || THEME_PRESET_SPECS[id].category === selectedPresetCategory)
+              .map((presetId) => {
+                const spec = THEME_PRESET_SPECS[presetId];
+                const isSelected = theme.presetId === presetId;
+                return (
+                  <div
+                    key={presetId}
+                    className={`bg-slate-900 border rounded-xl overflow-hidden flex flex-col justify-between transition-all ${isSelected
                       ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg shadow-emerald-950/40"
                       : "border-slate-800 hover:border-slate-700"
-                  }`}
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-bold text-white">{spec.name}</h3>
-                          {isSelected && (
-                            <span className="text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">
-                              Active Preset
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-400 mt-1">{spec.tagline}</p>
-                      </div>
-                      <span className="text-xs font-mono bg-slate-800 text-slate-400 px-2.5 py-1 rounded">
-                        Ref {spec.referenceSlot.split("-")[0]}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-slate-300 leading-relaxed">{spec.description}</p>
-
-                    {/* Color Swatches Palette */}
-                    <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                      <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Palette Swatches</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded border border-slate-700 shadow-inner flex items-center justify-center text-[10px] font-mono text-white" style={{ backgroundColor: spec.defaultColors.surfaceBase }}>
-                          Base
-                        </div>
-                        <div className="w-8 h-8 rounded border border-slate-700 shadow-inner flex items-center justify-center text-[10px] font-mono text-white" style={{ backgroundColor: spec.defaultColors.brandPrimary }}>
-                          Pri
-                        </div>
-                        <div className="w-8 h-8 rounded border border-slate-700 shadow-inner flex items-center justify-center text-[10px] font-mono text-white" style={{ backgroundColor: spec.defaultColors.brandAccent }}>
-                          Acc
-                        </div>
-                        <div className="w-8 h-8 rounded border border-slate-700 shadow-inner flex items-center justify-center text-[10px] font-mono text-white" style={{ backgroundColor: spec.defaultColors.headerBg }}>
-                          Nav
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Metadata specs */}
-                    <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-400 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-                      <div>Display: <span className="text-slate-200">{spec.displayFont}</span></div>
-                      <div>Body: <span className="text-slate-200">{spec.bodyFont}</span></div>
-                      <div>Corners: <span className="text-slate-200 capitalize">{spec.borderRadius}</span></div>
-                      <div>Buttons: <span className="text-slate-200 capitalize">{spec.buttonStyle}</span></div>
-                    </div>
-                  </div>
-
-                  <div className="pt-6">
-                    <button
-                      onClick={() => handleApplyPreset(presetId)}
-                      disabled={isSelected}
-                      className={`w-full py-2.5 px-4 text-xs font-semibold rounded-lg transition flex items-center justify-center gap-2 ${
-                        isSelected
-                          ? "bg-slate-800 text-slate-400 cursor-not-allowed"
-                          : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40"
                       }`}
+                  >
+                    {/* Live Wireframe Visual Architecture Preview */}
+                    <div
+                      className="p-4 border-b border-slate-800/80"
+                      style={{ backgroundColor: spec.defaultColors.surfaceBase }}
                     >
-                      {isSelected ? "Currently Active Preset" : `Apply ${spec.name}`}
-                    </button>
+                      <div
+                        className="rounded-lg border overflow-hidden shadow-sm"
+                        style={{ borderColor: spec.defaultColors.borderSubtle, backgroundColor: spec.defaultColors.surfaceBase }}
+                      >
+                        {/* Wireframe Header */}
+                        <div
+                          className="px-3 py-2 flex items-center justify-between border-b"
+                          style={{ backgroundColor: spec.defaultColors.headerBg, borderColor: spec.defaultColors.borderSubtle }}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: spec.defaultColors.brandPrimary }} />
+                            <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: spec.defaultColors.headerText }}>
+                              {spec.name.split(" ")[0]}
+                            </span>
+                          </div>
+                          <div className="flex gap-1">
+                            <span className="w-4 h-1 rounded-full opacity-50" style={{ backgroundColor: spec.defaultColors.headerText }} />
+                            <span className="w-4 h-1 rounded-full opacity-50" style={{ backgroundColor: spec.defaultColors.headerText }} />
+                            <span className="w-4 h-1 rounded-full opacity-50" style={{ backgroundColor: spec.defaultColors.headerText }} />
+                          </div>
+                        </div>
+
+                        {/* Wireframe Hero matching heroStyle */}
+                        <div className="p-2.5">
+                          {spec.heroStyle === "split_showcase" && (
+                            <div className="grid grid-cols-2 gap-2 items-center h-20">
+                              <div className="space-y-1.5">
+                                <div className="h-2 w-16 rounded" style={{ backgroundColor: spec.defaultColors.textPrimary }} />
+                                <div className="h-1.5 w-20 rounded opacity-45" style={{ backgroundColor: spec.defaultColors.textSecondary }} />
+                                <div className="h-4 w-12 rounded" style={{ backgroundColor: spec.defaultColors.brandPrimary }} />
+                              </div>
+                              <div className="h-full rounded-lg border" style={{ backgroundColor: spec.defaultColors.surfaceMuted, borderColor: spec.defaultColors.borderSubtle }} />
+                            </div>
+                          )}
+                          {spec.heroStyle === "bold_drop" && (
+                            <div className="h-20 rounded-lg flex flex-col items-center justify-center p-2 text-center border" style={{ backgroundColor: spec.defaultColors.surfaceInverted, borderColor: spec.defaultColors.borderSubtle }}>
+                              <div className="h-2 w-24 rounded mb-1.5" style={{ backgroundColor: spec.defaultColors.textInverted }} />
+                              <div className="h-4 w-14 rounded-full" style={{ backgroundColor: spec.defaultColors.brandPrimary }} />
+                            </div>
+                          )}
+                          {spec.heroStyle === "botanical_arch" && (
+                            <div className="grid grid-cols-12 gap-2 items-center h-20">
+                              <div className="col-span-7 space-y-1.5">
+                                <div className="h-2 w-20 rounded" style={{ backgroundColor: spec.defaultColors.textPrimary }} />
+                                <div className="h-1.5 w-16 rounded opacity-45" style={{ backgroundColor: spec.defaultColors.textSecondary }} />
+                                <div className="h-4 w-14 rounded-full" style={{ backgroundColor: spec.defaultColors.brandPrimary }} />
+                              </div>
+                              <div className="col-span-5 h-full rounded-t-full border" style={{ backgroundColor: spec.defaultColors.surfaceSubtle, borderColor: spec.defaultColors.borderSubtle }} />
+                            </div>
+                          )}
+                          {spec.heroStyle === "editorial_fullbleed" && (
+                            <div className="h-20 rounded flex flex-col justify-end p-2.5 relative overflow-hidden" style={{ backgroundColor: spec.defaultColors.surfaceMuted }}>
+                              <div className="h-2 w-24 rounded mb-1" style={{ backgroundColor: spec.defaultColors.textPrimary }} />
+                              <div className="h-3.5 w-12 rounded" style={{ backgroundColor: spec.defaultColors.brandPrimary }} />
+                            </div>
+                          )}
+
+                          {/* Wireframe Grid Cards */}
+                          <div className={`grid gap-1.5 mt-2 ${spec.gridColumns === 2 ? "grid-cols-2" : spec.gridColumns === 3 ? "grid-cols-3" : "grid-cols-4"}`}>
+                            {Array.from({ length: spec.gridColumns }).map((_, i) => (
+                              <div key={i} className="h-7 rounded border" style={{ backgroundColor: spec.defaultColors.surfaceSubtle, borderColor: spec.defaultColors.borderSubtle }} />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="text-base font-bold text-white">{spec.name}</h3>
+                              {isSelected && (
+                                <span className="text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-400 mt-0.5">{spec.tagline}</p>
+                          </div>
+                          <span className="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded shrink-0">
+                            {spec.category}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-slate-300 leading-relaxed">{spec.description}</p>
+
+                        <div className="flex items-center gap-1.5 pt-1">
+                          {[spec.defaultColors.surfaceBase, spec.defaultColors.brandPrimary, spec.defaultColors.brandAccent, spec.defaultColors.headerBg].map((hex, i) => (
+                            <span
+                              key={i}
+                              className="w-5 h-5 rounded-full border border-slate-700"
+                              style={{ backgroundColor: hex }}
+                              title={hex}
+                            />
+                          ))}
+                          <span className="text-[10px] font-mono text-slate-400 ml-2">
+                            {spec.heroStyle.replace(/_/g, " ")} • {spec.gridColumns}-col {spec.productAspect}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2 pt-2 border-t border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => handleApplyPreset(presetId, "full")}
+                          className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-sm"
+                        >
+                          {isSelected ? "Reset Full Template & Starter Sections" : `Apply Full Store Template`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleApplyPreset(presetId, "style_only")}
+                          className="w-full py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium border border-slate-700 transition"
+                        >
+                          Apply Colors, Fonts & Layout Only
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         </div>
       )}
@@ -832,11 +1047,10 @@ export default function AppearancePage() {
                           styling: { ...theme.styling, borderRadius: item.id as any },
                         })
                       }
-                      className={`p-2.5 text-xs font-medium rounded-lg border text-center transition ${
-                        isCur
-                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
-                          : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
-                      }`}
+                      className={`p-2.5 text-xs font-medium rounded-lg border text-center transition ${isCur
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
+                        : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
+                        }`}
                     >
                       {item.label}
                     </button>
@@ -864,16 +1078,127 @@ export default function AppearancePage() {
                           styling: { ...theme.styling, buttonStyle: item.id as any },
                         })
                       }
-                      className={`p-2.5 text-xs font-medium rounded-lg border text-center transition ${
-                        isCur
-                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
-                          : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
-                      }`}
+                      className={`p-2.5 text-xs font-medium rounded-lg border text-center transition ${isCur
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
+                        : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
+                        }`}
                     >
                       {item.label}
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-800">
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-slate-300">Hero Banner Architecture</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: "editorial_fullbleed", label: "Full-Bleed Editorial", desc: "Overlay campaign banner" },
+                    { id: "split_showcase", label: "Split 50/50 Showcase", desc: "Tech / Flagship product frame" },
+                    { id: "bold_drop", label: "Bold Drop Centerpiece", desc: "Giant typography & poster" },
+                    { id: "botanical_arch", label: "Curated Split Frame", desc: "Rounded arched boutique hero" },
+                  ].map((item) => {
+                    const isCur = (theme.styling?.heroStyle || "editorial_fullbleed") === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() =>
+                          setTheme({
+                            ...theme,
+                            styling: { ...theme.styling, heroStyle: item.id as any },
+                          })
+                        }
+                        className={`p-3 text-left rounded-lg border transition ${isCur
+                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
+                          : "bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700"
+                          }`}
+                      >
+                        <div className="text-xs font-semibold">{item.label}</div>
+                        <div className="text-[10px] text-slate-400 mt-0.5">{item.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-medium text-slate-300">Product Image Aspect Ratio</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "portrait", label: "3:4 Portrait" },
+                      { id: "square", label: "1:1 Square" },
+                      { id: "landscape", label: "4:3 Wide" },
+                    ].map((item) => {
+                      const isCur = (theme.styling?.productAspect || "portrait") === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            setTheme({
+                              ...theme,
+                              styling: { ...theme.styling, productAspect: item.id as any },
+                            })
+                          }
+                          className={`p-2.5 text-xs font-medium rounded-lg border text-center transition ${isCur
+                            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
+                            : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
+                            }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-medium text-slate-300">Desktop Product Grid Columns & Header Style</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="flex gap-1.5">
+                      {([2, 3, 4] as const).map((cols) => {
+                        const isCur = (theme.styling?.gridColumns || 4) === cols;
+                        return (
+                          <button
+                            key={cols}
+                            type="button"
+                            onClick={() =>
+                              setTheme({
+                                ...theme,
+                                styling: { ...theme.styling, gridColumns: cols },
+                              })
+                            }
+                            className={`flex-1 py-2 text-xs font-medium rounded-lg border transition ${isCur
+                              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
+                              : "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700"
+                              }`}
+                          >
+                            {cols} Col
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <select
+                      value={theme.styling?.headerStyle || "floating"}
+                      onChange={(e) =>
+                        setTheme({
+                          ...theme,
+                          styling: { ...theme.styling, headerStyle: e.target.value as any },
+                        })
+                      }
+                      className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    >
+                      <option value="floating">Floating Header</option>
+                      <option value="sticky">Sticky Header</option>
+                      <option value="minimal">Minimal Compact</option>
+                      <option value="stacked">2-Tier Boutique Header</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -974,6 +1299,95 @@ export default function AppearancePage() {
                 </div>
               </div>
             )}
+
+            {/* Header Navigation Menu Links CMS */}
+            <div className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-white">Top Header Navigation Links</h3>
+                  <p className="text-xs text-slate-400">Edit navigation link labels, URLs, promo badges, or add new links</p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {(theme.navigation?.menuItems || []).map((item, idx) => (
+                  <div key={item.id || idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                    <input
+                      type="text"
+                      value={item.label}
+                      placeholder="Label"
+                      onChange={(e) => {
+                        const next = [...(theme.navigation?.menuItems || [])];
+                        next[idx] = { ...next[idx], label: e.target.value };
+                        setTheme({ ...theme, navigation: { ...theme.navigation, menuItems: next } });
+                      }}
+                      className="sm:col-span-4 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={item.href}
+                      placeholder="/products"
+                      onChange={(e) => {
+                        const next = [...(theme.navigation?.menuItems || [])];
+                        next[idx] = { ...next[idx], href: e.target.value };
+                        setTheme({ ...theme, navigation: { ...theme.navigation, menuItems: next } });
+                      }}
+                      className="sm:col-span-5 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white"
+                    />
+                    <input
+                      type="text"
+                      value={item.badge || ""}
+                      placeholder="Badge (opt)"
+                      onChange={(e) => {
+                        const next = [...(theme.navigation?.menuItems || [])];
+                        next[idx] = { ...next[idx], badge: e.target.value || undefined };
+                        setTheme({ ...theme, navigation: { ...theme.navigation, menuItems: next } });
+                      }}
+                      className="sm:col-span-2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveNavItem(item.id)}
+                      className="sm:col-span-1 p-1.5 text-rose-400 hover:bg-rose-950/60 rounded flex justify-center"
+                      title="Delete link"
+                    >
+                      <TrashIcon size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-800/80">
+                <input
+                  type="text"
+                  value={newNavLabel}
+                  onChange={(e) => setNewNavLabel(e.target.value)}
+                  placeholder="New Link Label (e.g. Lookbook)"
+                  className="sm:col-span-4 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={newNavHref}
+                  onChange={(e) => setNewNavHref(e.target.value)}
+                  placeholder="/collections"
+                  className="sm:col-span-4 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white"
+                />
+                <input
+                  type="text"
+                  value={newNavBadge}
+                  onChange={(e) => setNewNavBadge(e.target.value)}
+                  placeholder="Badge (NEW)"
+                  className="sm:col-span-2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddNavItem}
+                  className="sm:col-span-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded"
+                >
+                  + Add Link
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -1007,9 +1421,8 @@ export default function AppearancePage() {
             {slides.map((slide, idx) => (
               <div
                 key={slide.id}
-                className={`bg-slate-900 border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition ${
-                  slide.isActive ? "border-slate-800 hover:border-slate-700" : "border-slate-800/50 opacity-60"
-                }`}
+                className={`bg-slate-900 border rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition ${slide.isActive ? "border-slate-800 hover:border-slate-700" : "border-slate-800/50 opacity-60"
+                  }`}
               >
                 <div className="flex items-center gap-4">
                   {/* Order & Reorder arrows */}
@@ -1099,27 +1512,36 @@ export default function AppearancePage() {
       )}
 
       {/* ==================================================================== */}
-      {/* TAB 7: HOMEPAGE SECTIONS */}
+      {/* TAB 7: HOMEPAGE SECTIONS CMS */}
       {/* ==================================================================== */}
       {activeTab === "sections" && (
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
-          <div className="border-b border-slate-800 pb-3">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <LayoutIcon className="text-emerald-400" size={18} />
-              Homepage Structured Sections Manager
-            </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Reorder, show, or hide sections. Real Medusa product and category data will be automatically rendered in commerce blocks.
-            </p>
+          <div className="border-b border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <LayoutIcon className="text-emerald-400" size={18} />
+                Homepage Visual Sections CMS
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Add new commerce, editorial, FAQ, lookbook, or testimonial blocks — edit titles, images, coupons, columns, and reorder freely.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddSectionModal(true)}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow"
+            >
+              <PlusIcon size={14} />
+              Add Section Block
+            </button>
           </div>
 
           <div className="space-y-3">
             {(theme.sections || []).map((sec, idx) => (
               <div
                 key={sec.id}
-                className={`p-4 bg-slate-950/70 border rounded-xl flex items-center justify-between gap-4 transition ${
-                  sec.isEnabled ? "border-slate-800 hover:border-slate-700" : "border-slate-800/40 opacity-50"
-                }`}
+                className={`p-4 bg-slate-950/70 border rounded-xl flex items-center justify-between gap-4 transition ${sec.isEnabled ? "border-slate-800 hover:border-slate-700" : "border-slate-800/40 opacity-50"
+                  }`}
               >
                 <div className="flex items-center gap-4">
                   {/* Order controls */}
@@ -1152,8 +1574,32 @@ export default function AppearancePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <label className="relative inline-flex items-center cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openSectionEditor(sec)}
+                    className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-lg text-xs font-medium flex items-center gap-1 transition"
+                  >
+                    <EditIcon size={13} />
+                    Edit Content
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDuplicateSection(sec)}
+                    className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition"
+                    title="Duplicate section"
+                  >
+                    <CopyIcon size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSection(sec.id)}
+                    className="p-1.5 bg-slate-800 hover:bg-rose-900/50 text-rose-400 rounded-lg text-xs transition"
+                    title="Delete section"
+                  >
+                    <TrashIcon size={13} />
+                  </button>
+                  <label className="relative inline-flex items-center cursor-pointer ml-1">
                     <input
                       type="checkbox"
                       checked={sec.isEnabled}
@@ -1227,6 +1673,116 @@ export default function AppearancePage() {
               />
             </div>
           </div>
+
+          {/* Footer Columns & Navigation Links CMS */}
+          <div className="pt-6 border-t border-slate-800 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-white">Footer Link Columns</h3>
+                <p className="text-xs text-slate-400">Customize column titles and footer navigation links across every column</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddFooterColumn}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1"
+              >
+                <PlusIcon size={13} />
+                Add Column
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {(theme.footer?.columns || []).map((col, colIdx) => (
+                <div key={col.id || colIdx} className="p-4 bg-slate-950/70 border border-slate-800 rounded-xl space-y-3">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={col.title}
+                      onChange={(e) => {
+                        const cols = [...(theme.footer?.columns || [])];
+                        cols[colIdx] = { ...cols[colIdx], title: e.target.value };
+                        setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+                      }}
+                      className="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-semibold text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFooterColumn(col.id)}
+                      className="p-1.5 text-rose-400 hover:bg-rose-950 rounded"
+                      title="Delete column"
+                    >
+                      <TrashIcon size={14} />
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {(col.links || []).map((lnk, lnkIdx) => (
+                      <div key={lnk.id || lnkIdx} className="flex gap-1.5 items-center">
+                        <input
+                          type="text"
+                          value={lnk.label}
+                          placeholder="Label"
+                          onChange={(e) => {
+                            const cols = [...(theme.footer?.columns || [])];
+                            const links = [...(cols[colIdx].links || [])];
+                            links[lnkIdx] = { ...links[lnkIdx], label: e.target.value };
+                            cols[colIdx] = { ...cols[colIdx], links };
+                            setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+                          }}
+                          className="w-1/2 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white"
+                        />
+                        <input
+                          type="text"
+                          value={lnk.href}
+                          placeholder="/path"
+                          onChange={(e) => {
+                            const cols = [...(theme.footer?.columns || [])];
+                            const links = [...(cols[colIdx].links || [])];
+                            links[lnkIdx] = { ...links[lnkIdx], href: e.target.value };
+                            cols[colIdx] = { ...cols[colIdx], links };
+                            setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+                          }}
+                          className="w-1/2 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cols = [...(theme.footer?.columns || [])];
+                            cols[colIdx] = {
+                              ...cols[colIdx],
+                              links: (cols[colIdx].links || []).filter((_, i) => i !== lnkIdx),
+                            };
+                            setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+                          }}
+                          className="p-1 text-slate-400 hover:text-rose-400"
+                        >
+                          <XIcon size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cols = [...(theme.footer?.columns || [])];
+                      cols[colIdx] = {
+                        ...cols[colIdx],
+                        links: [
+                          ...(cols[colIdx].links || []),
+                          { id: `flink_${Date.now()}`, label: "New Page", href: "/products" },
+                        ],
+                      };
+                      setTheme({ ...theme, footer: { ...theme.footer, columns: cols } });
+                    }}
+                    className="w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-medium rounded border border-slate-700"
+                  >
+                    + Add Link to Column
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -1244,11 +1800,10 @@ export default function AppearancePage() {
                   <button
                     key={dev}
                     onClick={() => setPreviewDevice(dev)}
-                    className={`px-3 py-1 text-xs font-medium capitalize rounded transition ${
-                      previewDevice === dev
-                        ? "bg-emerald-600 text-white"
-                        : "text-slate-400 hover:text-white"
-                    }`}
+                    className={`px-3 py-1 text-xs font-medium capitalize rounded transition ${previewDevice === dev
+                      ? "bg-emerald-600 text-white"
+                      : "text-slate-400 hover:text-white"
+                      }`}
                   >
                     {dev}
                   </button>
@@ -1264,13 +1819,12 @@ export default function AppearancePage() {
           {/* Device Frame Simulator Canvas */}
           <div className="flex justify-center bg-slate-950/80 border border-slate-800 p-6 rounded-2xl min-h-[700px] overflow-x-auto">
             <div
-              className={`transition-all duration-300 shadow-2xl rounded-xl overflow-hidden border border-slate-700 flex flex-col ${
-                previewDevice === "desktop"
-                  ? "w-full max-w-[1200px]"
-                  : previewDevice === "tablet"
+              className={`transition-all duration-300 shadow-2xl rounded-xl overflow-hidden border border-slate-700 flex flex-col ${previewDevice === "desktop"
+                ? "w-full max-w-[1200px]"
+                : previewDevice === "tablet"
                   ? "w-[768px]"
                   : "w-[375px]"
-              }`}
+                }`}
             >
               <StorefrontThemeRenderer
                 theme={theme as any}
@@ -1451,6 +2005,561 @@ export default function AppearancePage() {
                 className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg shadow"
               >
                 Save Slide
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* ADD NEW HOMEPAGE SECTION PICKER MODAL */}
+      {/* ==================================================================== */}
+      {showAddSectionModal && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <PlusIcon className="text-emerald-400" size={18} />
+                  Add Storefront Section Block
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">Choose any e-commerce CMS section to insert on your homepage.</p>
+              </div>
+              <button onClick={() => setShowAddSectionModal(false)} className="text-slate-400 hover:text-white p-1">
+                <XIcon size={18} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {(
+                [
+                  { type: "featured_products", label: "Featured Products Grid", desc: "Showcase live Medusa catalog cards" },
+                  { type: "new_arrivals", label: "New Arrivals Row", desc: "Highlight newest season drops" },
+                  { type: "best_sellers", label: "Best Sellers Grid", desc: "Showcase high-converting favorites" },
+                  { type: "featured_categories", label: "Category Collection Grid", desc: "Visual department cards with images" },
+                  { type: "split_promo_grid", label: "Dual Lookbook Banners", desc: "2-column visual campaign photography" },
+                  { type: "promotional_banner", label: "Promotional Offer & Coupon", desc: "Bold CTA card with copyable promo code" },
+                  { type: "editorial_story", label: "Brand Story & Craftsmanship", desc: "2-photo narrative + 3 quality metrics" },
+                  { type: "testimonials_row", label: "Verified Customer Reviews", desc: "5-star customer social proof cards" },
+                  { type: "faq_accordion", label: "Interactive FAQ Accordion", desc: "Expandable shipping, COD & warranty Q&A" },
+                  { type: "trust_benefits", label: "Trust Commitments Bar", desc: "Shipping, warranty, returns & SSL icons" },
+                  { type: "newsletter", label: "Newsletter Capture Block", desc: "Grow subscriber list with consent checkbox" },
+                ] as { type: SectionType; label: string; desc: string }[]
+              ).map((item) => (
+                <button
+                  key={item.type}
+                  type="button"
+                  onClick={() => handleAddSection(item.type)}
+                  className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500 text-left transition group"
+                >
+                  <div className="text-sm font-semibold text-white group-hover:text-emerald-400 transition-colors">
+                    {item.label}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">{item.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* SECTION CONTENT & VISUAL CMS INSPECTOR MODAL */}
+      {/* ==================================================================== */}
+      {showSectionModal && editingSection && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <EditIcon className="text-emerald-400" size={18} />
+                  Edit Section: {editingSection.title}
+                </h3>
+                <span className="text-[11px] font-mono text-slate-400 uppercase">{editingSection.type}</span>
+              </div>
+              <button onClick={() => setShowSectionModal(false)} className="text-slate-400 hover:text-white p-1">
+                <XIcon size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-300">Section Heading *</label>
+                  <input
+                    type="text"
+                    value={editingSection.title}
+                    onChange={(e) => setEditingSection({ ...editingSection, title: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-300">Section Subtitle</label>
+                  <input
+                    type="text"
+                    value={editingSection.subtitle || ""}
+                    onChange={(e) => setEditingSection({ ...editingSection, subtitle: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {(editingSection.type === "featured_products" ||
+                editingSection.type === "new_arrivals" ||
+                editingSection.type === "best_sellers" ||
+                editingSection.type === "featured_categories") && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-slate-300">Max Items</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={24}
+                        value={editingSection.config?.limit ?? 8}
+                        onChange={(e) =>
+                          setEditingSection({
+                            ...editingSection,
+                            config: { ...(editingSection.config || {}), limit: Number(e.target.value) || 8 },
+                          })
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-slate-300">Desktop Columns</label>
+                      <select
+                        value={editingSection.config?.columns ?? ""}
+                        onChange={(e) =>
+                          setEditingSection({
+                            ...editingSection,
+                            config: {
+                              ...(editingSection.config || {}),
+                              columns: e.target.value ? Number(e.target.value) : undefined,
+                            },
+                          })
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white"
+                      >
+                        <option value="">Theme Default</option>
+                        <option value="2">2 Columns</option>
+                        <option value="3">3 Columns</option>
+                        <option value="4">4 Columns</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-slate-300">CTA Label</label>
+                      <input
+                        type="text"
+                        value={editingSection.config?.ctaLabel || "View All"}
+                        onChange={(e) =>
+                          setEditingSection({
+                            ...editingSection,
+                            config: { ...(editingSection.config || {}), ctaLabel: e.target.value },
+                          })
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-slate-300">CTA Link</label>
+                      <input
+                        type="text"
+                        value={editingSection.config?.ctaLink || "/products"}
+                        onChange={(e) =>
+                          setEditingSection({
+                            ...editingSection,
+                            config: { ...(editingSection.config || {}), ctaLink: e.target.value },
+                          })
+                        }
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+              {editingSection.type === "promotional_banner" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Eyebrow Badge</label>
+                    <input
+                      type="text"
+                      value={editingSection.config?.badge || ""}
+                      onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), badge: e.target.value } })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Coupon Code</label>
+                    <input
+                      type="text"
+                      value={editingSection.config?.couponCode || ""}
+                      onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), couponCode: e.target.value } })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono"
+                    />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Headline</label>
+                    <input
+                      type="text"
+                      value={editingSection.config?.headline || ""}
+                      onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), headline: e.target.value } })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Description</label>
+                    <textarea
+                      rows={2}
+                      value={editingSection.config?.description || ""}
+                      onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), description: e.target.value } })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Button Label</label>
+                    <input
+                      type="text"
+                      value={editingSection.config?.ctaLabel || ""}
+                      onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), ctaLabel: e.target.value } })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Button Destination</label>
+                    <input
+                      type="text"
+                      value={editingSection.config?.ctaLink || ""}
+                      onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), ctaLink: e.target.value } })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Banner Visual Image</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={editingSection.config?.bannerImage || ""}
+                        onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), bannerImage: e.target.value } })}
+                        className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                      />
+                      <label className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg border border-slate-700 cursor-pointer flex items-center gap-1.5">
+                        <UploadCloudIcon size={14} /> Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleFileUpload(f, "banner", (url) => setEditingSection((prev) => prev ? { ...prev, config: { ...(prev.config || {}), bannerImage: url } } : prev));
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {editingSection.type === "split_promo_grid" && (
+                <div className="space-y-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2 border border-slate-800 rounded-lg p-3">
+                      <div className="text-xs font-bold text-emerald-400">Left Campaign Card</div>
+                      <input type="text" placeholder="Eyebrow" value={editingSection.config?.leftEyebrow || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), leftEyebrow: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <input type="text" placeholder="Card Title" value={editingSection.config?.leftTitle || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), leftTitle: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <input type="text" placeholder="Card Subtitle" value={editingSection.config?.leftSubtitle || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), leftSubtitle: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <div className="flex gap-1.5">
+                        <input type="text" placeholder="CTA Label" value={editingSection.config?.leftCtaLabel || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), leftCtaLabel: e.target.value } })} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                        <input type="text" placeholder="CTA Link" value={editingSection.config?.leftCtaLink || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), leftCtaLink: e.target.value } })} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      </div>
+                      <div className="flex gap-1.5">
+                        <input type="text" placeholder="Image URL" value={editingSection.config?.leftImage || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), leftImage: e.target.value } })} className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                        <label className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded border border-slate-700 cursor-pointer">
+                          Upload
+                          <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleFileUpload(f, "banner", (url) => setEditingSection((prev) => prev ? { ...prev, config: { ...(prev.config || {}), leftImage: url } } : prev));
+                          }} />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 border border-slate-800 rounded-lg p-3">
+                      <div className="text-xs font-bold text-emerald-400">Right Campaign Card</div>
+                      <input type="text" placeholder="Eyebrow" value={editingSection.config?.rightEyebrow || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), rightEyebrow: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <input type="text" placeholder="Card Title" value={editingSection.config?.rightTitle || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), rightTitle: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <input type="text" placeholder="Card Subtitle" value={editingSection.config?.rightSubtitle || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), rightSubtitle: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <div className="flex gap-1.5">
+                        <input type="text" placeholder="CTA Label" value={editingSection.config?.rightCtaLabel || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), rightCtaLabel: e.target.value } })} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                        <input type="text" placeholder="CTA Link" value={editingSection.config?.rightCtaLink || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), rightCtaLink: e.target.value } })} className="w-1/2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      </div>
+                      <div className="flex gap-1.5">
+                        <input type="text" placeholder="Image URL" value={editingSection.config?.rightImage || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), rightImage: e.target.value } })} className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                        <label className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded border border-slate-700 cursor-pointer">
+                          Upload
+                          <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleFileUpload(f, "banner", (url) => setEditingSection((prev) => prev ? { ...prev, config: { ...(prev.config || {}), rightImage: url } } : prev));
+                          }} />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {editingSection.type === "editorial_story" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Badge Eyebrow</label>
+                    <input type="text" value={editingSection.config?.badge || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), badge: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Manifesto Headline</label>
+                    <input type="text" value={editingSection.config?.headline || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), headline: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Story Paragraph</label>
+                    <textarea rows={3} value={editingSection.config?.paragraph || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), paragraph: e.target.value } })} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Main Story Photo</label>
+                    <div className="flex gap-2">
+                      <input type="text" value={editingSection.config?.mainImage || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), mainImage: e.target.value } })} className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <label className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded border border-slate-700 cursor-pointer">
+                        Upload
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleFileUpload(f, "banner", (url) => setEditingSection((prev) => prev ? { ...prev, config: { ...(prev.config || {}), mainImage: url } } : prev));
+                        }} />
+                      </label>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-slate-300">Inset Texture Detail Photo</label>
+                    <div className="flex gap-2">
+                      <input type="text" value={editingSection.config?.detailImage || ""} onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), detailImage: e.target.value } })} className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white" />
+                      <label className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded border border-slate-700 cursor-pointer">
+                        Upload
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleFileUpload(f, "banner", (url) => setEditingSection((prev) => prev ? { ...prev, config: { ...(prev.config || {}), detailImage: url } } : prev));
+                        }} />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {editingSection.type === "testimonials_row" && (
+                <div className="space-y-3 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-emerald-400">Customer Reviews</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const items = [...(editingSection.config?.items || [])];
+                        items.push({ quote: "Outstanding product quality and smooth delivery.", author: "Happy Customer", role: "Verified Buyer", rating: 5 });
+                        setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                      }}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs text-white rounded border border-slate-700"
+                    >
+                      + Add Review
+                    </button>
+                  </div>
+                  {(editingSection.config?.items || []).map((rev: any, idx: number) => (
+                    <div key={idx} className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                      <textarea
+                        rows={2}
+                        value={rev.quote || ""}
+                        onChange={(e) => {
+                          const items = [...(editingSection.config?.items || [])];
+                          items[idx] = { ...items[idx], quote: e.target.value };
+                          setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                        }}
+                        className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                      />
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Author Name"
+                          value={rev.author || ""}
+                          onChange={(e) => {
+                            const items = [...(editingSection.config?.items || [])];
+                            items[idx] = { ...items[idx], author: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                          }}
+                          className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Badge (e.g. Verified Buyer)"
+                          value={rev.role || ""}
+                          onChange={(e) => {
+                            const items = [...(editingSection.config?.items || [])];
+                            items[idx] = { ...items[idx], role: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                          }}
+                          className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const items = (editingSection.config?.items || []).filter((_: any, i: number) => i !== idx);
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                          }}
+                          className="p-1.5 text-rose-400 hover:bg-rose-950 rounded"
+                        >
+                          <TrashIcon size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {editingSection.type === "faq_accordion" && (
+                <div className="space-y-3 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-emerald-400">Questions & Answers</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const faqs = [...(editingSection.config?.faqs || [])];
+                        faqs.push({ q: "Do you offer Cash on Delivery?", a: "Yes, COD and express prepaid checkout are available." });
+                        setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), faqs } });
+                      }}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs text-white rounded border border-slate-700"
+                    >
+                      + Add Question
+                    </button>
+                  </div>
+                  {(editingSection.config?.faqs || []).map((faq: any, idx: number) => (
+                    <div key={idx} className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Question"
+                          value={faq.q || ""}
+                          onChange={(e) => {
+                            const faqs = [...(editingSection.config?.faqs || [])];
+                            faqs[idx] = { ...faqs[idx], q: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), faqs } });
+                          }}
+                          className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const faqs = (editingSection.config?.faqs || []).filter((_: any, i: number) => i !== idx);
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), faqs } });
+                          }}
+                          className="p-1.5 text-rose-400 hover:bg-rose-950 rounded"
+                        >
+                          <TrashIcon size={14} />
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="Answer"
+                        value={faq.a || ""}
+                        onChange={(e) => {
+                          const faqs = [...(editingSection.config?.faqs || [])];
+                          faqs[idx] = { ...faqs[idx], a: e.target.value };
+                          setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), faqs } });
+                        }}
+                        className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {editingSection.type === "trust_benefits" && (
+                <div className="space-y-3 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-emerald-400">Trust Commitment Pillars</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const items = [...(editingSection.config?.items || [])];
+                        items.push({ title: "Express Dispatch", desc: "Tracked fulfillment within 24 hours." });
+                        setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                      }}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs text-white rounded border border-slate-700"
+                    >
+                      + Add Pillar
+                    </button>
+                  </div>
+                  {(editingSection.config?.items || []).map((item: any, idx: number) => (
+                    <div key={idx} className="grid grid-cols-1 md:grid-cols-2 gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                      <input
+                        type="text"
+                        placeholder="Title"
+                        value={item.title || ""}
+                        onChange={(e) => {
+                          const items = [...(editingSection.config?.items || [])];
+                          items[idx] = { ...items[idx], title: e.target.value };
+                          setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                        }}
+                        className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                      />
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Short description"
+                          value={item.desc || item.description || ""}
+                          onChange={(e) => {
+                            const items = [...(editingSection.config?.items || [])];
+                            items[idx] = { ...items[idx], desc: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                          }}
+                          className="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const items = (editingSection.config?.items || []).filter((_: any, i: number) => i !== idx);
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), items } });
+                          }}
+                          className="p-1.5 text-rose-400 hover:bg-rose-950 rounded"
+                        >
+                          <TrashIcon size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {editingSection.type === "newsletter" && (
+                <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
+                  <label className="text-xs font-medium text-slate-300">Eyebrow Tag</label>
+                  <input
+                    type="text"
+                    value={editingSection.config?.eyebrow || "COMMUNITY & DISPATCHES"}
+                    onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), eyebrow: e.target.value } })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+                  />
+                </div>
+              )}
+
+              <label className="inline-flex items-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={editingSection.isEnabled !== false}
+                  onChange={(e) => setEditingSection({ ...editingSection, isEnabled: e.target.checked })}
+                  className="rounded bg-slate-950 border-slate-700 text-emerald-500 focus:ring-0"
+                />
+                <span className="text-xs text-slate-300">Show this section on live storefront</span>
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+              <button onClick={() => setShowSectionModal(false)} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-lg">
+                Cancel
+              </button>
+              <button onClick={handleSaveSectionModal} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg shadow">
+                Apply Changes
               </button>
             </div>
           </div>

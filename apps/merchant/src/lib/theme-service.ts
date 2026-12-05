@@ -376,7 +376,8 @@ export class ThemeService {
   async applyPreset(
     presetId: ThemePresetId,
     userId: string = "admin@theecombuddy.com",
-    token?: string
+    token?: string,
+    mode: "full" | "style_only" = "full"
   ): Promise<ThemeConfig> {
     const spec = THEME_PRESET_SPECS[presetId];
     if (!spec) {
@@ -402,8 +403,32 @@ export class ThemeService {
         buttonStyle: spec.buttonStyle,
         cardStyle: spec.cardStyle,
         headerStyle: spec.headerStyle,
+        heroStyle: spec.heroStyle,
+        productAspect: spec.productAspect,
+        gridColumns: spec.gridColumns,
       },
     };
+
+    if (mode === "full") {
+      updated.announcement = {
+        ...currentDraft.announcement,
+        ...spec.starterAnnouncement,
+      };
+      updated.heroSlider = {
+        ...(currentDraft.heroSlider || {
+          autoplay: true,
+          autoplaySpeed: 5000,
+          showArrows: true,
+          showDots: true,
+          slides: [],
+        }),
+        slides: spec.starterSlides.map((s) => ({ ...s })),
+      };
+      updated.sections = spec.starterSections.map((s) => ({
+        ...s,
+        config: s.config ? { ...s.config } : {},
+      }));
+    }
 
     return await this.saveDraft(updated, userId, token);
   }
@@ -512,6 +537,37 @@ export class ThemeService {
 
     await this.saveDraft({ sections: reordered }, userId, token);
     return reordered;
+  }
+
+  async addSection(
+    sectionData: { type: HomepageSection["type"]; title?: string; subtitle?: string; config?: Record<string, any> },
+    userId?: string,
+    token?: string
+  ): Promise<HomepageSection[]> {
+    const draft = await this.getTheme("draft", token);
+    const sections = [...(draft.sections || DEFAULT_HOMEPAGE_SECTIONS)];
+    const newSec: HomepageSection = {
+      id: `sec_${sectionData.type}_${Date.now()}`,
+      type: sectionData.type,
+      title: sanitizeInput(sectionData.title || sectionData.type.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())),
+      subtitle: sanitizeInput(sectionData.subtitle || ""),
+      isEnabled: true,
+      displayOrder: sections.length + 1,
+      config: sectionData.config || {},
+    };
+    const nextSections = [...sections, newSec];
+    await this.saveDraft({ sections: nextSections }, userId, token);
+    return nextSections;
+  }
+
+  async deleteSection(sectionId: string, userId?: string, token?: string): Promise<HomepageSection[]> {
+    const draft = await this.getTheme("draft", token);
+    const sections = draft.sections || DEFAULT_HOMEPAGE_SECTIONS;
+    const filtered = sections
+      .filter((s) => s.id !== sectionId)
+      .map((s, idx) => ({ ...s, displayOrder: idx + 1 }));
+    await this.saveDraft({ sections: filtered }, userId, token);
+    return filtered;
   }
 }
 

@@ -10,9 +10,10 @@ interface ProductGridProps {
   currentRegion?: StoreRegion;
   presetId?: ThemePresetId;
   cardStyle?: "bordered" | "tactile" | "elevated" | "flat";
+  productAspect?: "portrait" | "square" | "landscape";
+  gridColumns?: 2 | 3 | 4;
 }
 
-// Currency format helper
 function formatPrice(amount?: number | null, currencyCode: string = "inr"): string {
   if (amount == null) return "₹0";
   const upper = currencyCode.toUpperCase();
@@ -35,56 +36,126 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   section,
   products = [],
   currentRegion,
+  cardStyle = "bordered",
+  productAspect,
+  gridColumns,
 }) => {
   const title = section?.title || "Signature Acquisitions";
   const subtitle = section?.subtitle || "Selected editions crafted for enduring permanence.";
-  const limit = section?.config?.limit || 8;
+  const limit = Number(section?.config?.limit || 8);
+  const cols = Number(section?.config?.columns || gridColumns || 4);
+  const ratio = (section?.config?.aspectRatio || productAspect || "portrait") as
+    | "portrait"
+    | "square"
+    | "landscape";
+
   const displayProducts = products.slice(0, limit);
 
+  const aspectClass =
+    ratio === "landscape"
+      ? "aspect-[4/3]"
+      : ratio === "square"
+      ? "aspect-square"
+      : "aspect-[3/4]";
+
+  const gridClass =
+    cols === 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : cols === 3
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+
+  const cardExtraClass =
+    cardStyle === "elevated"
+      ? "shadow-md hover:shadow-xl"
+      : cardStyle === "flat"
+      ? "shadow-none hover:shadow-sm"
+      : "shadow-xs hover:shadow-lg";
+
   return (
-    <section className="w-full py-20 sm:py-28 bg-[#FAF9F5]">
+    <section
+      style={{ backgroundColor: "var(--surface-base)" }}
+      className="w-full py-16 sm:py-24 transition-colors"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Editorial Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 pb-6 border-b border-stone-200/80 gap-6">
+        {/* Section Header */}
+        <div
+          style={{ borderColor: "var(--border-subtle)" }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-5 border-b gap-5"
+        >
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-4 h-px bg-[#C28E5C]" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C28E5C]">
-                CURATED EDITS
+              <span
+                style={{ backgroundColor: "var(--brand-primary)" }}
+                className="w-4 h-[1.5px]"
+              />
+              <span
+                style={{ color: "var(--brand-primary)" }}
+                className="text-[11px] font-semibold uppercase tracking-[0.2em]"
+              >
+                {section?.config?.badge || "CURATED CATALOG"}
               </span>
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-stone-950">
+            <h2
+              style={{
+                fontFamily: "var(--font-display)",
+                color: "var(--text-primary)",
+              }}
+              className="text-3xl sm:text-4xl font-semibold tracking-tight"
+            >
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-2 text-sm text-stone-500 font-normal max-w-xl">
+              <p
+                style={{ color: "var(--text-secondary)" }}
+                className="mt-1.5 text-sm font-normal max-w-xl"
+              >
                 {subtitle}
               </p>
             )}
           </div>
           <a
             href="/products"
-            className="text-xs uppercase tracking-[0.16em] font-semibold text-stone-900 hover:text-[#C28E5C] transition-colors flex items-center gap-2 group shrink-0"
+            style={{ color: "var(--text-primary)" }}
+            className="text-xs uppercase tracking-[0.16em] font-semibold hover:opacity-75 transition-opacity flex items-center gap-2 group shrink-0"
           >
-            <span>Explore Complete Archive</span>
+            <span>Explore All Products</span>
             <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
           </a>
         </div>
 
         {/* Empty state */}
         {displayProducts.length === 0 ? (
-          <div className="text-center py-20 rounded-2xl border border-dashed border-stone-300 bg-stone-50/50">
-            <p className="font-serif text-lg text-stone-700">The collection archive is momentarily replenishing.</p>
-            <p className="mt-1 text-xs text-stone-500">Please explore our departments above or return shortly.</p>
+          <div
+            style={{
+              borderColor: "var(--border-subtle)",
+              backgroundColor: "var(--surface-subtle)",
+              borderRadius: "var(--theme-radius)",
+            }}
+            className="text-center py-16 border border-dashed"
+          >
+            <p
+              style={{
+                fontFamily: "var(--font-display)",
+                color: "var(--text-primary)",
+              }}
+              className="text-lg"
+            >
+              No products published in this storefront channel yet.
+            </p>
+            <p style={{ color: "var(--text-muted)" }} className="mt-1 text-xs">
+              Add or publish items from Merchant Console &rarr; Products.
+            </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className={`grid ${gridClass} gap-6 lg:gap-7`}>
             {displayProducts.map((prod) => {
               const firstVariant = prod.variants?.[0];
               const calculatedPrice = firstVariant?.calculated_price;
-              const currency = calculatedPrice?.currency_code || currentRegion?.currency_code || "inr";
-              const amount = calculatedPrice?.calculated_amount ?? firstVariant?.prices?.[0]?.amount ?? 0;
+              const currency =
+                calculatedPrice?.currency_code || currentRegion?.currency_code || "inr";
+              const amount =
+                calculatedPrice?.calculated_amount ?? firstVariant?.prices?.[0]?.amount ?? 0;
               const originalAmount = calculatedPrice?.original_amount;
               const hasDiscount = originalAmount && originalAmount > amount;
               const collectionTitle = prod.collection?.title || prod.categories?.[0]?.name;
@@ -92,12 +163,18 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
               return (
                 <div
                   key={prod.id}
-                  className="group flex flex-col justify-between rounded-2xl overflow-hidden bg-white border border-stone-200/80 shadow-xs hover:shadow-lg transition-all duration-500"
+                  style={{
+                    backgroundColor: "var(--surface-subtle)",
+                    borderColor: "var(--border-subtle)",
+                    borderRadius: "var(--theme-radius)",
+                  }}
+                  className={`group flex flex-col justify-between overflow-hidden border transition-all duration-300 ${cardExtraClass}`}
                 >
-                  {/* Portrait 3:4 Image Frame */}
+                  {/* Adaptive Aspect Image Frame */}
                   <a
                     href={`/products/${prod.handle}`}
-                    className="relative block aspect-[3/4] overflow-hidden bg-stone-100"
+                    style={{ backgroundColor: "var(--surface-muted)" }}
+                    className={`relative block ${aspectClass} overflow-hidden`}
                   >
                     {prod.thumbnail ? (
                       <img
@@ -106,51 +183,78 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                         className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-stone-300 bg-stone-50">
+                      <div className="w-full h-full flex items-center justify-center opacity-30">
                         <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1}
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                          />
                         </svg>
                       </div>
                     )}
 
-                    {/* Subtle Editorial Badge */}
                     {hasDiscount ? (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-semibold uppercase tracking-[0.16em] bg-stone-900 text-white shadow-xs">
-                        Archive Privilege
+                      <span
+                        style={{
+                          backgroundColor: "var(--brand-primary)",
+                          color: "#FFFFFF",
+                        }}
+                        className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-semibold uppercase tracking-[0.14em] shadow-xs"
+                      >
+                        Offer
                       </span>
-                    ) : (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-semibold uppercase tracking-[0.16em] bg-white/90 text-stone-900 backdrop-blur-md border border-stone-200/60 shadow-xs">
-                        Edition
-                      </span>
-                    )}
+                    ) : null}
                   </a>
 
-                  {/* Product Details */}
+                  {/* Details */}
                   <div className="p-5 flex flex-col flex-1 justify-between gap-4">
                     <div>
                       {collectionTitle && (
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-stone-500 font-semibold mb-1">
+                        <p
+                          style={{ color: "var(--text-muted)" }}
+                          className="text-[10px] uppercase tracking-[0.16em] font-semibold mb-1"
+                        >
                           {collectionTitle}
                         </p>
                       )}
-                      <h3 className="font-serif text-base font-normal text-stone-950 group-hover:text-[#C28E5C] transition-colors leading-snug line-clamp-2">
+                      <h3
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          color: "var(--text-primary)",
+                        }}
+                        className="text-base font-medium leading-snug line-clamp-2 group-hover:opacity-80 transition-opacity"
+                      >
                         <a href={`/products/${prod.handle}`}>{prod.title}</a>
                       </h3>
                       {prod.subtitle && (
-                        <p className="mt-1 text-xs text-stone-500 line-clamp-1 font-normal">
+                        <p
+                          style={{ color: "var(--text-secondary)" }}
+                          className="mt-1 text-xs line-clamp-1 font-normal"
+                        >
                           {prod.subtitle}
                         </p>
                       )}
                     </div>
 
-                    {/* Price and CTA */}
-                    <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
+                    {/* Price & Quick Link */}
+                    <div
+                      style={{ borderColor: "var(--border-subtle)" }}
+                      className="pt-3 border-t flex items-center justify-between gap-2"
+                    >
                       <div className="flex items-baseline gap-2">
-                        <span className="font-price font-bold text-base text-stone-950 tabular-nums tracking-tight">
+                        <span
+                          style={{ color: "var(--text-primary)" }}
+                          className="font-price font-bold text-base tabular-nums tracking-tight"
+                        >
                           {formatPrice(amount, currency)}
                         </span>
                         {hasDiscount && (
-                          <span className="font-price font-normal text-xs text-stone-400 line-through tabular-nums">
+                          <span
+                            style={{ color: "var(--text-muted)" }}
+                            className="font-price font-normal text-xs line-through tabular-nums"
+                          >
                             {formatPrice(originalAmount, currency)}
                           </span>
                         )}
@@ -158,10 +262,14 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
                       <a
                         href={`/products/${prod.handle}`}
-                        className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-900 group-hover:text-[#C28E5C] transition-colors flex items-center gap-1"
+                        style={{
+                          backgroundColor: "var(--brand-primary)",
+                          color: "#FFFFFF",
+                          borderRadius: "var(--button-radius)",
+                        }}
+                        className="px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity shrink-0"
                       >
-                        <span>View Piece</span>
-                        <span>&rarr;</span>
+                        {section?.config?.ctaLabel || "Shop"}
                       </a>
                     </div>
                   </div>
@@ -170,7 +278,6 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             })}
           </div>
         )}
-
       </div>
     </section>
   );

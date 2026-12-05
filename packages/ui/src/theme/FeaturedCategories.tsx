@@ -30,30 +30,30 @@ export const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
   const displayCategories = categories.slice(0, limit);
 
   return (
-    <section className="w-full py-20 sm:py-28 bg-[#FAF9F5]">
+    <section className="w-full py-20 sm:py-28" style={{ backgroundColor: "var(--surface-base)" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Editorial Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 pb-6 border-b border-stone-200/80 gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 pb-6 border-b border-[var(--border-subtle)] gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-4 h-px bg-[#C28E5C]" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C28E5C]">
+              <span className="w-4 h-px bg-[var(--brand-primary)]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
                 COLLECTION ARCHIVE
               </span>
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-stone-950">
+            <h2 className="font-[var(--font-display)] text-3xl sm:text-4xl font-normal tracking-tight text-[var(--text-primary)]">
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-2 text-sm text-stone-500 font-normal max-w-xl">
+              <p className="mt-2 text-sm text-[var(--text-secondary)] font-normal max-w-xl">
                 {subtitle}
               </p>
             )}
           </div>
           <a
             href="/categories"
-            className="text-xs uppercase tracking-[0.16em] font-semibold text-stone-900 hover:text-[#C28E5C] transition-colors flex items-center gap-2 group shrink-0"
+            className="text-xs uppercase tracking-[0.16em] font-semibold text-[var(--text-primary)] hover:text-[var(--brand-primary)] transition-colors flex items-center gap-2 group shrink-0"
           >
             <span>View All Departments</span>
             <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
@@ -68,7 +68,7 @@ export const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
               <a
                 key={cat.id || idx}
                 href={`/categories/${cat.handle}`}
-                className="group relative rounded-2xl overflow-hidden aspect-[3/4] bg-stone-100 flex flex-col justify-end p-5 sm:p-6 transition-all duration-500 hover:shadow-xl"
+                className="group relative rounded-[var(--theme-radius)] overflow-hidden aspect-[3/4] bg-[var(--surface-muted)] flex flex-col justify-end p-5 sm:p-6 transition-all duration-500 hover:shadow-xl"
               >
                 {/* Background Image with Slow Smooth Zoom */}
                 <img
@@ -82,10 +82,10 @@ export const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
 
                 {/* Content */}
                 <div className="relative z-10 flex flex-col">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#E8C59A] font-medium mb-1">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--brand-accent)] font-medium mb-1">
                     Department 0{idx + 1}
                   </span>
-                  <h3 className="font-serif text-lg sm:text-xl font-normal text-white group-hover:text-[#E8C59A] transition-colors leading-snug">
+                  <h3 className="font-[var(--font-display)] text-lg sm:text-xl font-normal text-white group-hover:text-[var(--brand-accent)] transition-colors leading-snug">
                     {cat.name}
                   </h3>
                   <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-stone-300 group-hover:text-white transition-colors">

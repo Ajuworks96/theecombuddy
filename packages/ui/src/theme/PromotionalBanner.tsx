@@ -29,22 +29,22 @@ export const PromotionalBanner: React.FC<PromotionalBannerProps> = ({ section })
   };
 
   return (
-    <section className="w-full py-16 sm:py-24 bg-[#FAF9F5]">
+    <section className="w-full py-16 sm:py-24 bg-[var(--surface-base)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-[#181615] text-white p-8 sm:p-14 lg:p-20 shadow-2xl">
+        <div className="relative rounded-[var(--theme-radius)] overflow-hidden bg-[var(--surface-inverted)] text-[var(--text-inverted)] text-white p-8 sm:p-14 lg:p-20 shadow-2xl">
           {/* Subtle warm amber radial glow */}
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-[#C28E5C]/15 blur-[120px] pointer-events-none" />
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-[var(--brand-primary)]/15 blur-[120px] pointer-events-none" />
           
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
             {/* Left Column: Editorial Campaign Invitation */}
             <div className="lg:col-span-7 flex flex-col items-start gap-5">
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-[0.2em] bg-white/10 text-stone-200 border border-white/15 backdrop-blur-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C28E5C]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-primary)]" />
                 {badge}
               </span>
 
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-white leading-[1.15]">
+              <h2 className="font-[var(--font-display)] text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-white leading-[1.15]">
                 {headline}
               </h2>
 
@@ -54,7 +54,7 @@ export const PromotionalBanner: React.FC<PromotionalBannerProps> = ({ section })
 
               {/* Coupon Privilege Pill & CTA */}
               <div className="flex flex-wrap items-center gap-4 pt-3">
-                <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-dashed border-[#C28E5C]/60 bg-[#C28E5C]/10 font-mono text-xs font-semibold tracking-wider text-[#E8C59A]">
+                <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-dashed border-[var(--brand-primary)]/60 bg-[var(--brand-primary)]/10 font-mono text-xs font-semibold tracking-wider text-[var(--brand-accent)]">
                   <span>CODE: {couponCode}</span>
                   <button
                     type="button"
@@ -74,7 +74,7 @@ export const PromotionalBanner: React.FC<PromotionalBannerProps> = ({ section })
 
                 <a
                   href={ctaLink}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] rounded-xl bg-white text-stone-950 hover:bg-stone-100 transition-all shadow-md active:scale-95"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] rounded-[var(--button-radius)] bg-[var(--surface-base)] text-[var(--text-primary)] hover:opacity-90 transition-all shadow-md active:scale-95"
                 >
                   <span>{ctaLabel}</span>
                   <span aria-hidden="true">&rarr;</span>
@@ -92,7 +92,7 @@ export const PromotionalBanner: React.FC<PromotionalBannerProps> = ({ section })
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-stone-300">
                 <span className="uppercase tracking-[0.15em] text-[10px]">Winter Capsule Drop</span>
-                <span className="font-mono text-[11px] text-[#C28E5C]">Limited Edition</span>
+                <span className="font-mono text-[11px] text-[var(--brand-accent)]">Limited Edition</span>
               </div>
             </div>
 

@@ -188,17 +188,20 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
       {primaryCategory ? (
         <a
           href={`/categories/${primaryCategory.handle}`}
-          className="text-sm font-medium text-stone-500 hover:text-[#1F4B2C] transition-colors w-fit"
+          className="text-sm font-medium text-[var(--text-muted)] hover:text-[var(--brand-primary)] transition-colors w-fit"
         >
           {primaryCategory.name}
         </a>
       ) : (
-        <span className="text-sm font-medium text-stone-500">Flagship Edition</span>
+        <span className="text-sm font-medium text-[var(--text-muted)]">Flagship Edition</span>
       )}
 
       {/* 2. Product Title + Inline In Stock Pill */}
       <div className="flex flex-wrap items-center gap-3 -mt-2">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#15251B] leading-tight">
+        <h1
+          className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)] leading-tight"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
           {product.title}
         </h1>
         {isInStock ? (
@@ -225,7 +228,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
               className={`w-4 h-4 fill-current ${
                 reviewCount > 0 && star <= Math.round(reviewAverage)
                   ? "text-[#F5B400]"
-                  : "text-stone-200"
+                  : "text-[var(--border-strong)]"
               }`}
               viewBox="0 0 20 20"
             >
@@ -234,26 +237,26 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           ))}
         </div>
         {reviewCount > 0 ? (
-          <span className="text-xs sm:text-sm font-semibold text-[#15251B] group-hover:text-[#1F4B2C] transition-colors">
+          <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--brand-primary)] transition-colors">
             {reviewAverage.toFixed(1)}{" "}
-            <span className="font-normal text-stone-500">
+            <span className="font-normal text-[var(--text-muted)]">
               ({reviewCount} {reviewCount === 1 ? "Review" : "Reviews"})
             </span>
           </span>
         ) : (
-          <span className="text-xs sm:text-sm font-medium text-stone-500 group-hover:text-[#1F4B2C] transition-colors">
+          <span className="text-xs sm:text-sm font-medium text-[var(--text-muted)] group-hover:text-[var(--brand-primary)] transition-colors">
             No reviews yet • Be the first to review
           </span>
         )}
       </button>
 
-      {/* 4. Warm Gold Pricing Row */}
+      {/* 4. Accent Pricing Row */}
       <div className="flex items-baseline gap-3 pt-1">
-        <span className="text-2xl sm:text-3xl font-bold font-price tabular-nums tracking-tight text-[#B88B4A]">
+        <span className="text-2xl sm:text-3xl font-bold font-price tabular-nums tracking-tight text-[var(--brand-primary)]">
           {formatPrice(calculatedAmount, currencyCode)}
         </span>
         {syntheticCompareAt && syntheticCompareAt > calculatedAmount && (
-          <span className="text-lg text-stone-400 line-through font-normal font-price tabular-nums">
+          <span className="text-lg text-[var(--text-muted)] line-through font-normal font-price tabular-nums">
             {formatPrice(syntheticCompareAt, currencyCode)}
           </span>
         )}
@@ -261,7 +264,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
 
       {/* 5. Concise Product Description */}
       {product.description && (
-        <p className="text-sm leading-relaxed text-stone-600 max-w-xl">
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)] max-w-xl">
           {product.description}
         </p>
       )}
@@ -275,7 +278,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
 
             return (
               <div key={opt.id} className="space-y-2.5">
-                <div className="text-sm font-semibold text-[#15251B]">
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
                   {optTitle}
                 </div>
                 <div className="flex flex-wrap gap-2.5">
@@ -286,10 +289,10 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
                         key={val.id}
                         type="button"
                         onClick={() => handleSelectOption(optTitle, val.value)}
-                        className={`px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer focus:outline-none ${
+                        className={`px-5 py-2 rounded-[var(--button-radius)] text-xs sm:text-sm font-medium transition-all cursor-pointer focus:outline-none ${
                           isSelected
-                            ? "bg-[#1F4B2C] text-white shadow-sm"
-                            : "bg-white text-stone-600 border border-stone-200 hover:border-[#1F4B2C] hover:text-[#15251B]"
+                            ? "bg-[var(--brand-primary)] text-white shadow-sm"
+                            : "bg-[var(--surface-base)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         {val.value}
@@ -303,44 +306,47 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
         </div>
       )}
 
-      {/* 7. Action Row: Quantity Pill + Add To Cart (Forest Green) + Buy Now (Warm Gold) + Wishlist */}
+      {/* 7. Action Row: Quantity Pill + Add To Cart + Buy Now + Wishlist */}
       <div className="flex flex-wrap items-center gap-3 pt-2">
         {/* Quantity Stepper Pill */}
-        <div className="inline-flex items-center h-11 rounded-full border border-stone-200 bg-white px-1.5 shadow-2xs">
+        <div
+          className="inline-flex items-center h-11 rounded-[var(--button-radius)] border px-1.5 shadow-2xs"
+          style={{ backgroundColor: "var(--surface-base)", borderColor: "var(--border-subtle)" }}
+        >
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={quantity <= 1 || !isInStock}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-950 transition-colors disabled:opacity-30 cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-30 cursor-pointer"
             aria-label="Decrease quantity"
           >
             −
           </button>
-          <span className="w-8 text-center text-sm font-semibold text-[#15251B] select-none">
+          <span className="w-8 text-center text-sm font-semibold text-[var(--text-primary)] select-none">
             {quantity}
           </span>
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.min(maxPurchaseable, q + 1))}
             disabled={quantity >= maxPurchaseable || !isInStock}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-950 transition-colors disabled:opacity-30 cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-30 cursor-pointer"
             aria-label="Increase quantity"
           >
             +
           </button>
         </div>
 
-        {/* Add To Cart Button — Deep Forest Green Pill */}
+        {/* Add To Cart Button */}
         <button
           type="button"
           onClick={handleAddToCart}
           disabled={!isInStock || isAddingToCart}
-          className={`h-11 px-7 rounded-full text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.98] ${
+          className={`h-11 px-7 rounded-[var(--button-radius)] text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.98] ${
             !isInStock
-              ? "bg-stone-200 text-stone-500 cursor-not-allowed"
+              ? "bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-not-allowed"
               : showAddSuccess
               ? "bg-emerald-700 text-white"
-              : "bg-[#1F4B2C] hover:bg-[#163820] text-white"
+              : "bg-[var(--brand-primary)] hover:opacity-90 text-white"
           }`}
         >
           {isAddingToCart ? (
@@ -365,12 +371,17 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           )}
         </button>
 
-        {/* Buy Now Button — Warm Gold Pill */}
+        {/* Buy Now Button */}
         <button
           type="button"
           onClick={handleBuyNow}
           disabled={!isInStock || isBuyingNow || isAddingToCart}
-          className="h-11 px-7 rounded-full bg-[#C19A5B] hover:bg-[#AA8446] text-white text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.98] disabled:opacity-50"
+          className="h-11 px-7 rounded-[var(--button-radius)] text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.98] disabled:opacity-50 hover:opacity-90 border"
+          style={{
+            backgroundColor: "var(--surface-inverted)",
+            color: "var(--text-inverted)",
+            borderColor: "var(--border-strong)",
+          }}
         >
           {isBuyingNow ? "Redirecting..." : "Buy Now"}
         </button>
@@ -382,7 +393,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
             isWishlisted
               ? "border-rose-300 bg-rose-50 text-rose-600"
-              : "border-stone-200 bg-white text-stone-600 hover:border-[#1F4B2C] hover:text-[#1F4B2C]"
+              : "border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-secondary)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
           }`}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
@@ -403,28 +414,28 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
       </div>
 
       {/* 8. Clean Meta Details (SKU, Tags, Share) */}
-      <div className="pt-4 mt-1 border-t border-stone-200/80 space-y-2.5 text-sm">
+      <div className="pt-4 mt-1 border-t border-[var(--border-subtle)] space-y-2.5 text-sm">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-[#15251B] min-w-[54px]">SKU :</span>
-          <span className="text-stone-500 font-mono text-xs sm:text-sm">
+          <span className="font-semibold text-[var(--text-primary)] min-w-[54px]">SKU :</span>
+          <span className="text-[var(--text-muted)] font-mono text-xs sm:text-sm">
             {currentVariant?.sku || product.handle.toUpperCase()}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-[#15251B] min-w-[54px]">Tags :</span>
-          <span className="text-stone-500 text-xs sm:text-sm">
+          <span className="font-semibold text-[var(--text-primary)] min-w-[54px]">Tags :</span>
+          <span className="text-[var(--text-muted)] text-xs sm:text-sm">
             {tagsList.join(", ")}
           </span>
         </div>
 
         <div className="flex items-center gap-2 pt-0.5">
-          <span className="font-semibold text-[#15251B] min-w-[54px]">Share :</span>
+          <span className="font-semibold text-[var(--text-primary)] min-w-[54px]">Share :</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => handleShare("facebook")}
-              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Share on Facebook"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -434,7 +445,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("x")}
-              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Share on X"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -444,7 +455,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("pinterest")}
-              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Share on Pinterest"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -454,7 +465,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("copy")}
-              className="w-7 h-7 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Copy product link"
               title="Copy link"
             >
@@ -463,19 +474,22 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
               </svg>
             </button>
             {copiedLink && (
-              <span className="text-xs font-medium text-[#1F4B2C]">Copied!</span>
+              <span className="text-xs font-medium text-[var(--brand-primary)]">Copied!</span>
             )}
           </div>
         </div>
       </div>
 
       {/* 9. Sticky Mobile Buy Box */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 p-3 sm:hidden bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-2xl flex items-center gap-2.5">
+      <div
+        className="fixed bottom-0 left-0 right-0 z-30 p-3 sm:hidden backdrop-blur-md border-t shadow-2xl flex items-center gap-2.5"
+        style={{ backgroundColor: "var(--surface-base)", borderColor: "var(--border-subtle)" }}
+      >
         <div className="flex-1 min-w-0">
-          <div className="text-base font-bold font-price tabular-nums tracking-tight text-[#B88B4A] truncate">
+          <div className="text-base font-bold font-price tabular-nums tracking-tight text-[var(--brand-primary)] truncate">
             {formatPrice(calculatedAmount, currencyCode)}
           </div>
-          <div className="text-[11px] text-stone-500 truncate">
+          <div className="text-[11px] text-[var(--text-muted)] truncate">
             {currentVariant?.title} • {isInStock ? "In Stock" : "Sold Out"}
           </div>
         </div>
@@ -483,7 +497,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           type="button"
           onClick={handleAddToCart}
           disabled={!isInStock || isAddingToCart}
-          className="py-2.5 px-4 rounded-full bg-[#1F4B2C] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+          className="py-2.5 px-4 rounded-[var(--button-radius)] bg-[var(--brand-primary)] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
         >
           {showAddSuccess ? "Added!" : "Add To Cart"}
         </button>
@@ -491,7 +505,12 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           type="button"
           onClick={handleBuyNow}
           disabled={!isInStock || isBuyingNow}
-          className="py-2.5 px-4 rounded-full bg-[#C19A5B] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+          className="py-2.5 px-4 rounded-[var(--button-radius)] text-xs font-semibold shrink-0 disabled:opacity-50 border"
+          style={{
+            backgroundColor: "var(--surface-inverted)",
+            color: "var(--text-inverted)",
+            borderColor: "var(--border-strong)",
+          }}
         >
           Buy Now
         </button>

@@ -51,6 +51,9 @@ export const DEFAULT_STOREFRONT_THEME: PublicPublishedTheme = {
     buttonStyle: "rounded",
     cardStyle: "tactile",
     headerStyle: "floating",
+    heroStyle: "editorial_fullbleed",
+    productAspect: "portrait",
+    gridColumns: 4,
   },
   announcement: {
     enabled: true,

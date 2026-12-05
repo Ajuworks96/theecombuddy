@@ -61,7 +61,22 @@ export interface ThemeConfigDTO {
  * ==============================================================================
  */
 
-export type ThemePresetId = "crescendo" | "velora" | "aero_step" | "philox";
+export type ThemePresetId =
+  | "velora"
+  | "atelier_fashion"
+  | "crescendo"
+  | "volt_tech"
+  | "aero_step"
+  | "pure_botanica"
+  | "luxe_jewel"
+  | "harvest_market"
+  | "philox";
+
+export type HeroLayoutStyle =
+  | "editorial_fullbleed"
+  | "split_showcase"
+  | "bold_drop"
+  | "botanical_arch";
 
 export interface HeroSlide {
   id: string;
@@ -92,9 +107,12 @@ export type SectionType =
   | "featured_categories"
   | "featured_products"
   | "promotional_banner"
+  | "split_promo_grid"
   | "new_arrivals"
   | "best_sellers"
   | "editorial_story"
+  | "testimonials_row"
+  | "faq_accordion"
   | "trust_benefits"
   | "newsletter"
   | "footer";
@@ -168,12 +186,15 @@ export interface ThemeConfig {
     footerText: string;
   };
 
-  // 4. Component Styling
+  // 4. Component Styling & Storefront Layout
   styling: {
     borderRadius: "none" | "sm" | "md" | "lg" | "xl" | "full";
     buttonStyle: "sharp" | "rounded" | "pill";
     cardStyle: "flat" | "bordered" | "elevated" | "tactile";
     headerStyle: "floating" | "sticky" | "minimal" | "stacked";
+    heroStyle?: HeroLayoutStyle;
+    productAspect?: "portrait" | "square" | "landscape";
+    gridColumns?: 2 | 3 | 4;
   };
 
   // 5. Announcement Bar

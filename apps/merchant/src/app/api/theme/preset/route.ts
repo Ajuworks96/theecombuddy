@@ -3,7 +3,17 @@ import { getSession } from "@/lib/session";
 import { themeService } from "@/lib/theme-service";
 import { ThemePresetId } from "@the-ecom-buddy/types";
 
-const VALID_PRESETS: ThemePresetId[] = ["crescendo", "velora", "aero_step", "philox"];
+const VALID_PRESETS: ThemePresetId[] = [
+  "velora",
+  "atelier_fashion",
+  "crescendo",
+  "volt_tech",
+  "aero_step",
+  "pure_botanica",
+  "luxe_jewel",
+  "harvest_market",
+  "philox",
+];
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
@@ -25,7 +35,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const updated = await themeService.applyPreset(presetId, session.user.email, session.token);
+    const mode = body?.mode === "style_only" ? "style_only" : "full";
+    const updated = await themeService.applyPreset(presetId, session.user.email, session.token, mode);
     return NextResponse.json({
       message: `Theme preset '${presetId}' applied successfully`,
       theme: updated,

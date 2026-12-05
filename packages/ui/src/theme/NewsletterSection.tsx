@@ -18,6 +18,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({ section })
   const subtitle =
     section?.subtitle ||
     "Receive quiet dispatches on limited seasonal releases, rare textile sourcing, and private client privileges.";
+  const cfg = (section?.config || {}) as Record<string, any>;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,33 +64,44 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({ section })
   };
 
   return (
-    <section className="w-full py-20 sm:py-28 bg-[#FAF9F5] border-t border-stone-200/60">
+    <section
+      className="w-full py-20 sm:py-28 border-t"
+      style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border-subtle)" }}
+    >
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        
+
         <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="w-4 h-px bg-[#C28E5C]" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C28E5C]">
-            COMMUNITY & DISPATCHES
+          <span className="w-4 h-px" style={{ backgroundColor: "var(--brand-primary)" }} />
+          <span
+            className="text-[11px] font-semibold uppercase tracking-[0.2em]"
+            style={{ color: "var(--brand-primary)" }}
+          >
+            {cfg.eyebrow || "COMMUNITY & DISPATCHES"}
           </span>
-          <span className="w-4 h-px bg-[#C28E5C]" />
+          <span className="w-4 h-px" style={{ backgroundColor: "var(--brand-primary)" }} />
         </div>
 
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-stone-950 tracking-tight">
+        <h2
+          className="text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight"
+          style={{ fontFamily: "var(--font-display)", color: "var(--text-primary)" }}
+        >
           {title}
         </h2>
 
-        <p className="mt-3 text-sm sm:text-base text-stone-600 font-normal leading-relaxed">
+        <p
+          className="mt-3 text-sm sm:text-base font-normal leading-relaxed"
+          style={{ color: "var(--text-secondary)" }}
+        >
           {subtitle}
         </p>
 
         {statusMessage && (
           <div
             role="status"
-            className={`mt-6 text-xs p-3 rounded-xl border ${
-              isError
-                ? "text-red-700 bg-red-50 border-red-200"
-                : "text-stone-800 bg-stone-100 border-stone-300 font-serif"
-            }`}
+            className={`mt-6 text-xs p-3 rounded-xl border ${isError
+              ? "text-red-700 bg-red-50 border-red-200"
+              : "text-[var(--text-primary)] bg-[var(--surface-base)] border-[var(--border-strong)]"
+              }`}
           >
             {statusMessage}
           </div>
@@ -103,23 +115,30 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({ section })
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="px-5 py-3.5 rounded-xl bg-white border border-stone-300 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-950 flex-1 shadow-xs transition-colors"
+              className="px-5 py-3.5 rounded-[var(--button-radius)] border text-sm focus:outline-none flex-1 shadow-xs transition-colors"
+              style={{
+                backgroundColor: "var(--surface-base)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
+              }}
             />
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-3.5 rounded-xl bg-stone-950 text-white hover:bg-[#C28E5C] transition-all text-xs font-semibold uppercase tracking-[0.14em] shadow-sm disabled:opacity-60 shrink-0"
+              className="px-6 py-3.5 text-white transition-all text-xs font-semibold uppercase tracking-[0.14em] shadow-sm disabled:opacity-60 shrink-0 hover:opacity-90"
+              style={{ backgroundColor: "var(--brand-primary)", borderRadius: "var(--button-radius)" }}
             >
               {isSubmitting ? "Subscribing..." : "Subscribe"}
             </button>
           </div>
 
-          <label className="flex items-start gap-2.5 text-left text-xs text-stone-500 cursor-pointer pt-1 px-1">
+          <label className="flex items-start gap-2.5 text-left text-xs cursor-pointer pt-1 px-1" style={{ color: "var(--text-secondary)" }}>
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 rounded border-stone-300 text-stone-900 focus:ring-0 cursor-pointer"
+              className="mt-0.5 rounded cursor-pointer focus:ring-0"
+              style={{ borderColor: "var(--border-strong)", color: "var(--brand-primary)" }}
             />
             <span>
               I agree to receive private client dispatches. You may withdraw consent at any time.

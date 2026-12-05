@@ -51,6 +51,7 @@ export * from "./theme/FeaturedCategories";
 export * from "./theme/ProductGrid";
 export * from "./theme/PromotionalBanner";
 export * from "./theme/SplitPromoGrid";
+export * from "./theme/BentoShowcaseGrid";
 export * from "./theme/EditorialStory";
 export * from "./theme/TestimonialsRow";
 export * from "./theme/FaqAccordion";

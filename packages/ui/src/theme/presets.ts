@@ -154,6 +154,178 @@ function makeStandardBottomSections(opts: {
 }
 
 export const THEME_PRESET_SPECS: Record<ThemePresetId, ThemePresetSpec> = {
+  obsidian_bento: {
+    id: "obsidian_bento",
+    name: "Studio Bento Architectural",
+    category: "Flagship Modern",
+    referenceSlot: "00-bento-fanned-studio",
+    tagline: "Chalk-White Fanned Card Hero + Carbon Black Bento Showcase",
+    description:
+      "Architectural high-contrast e-commerce storefront featuring an interactive fanned 3-card product deck on chalk-white canvas followed by a deep obsidian asymmetric bento showcase.",
+    displayFont: "Plus Jakarta Sans",
+    bodyFont: "Plus Jakarta Sans",
+    borderRadius: "lg",
+    buttonStyle: "pill",
+    cardStyle: "bordered",
+    headerStyle: "minimal",
+    heroStyle: "bento_fanned",
+    productAspect: "square",
+    gridColumns: 4,
+    defaultColors: {
+      brandPrimary: "#111112",
+      brandPrimaryHover: "#27272A",
+      brandAccent: "#C28E5C",
+      brandAccentHover: "#A67545",
+      surfaceBase: "#F8F8F8",
+      surfaceSubtle: "#FFFFFF",
+      surfaceMuted: "#EFEFEF",
+      surfaceInverted: "#111112",
+      textPrimary: "#111112",
+      textSecondary: "#52525B",
+      textMuted: "#8F8F96",
+      textInverted: "#FFFFFF",
+      borderSubtle: "#E4E4E7",
+      borderStrong: "#D4D4D8",
+      headerBg: "#F8F8F8",
+      headerText: "#111112",
+      footerBg: "#111112",
+      footerText: "#E4E4E7",
+    },
+    starterAnnouncement: {
+      enabled: false,
+      text: "CURATED FLAGSHIP CAPSULE • FREE EXPRESS SHIPPING & 5-CURRENCY AUTO GEO-IP CHECKOUT",
+      bgColor: "#111112",
+      textColor: "#FFFFFF",
+      closeable: true,
+      linkUrl: "/products",
+    },
+    starterSlides: [
+      {
+        id: "bento_s1",
+        isActive: true,
+        displayOrder: 1,
+        heading: "Curated Craft",
+        subheading: "CREATE YOUR RITUAL",
+        description:
+          "Studio-grade acoustic hardware, cold-pressed botanical skincare, hammered copperware, and breathable organic linen — priced natively in 5 currencies.",
+        ctaLabel: "Shop Collection",
+        ctaDestination: "/products/botanical-glow-body-lotion",
+        desktopImageUrl:
+          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=90",
+        mobileImageUrl:
+          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=85",
+        textAlignment: "left",
+        overlayColor: "#111112",
+        overlayOpacity: 20,
+        textColor: "#111112",
+        buttonBgColor: "#111112",
+        buttonTextColor: "#FFFFFF",
+        badge: "Signature living objects",
+      },
+      {
+        id: "bento_s2",
+        isActive: true,
+        displayOrder: 2,
+        heading: "Studio Reference ANC",
+        subheading: "ACOUSTIC ENGINEERING",
+        description:
+          "Custom 40mm planar clarity with matte aluminum headband and 42-hour battery autonomy.",
+        ctaLabel: "Shop Headphones",
+        ctaDestination: "/products/studio-reference-anc-headphones",
+        desktopImageUrl:
+          "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=90",
+        mobileImageUrl:
+          "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=85",
+        textAlignment: "left",
+        overlayColor: "#111112",
+        overlayOpacity: 25,
+        textColor: "#111112",
+        buttonBgColor: "#111112",
+        buttonTextColor: "#FFFFFF",
+        badge: "Studio ANC • Flagship",
+      },
+      {
+        id: "bento_s3",
+        isActive: true,
+        displayOrder: 3,
+        heading: "Pure Copper Carafe",
+        subheading: "ARTISAN TABLEWARE",
+        description:
+          "Hand-hammered heirloom copper vessel designed for pure hydration and sculptural tabletop presence.",
+        ctaLabel: "Explore Craft",
+        ctaDestination: "/products/hammered-copper-carafe-set",
+        desktopImageUrl:
+          "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=90",
+        mobileImageUrl:
+          "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=85",
+        textAlignment: "left",
+        overlayColor: "#111112",
+        overlayOpacity: 25,
+        textColor: "#111112",
+        buttonBgColor: "#111112",
+        buttonTextColor: "#FFFFFF",
+        badge: "Artisan Batch",
+      },
+    ],
+    starterSections: [
+      {
+        id: "sec_hero",
+        type: "hero_slider",
+        title: "Fanned Deck Architectural Hero",
+        isEnabled: true,
+        displayOrder: 1,
+        config: {},
+      },
+      {
+        id: "sec_bento_obsidian",
+        type: "bento_showcase",
+        title: "Designed for enduring daily objects.",
+        subtitle: "Explore flagship capsules across skincare formulations, studio acoustics, copperware, and breathable textiles.",
+        isEnabled: true,
+        displayOrder: 2,
+        config: {
+          eyebrow: "CARBON ARCHIVE BENTO",
+          canvasBg: "#111112",
+        },
+      },
+      {
+        id: "sec_products",
+        type: "featured_products",
+        title: "Signature Acquisitions",
+        subtitle: "Complete curated catalog priced automatically in your local currency.",
+        isEnabled: true,
+        displayOrder: 3,
+        config: { limit: 8 },
+      },
+      ...makeStandardBottomSections({
+        promoBadge: "ARCHIVE PRIVILEGE",
+        promoHeadline: "Complimentary Express Shipping — Code ARCHIVE15",
+        promoDesc:
+          "Enjoy priority tracked dispatch, instant multi-currency settlement, and 14-day hassle-free exchanges.",
+        promoCta: "Claim Archive Offer",
+        promoCode: "ARCHIVE15",
+        promoImg:
+          "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=1200&q=85",
+        storyBadge: "THE DESIGN ETHOS",
+        storyHeadline: "Small-Lot Objects Without Retail Markup.",
+        storyParagraph:
+          "Every formulation, textile weave, and acoustic chassis is produced in calibrated runs and shipped direct from our Mumbai studio.",
+        storyImg:
+          "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=85",
+        storyDetailImg:
+          "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=85",
+        leftSplitTitle: "Studio Reference Audio",
+        leftSplitImg:
+          "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1000&q=85",
+        rightSplitTitle: "Botanical Elixir Ritual",
+        rightSplitImg:
+          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85",
+        newsletterTitle: "Private Client Dispatches",
+        newsletterSubtitle: "Receive quiet invitations to numbered releases and seasonal restocks.",
+      }).slice(3),
+    ],
+  },
+
   velora: {
     id: "velora",
     name: "Velora Luxury Atelier",

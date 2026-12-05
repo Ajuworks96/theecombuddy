@@ -10,6 +10,7 @@ import { FeaturedCategories } from "./FeaturedCategories";
 import { ProductGrid } from "./ProductGrid";
 import { PromotionalBanner } from "./PromotionalBanner";
 import { SplitPromoGrid } from "./SplitPromoGrid";
+import { BentoShowcaseGrid } from "./BentoShowcaseGrid";
 import { EditorialStory } from "./EditorialStory";
 import { TestimonialsRow } from "./TestimonialsRow";
 import { FaqAccordion } from "./FaqAccordion";
@@ -150,6 +151,9 @@ export const StorefrontThemeRenderer: React.FC<StorefrontThemeRendererProps> = (
 
       case "split_promo_grid":
         return <SplitPromoGrid key={section.id} section={section} />;
+
+      case "bento_showcase":
+        return <BentoShowcaseGrid key={section.id} section={section} products={products} />;
 
       case "editorial_story":
         return <EditorialStory key={section.id} section={section} />;

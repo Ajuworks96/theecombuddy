@@ -4,6 +4,7 @@ import { themeService } from "@/lib/theme-service";
 import { ThemePresetId } from "@the-ecom-buddy/types";
 
 const VALID_PRESETS: ThemePresetId[] = [
+  "obsidian_bento",
   "velora",
   "atelier_fashion",
   "crescendo",

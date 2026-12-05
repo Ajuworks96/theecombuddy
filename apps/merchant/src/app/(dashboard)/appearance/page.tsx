@@ -171,6 +171,7 @@ export default function AppearancePage() {
       featured_categories: { title: "Shop by Category", subtitle: "Explore departments tailored to your lifestyle.", config: { limit: 6 } },
       promotional_banner: { title: "Seasonal Archive Sale", subtitle: "Save up to 20% for a limited window.", config: { badge: "SEASONAL OFFER", headline: "Unlock 15% Off — Code WELCOME15", description: "Valid across all flagship collections with complimentary express shipping.", couponCode: "WELCOME15", ctaLabel: "Shop The Offer", ctaLink: "/products" } },
       split_promo_grid: { title: "Dual Lookbook Spotlight", subtitle: "Seasonal editorial highlights", config: { leftEyebrow: "CAPSULE 01", leftTitle: "The Essential Edit", leftSubtitle: "Crafted for timeless utility.", leftCtaLabel: "Explore", leftCtaLink: "/collections", rightEyebrow: "LIMITED DROP", rightTitle: "New Season Icons", rightSubtitle: "Elevated texture and form.", rightCtaLabel: "Shop Now", rightCtaLink: "/products" } },
+      bento_showcase: { title: "Designed for enduring daily objects.", subtitle: "Explore flagship capsules across skincare, studio acoustics, copperware, and linen.", config: { eyebrow: "CARBON ARCHIVE BENTO", canvasBg: "#111112" } },
       editorial_story: { title: "Our Story & Craftsmanship", subtitle: "Philosophy & Provenance", config: { badge: "HERITAGE", headline: "Built Without Compromise.", paragraph: "Every piece is thoughtfully sourced, inspected in small batches, and engineered for daily endurance." } },
       testimonials_row: { title: "Trusted by Thousands", subtitle: "Verified customer reviews from recent orders", config: { eyebrow: "VERIFIED REVIEWS", items: [{ quote: "Remarkable finish and fast doorstep delivery. Feels even better in person.", author: "Aarav M.", role: "Verified Buyer", rating: 5 }, { quote: "Clean packaging, authentic craftsmanship, and responsive support.", author: "Priya K.", role: "Repeat Customer", rating: 5 }, { quote: "Best value in its category—instantly became my everyday favorite.", author: "Rohan S.", role: "Verified Buyer", rating: 5 }] } },
       faq_accordion: { title: "Frequently Asked Questions", subtitle: "Shipping, warranty, exchanges & care.", config: { eyebrow: "SUPPORT", faqs: [{ q: "How fast is express delivery?", a: "Orders ship within 24 hours from our fulfillment hub and arrive in 2–4 business days." }, { q: "What is your return & exchange policy?", a: "We offer hassle-free 14-day exchanges and returns on all unworn/unused items." }, { q: "Are Cash on Delivery & international cards supported?", a: "Yes! Pay seamlessly via UPI, cards, netbanking, international currencies, or Cash on Delivery." }] } },
@@ -707,6 +708,25 @@ export default function AppearancePage() {
                               <div className="col-span-5 h-full rounded-t-full border" style={{ backgroundColor: spec.defaultColors.surfaceSubtle, borderColor: spec.defaultColors.borderSubtle }} />
                             </div>
                           )}
+                          {spec.heroStyle === "bento_fanned" && (
+                            <div className="space-y-1.5">
+                              <div className="grid grid-cols-12 gap-2 items-center h-14">
+                                <div className="col-span-6 space-y-1">
+                                  <div className="h-2 w-16 rounded" style={{ backgroundColor: spec.defaultColors.textPrimary }} />
+                                  <div className="h-1.5 w-12 rounded opacity-45" style={{ backgroundColor: spec.defaultColors.textMuted }} />
+                                  <div className="h-3.5 w-12 rounded-full" style={{ backgroundColor: spec.defaultColors.brandPrimary }} />
+                                </div>
+                                <div className="col-span-6 relative h-full">
+                                  <div className="absolute right-0 top-1 w-14 h-9 rounded border rotate-[5deg]" style={{ backgroundColor: spec.defaultColors.surfaceMuted, borderColor: spec.defaultColors.borderStrong }} />
+                                  <div className="absolute right-2 top-0 w-14 h-9 rounded border rotate-[-3deg]" style={{ backgroundColor: spec.defaultColors.surfaceInverted, borderColor: spec.defaultColors.borderSubtle }} />
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-3 gap-1 p-1 rounded bg-[#111112]">
+                                <div className="h-4 rounded bg-zinc-800" />
+                                <div className="h-4 rounded bg-zinc-800 col-span-2" />
+                              </div>
+                            </div>
+                          )}
                           {spec.heroStyle === "editorial_fullbleed" && (
                             <div className="h-20 rounded flex flex-col justify-end p-2.5 relative overflow-hidden" style={{ backgroundColor: spec.defaultColors.surfaceMuted }}>
                               <div className="h-2 w-24 rounded mb-1" style={{ backgroundColor: spec.defaultColors.textPrimary }} />
@@ -1095,6 +1115,7 @@ export default function AppearancePage() {
                 <label className="text-xs font-medium text-slate-300">Hero Banner Architecture</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
+                    { id: "bento_fanned", label: "Fanned Bento Deck", desc: "Chalk hero + angled card stack" },
                     { id: "editorial_fullbleed", label: "Full-Bleed Editorial", desc: "Overlay campaign banner" },
                     { id: "split_showcase", label: "Split 50/50 Showcase", desc: "Tech / Flagship product frame" },
                     { id: "bold_drop", label: "Bold Drop Centerpiece", desc: "Giant typography & poster" },
@@ -2037,6 +2058,7 @@ export default function AppearancePage() {
                   { type: "new_arrivals", label: "New Arrivals Row", desc: "Highlight newest season drops" },
                   { type: "best_sellers", label: "Best Sellers Grid", desc: "Showcase high-converting favorites" },
                   { type: "featured_categories", label: "Category Collection Grid", desc: "Visual department cards with images" },
+                  { type: "bento_showcase", label: "Dark Bento Showcase Grid", desc: "Asymmetric carbon grid with feature cards" },
                   { type: "split_promo_grid", label: "Dual Lookbook Banners", desc: "2-column visual campaign photography" },
                   { type: "promotional_banner", label: "Promotional Offer & Coupon", desc: "Bold CTA card with copyable promo code" },
                   { type: "editorial_story", label: "Brand Story & Craftsmanship", desc: "2-photo narrative + 3 quality metrics" },
@@ -2528,6 +2550,115 @@ export default function AppearancePage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {editingSection.type === "bento_showcase" && (
+                <div className="space-y-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-slate-300">Section Eyebrow</label>
+                      <input
+                        type="text"
+                        value={editingSection.config?.eyebrow || "CARBON ARCHIVE BENTO"}
+                        onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), eyebrow: e.target.value } })}
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-slate-300">Canvas Background Color</label>
+                      <div className="flex gap-2 items-center">
+                        <input
+                          type="color"
+                          value={editingSection.config?.canvasBg || "#111112"}
+                          onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), canvasBg: e.target.value } })}
+                          className="w-9 h-9 rounded border border-slate-700 bg-transparent cursor-pointer"
+                        />
+                        <input
+                          type="text"
+                          value={editingSection.config?.canvasBg || "#111112"}
+                          onChange={(e) => setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), canvasBg: e.target.value } })}
+                          className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 border-t border-slate-800 pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-emerald-400">
+                        Bento Grid Tiles ({(editingSection.config?.tiles || []).length || "Default 7 Product Tiles"})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const existing = Array.isArray(editingSection.config?.tiles) && editingSection.config.tiles.length > 0
+                            ? [...editingSection.config.tiles]
+                            : [
+                                { id: "left_top", eyebrow: "SIGNATURE FORMULATION", headline: "Botanical rituals for skin.", subline: "Cold-pressed saffron & rosehip", href: "/products/kumkumadi-saffron-facial-serum", image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85" },
+                                { id: "left_bottom", eyebrow: "OVER 20,000+", metric: "99.4%", headline: "Verified orders across 5 currencies.", subline: "INR • USD • AED • GBP • EUR", href: "/products/organic-linen-resort-overshirt", image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=85" },
+                                { id: "top_wide", eyebrow: "STUDIO EDITION", metric: "+18k", headline: "Listeners tuned to Studio ANC.", subline: "Reference acoustics for daily clarity.", href: "/products/studio-reference-anc-headphones", image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=85" },
+                                { id: "mid_left", eyebrow: "PURE CRAFT", headline: "Copper vessels", subline: "Hand-hammered", href: "/products/hammered-copper-carafe-set", image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85" },
+                                { id: "mid_right", eyebrow: "DOORSTEP DISPATCH", headline: "Express 24H", subline: "Tracked & Insured", href: "/products/artisan-stoneware-ceramic-vase", image: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85" },
+                                { id: "bottom_wide", eyebrow: "GLOBAL CHECKOUT", headline: "Seamless pay with cards, UPI & COD.", subline: "Live exchange conversion", href: "/products/botanical-glow-body-lotion", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1100&q=85" },
+                                { id: "bottom_right", eyebrow: "HERITAGE SCORE", metric: "100%", headline: "Curated lots", subline: "Batch certified", href: "/collections", image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80" },
+                              ];
+                          setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), tiles: existing } });
+                        }}
+                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs text-white rounded border border-slate-700"
+                      >
+                        Customize All 7 Bento Tiles
+                      </button>
+                    </div>
+                    {Array.isArray(editingSection.config?.tiles) && editingSection.config.tiles.map((t: any, idx: number) => (
+                      <div key={t.id || idx} className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Headline"
+                          value={t.headline || ""}
+                          onChange={(e) => {
+                            const tiles = [...editingSection.config.tiles];
+                            tiles[idx] = { ...tiles[idx], headline: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), tiles } });
+                          }}
+                          className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Metric (opt e.g. +18k)"
+                          value={t.metric || ""}
+                          onChange={(e) => {
+                            const tiles = [...editingSection.config.tiles];
+                            tiles[idx] = { ...tiles[idx], metric: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), tiles } });
+                          }}
+                          className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Image URL"
+                          value={t.image || ""}
+                          onChange={(e) => {
+                            const tiles = [...editingSection.config.tiles];
+                            tiles[idx] = { ...tiles[idx], image: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), tiles } });
+                          }}
+                          className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Link (/products/...)"
+                          value={t.href || ""}
+                          onChange={(e) => {
+                            const tiles = [...editingSection.config.tiles];
+                            tiles[idx] = { ...tiles[idx], href: e.target.value };
+                            setEditingSection({ ...editingSection, config: { ...(editingSection.config || {}), tiles } });
+                          }}
+                          className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-white"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

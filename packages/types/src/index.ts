@@ -62,6 +62,7 @@ export interface ThemeConfigDTO {
  */
 
 export type ThemePresetId =
+  | "obsidian_bento"
   | "velora"
   | "atelier_fashion"
   | "crescendo"
@@ -76,7 +77,8 @@ export type HeroLayoutStyle =
   | "editorial_fullbleed"
   | "split_showcase"
   | "bold_drop"
-  | "botanical_arch";
+  | "botanical_arch"
+  | "bento_fanned";
 
 export interface HeroSlide {
   id: string;
@@ -108,6 +110,7 @@ export type SectionType =
   | "featured_products"
   | "promotional_banner"
   | "split_promo_grid"
+  | "bento_showcase"
   | "new_arrivals"
   | "best_sellers"
   | "editorial_story"

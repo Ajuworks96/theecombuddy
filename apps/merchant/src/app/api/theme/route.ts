@@ -14,8 +14,8 @@ export async function GET(req: NextRequest) {
   const status = searchParams.get("status") === "published" ? "published" : "draft";
 
   try {
-    const theme = await themeService.getTheme(status);
-    const history = await themeService.getHistory();
+    const theme = await themeService.getTheme(status, session.token);
+    const history = await themeService.getHistory(session.token);
 
     return NextResponse.json({
       theme,
@@ -47,7 +47,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const updated = await themeService.saveDraft(body, session.user.email);
+    const updated = await themeService.saveDraft(body, session.user.email, session.token);
     return NextResponse.json({
       message: "Theme draft updated successfully",
       theme: updated,

@@ -231,3 +231,4 @@ export function CourierDispatchCard({ order, isCod }: CourierDispatchCardProps) 
     </div>
   );
 }
+

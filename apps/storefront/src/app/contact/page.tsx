@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { getPublishedTheme, getStoreRegions } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
 import { ContactClient } from "../../components/ContactClient";
+import { getServerActiveRegion } from "../../lib/server-region";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function ContactPage() {
   ]);
 
   const theme = themeRes || DEFAULT_STOREFRONT_THEME;
-  const initialRegion = regions[0];
+  const initialRegion = await getServerActiveRegion(regions);
 
   return (
     <ContactClient

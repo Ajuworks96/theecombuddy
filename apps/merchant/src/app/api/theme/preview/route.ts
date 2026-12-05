@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const status = searchParams.get("status") === "published" ? "published" : "draft";
 
   try {
-    const theme = await themeService.getTheme(status);
+    const theme = await themeService.getTheme(status, session.token);
 
     // Fetch real commerce data from Medusa for authentic editorial preview
     let categories: any[] = [];

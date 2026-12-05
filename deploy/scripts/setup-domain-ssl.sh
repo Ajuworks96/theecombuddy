@@ -54,3 +54,4 @@ echo ""
 echo "SUCCESS! HTTPS SSL is LIVE at: https://${DOMAIN}/health"
 curl -sf "https://${DOMAIN}/health" || true
 echo ""
+

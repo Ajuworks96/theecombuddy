@@ -10,7 +10,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const theme = await themeService.getTheme("draft");
+    const theme = await themeService.getTheme("draft", session.token);
     return NextResponse.json({
       sections: theme.sections || [],
       count: theme.sections?.length || 0,
@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest) {
 
     // Check if reordering array
     if (Array.isArray(body?.sectionIds)) {
-      const reordered = await themeService.reorderSections(body.sectionIds, session.user.email);
+      const reordered = await themeService.reorderSections(body.sectionIds, session.user.email, session.token);
       return NextResponse.json({
         message: "Homepage sections reordered successfully",
         sections: reordered,
@@ -44,7 +44,7 @@ export async function PUT(req: NextRequest) {
 
     // Individual section toggle/update
     if (body?.id) {
-      const draft = await themeService.getTheme("draft");
+      const draft = await themeService.getTheme("draft", session.token);
       const sections = draft.sections || [];
       const index = sections.findIndex((s) => s.id === body.id);
 
@@ -63,7 +63,7 @@ export async function PUT(req: NextRequest) {
         config: { ...(sections[index].config || {}), ...(body.config || {}) },
       };
 
-      await themeService.saveDraft({ sections }, session.user.email);
+      await themeService.saveDraft({ sections }, session.user.email, session.token);
       return NextResponse.json({
         message: "Homepage section updated successfully",
         section: sections[index],

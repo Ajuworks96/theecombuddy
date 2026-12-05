@@ -21,3 +21,4 @@ export async function getServerActiveRegion(regions: StoreRegion[]): Promise<Sto
 
   return resolveActiveRegion(savedRegionId, regions, detectedCountry);
 }
+

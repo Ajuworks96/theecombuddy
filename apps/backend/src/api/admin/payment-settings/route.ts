@@ -84,7 +84,7 @@ export const GET = async (_req: MedusaRequest, res: MedusaResponse) => {
         inboxCounts[r.status] = r.count;
       }
       const evRes = await db.query(
-        "SELECT id, provider, event_type, status, received_at, processed_at, error_message FROM payment_event_inbox ORDER BY received_at DESC LIMIT 15"
+        "SELECT id, provider_id, event_id, event_type, entity_id, status, received_at, processed_at, last_error FROM payment_event_inbox ORDER BY received_at DESC LIMIT 15"
       );
       recentEvents = evRes.rows;
     } catch {
@@ -229,3 +229,4 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     return res.status(500).json({ message: "Failed to save Razorpay credentials" });
   }
 };
+

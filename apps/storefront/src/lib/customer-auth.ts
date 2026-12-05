@@ -2,16 +2,18 @@ import { NextRequest } from "next/server";
 import crypto from "crypto";
 import Redis from "ioredis";
 
-const REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
+const REDIS_URL = process.env.REDIS_URL;
 let redisClient: Redis | null = null;
 
 function getRedis(): Redis | null {
+  if (!REDIS_URL) return null;
   if (!redisClient) {
     try {
       redisClient = new Redis(REDIS_URL, {
         maxRetriesPerRequest: 1,
         lazyConnect: true,
         enableOfflineQueue: false,
+        retryStrategy: () => null,
       });
     } catch {
       redisClient = null;

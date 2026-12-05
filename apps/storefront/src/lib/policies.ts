@@ -1,19 +1,13 @@
-import { Pool } from "pg";
+const MEDUSA_BACKEND_URL = (
+  process.env.MEDUSA_BACKEND_URL ||
+  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
+  "http://localhost:9000"
+).replace(/\/$/, "");
 
-const DATABASE_URL =
-  process.env.DATABASE_URL ||
-  "postgres://postgres:password@localhost:5432/medusa_ecom_buddy";
-
-let pool: Pool | null = null;
-function getPool(): Pool {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: DATABASE_URL,
-      max: 5,
-    });
-  }
-  return pool;
-}
+const PUBLISHABLE_KEY =
+  process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ||
+  process.env.MEDUSA_PUBLISHABLE_KEY ||
+  "pk_c5e101863d87c3cf1ff6999886522c2d01e083f41a2accb40270328cb0e415e1";
 
 export interface StorePolicy {
   handle: string;
@@ -62,23 +56,19 @@ const DEFAULT_POLICIES: Record<string, { title: string; content: string }> = {
 
 export async function getStorePolicy(handle: string): Promise<StorePolicy> {
   try {
-    const db = getPool();
-    const res = await db.query(
-      "SELECT handle, title, content, updated_at FROM store_policies WHERE handle = $1 AND is_published = true",
-      [handle]
+    const res = await fetch(
+      `${MEDUSA_BACKEND_URL}/store/policies/${encodeURIComponent(handle)}`,
+      {
+        headers: { "x-publishable-api-key": PUBLISHABLE_KEY },
+        cache: "no-store",
+      }
     );
-
-    if (res.rows.length > 0) {
-      const row = res.rows[0];
-      return {
-        handle: row.handle,
-        title: row.title,
-        content: row.content,
-        updated_at: new Date(row.updated_at).toISOString(),
-      };
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.policy) return json.policy;
     }
   } catch (err: any) {
-    console.warn(`[policies] Database query failed for ${handle}:`, err?.message);
+    console.warn(`[policies] Backend policy query failed for ${handle}:`, err?.message);
   }
 
   const fallback = DEFAULT_POLICIES[handle] || {

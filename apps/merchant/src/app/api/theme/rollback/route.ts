@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const rolledBack = await themeService.rollbackToVersion(version, session.user.email);
+    const rolledBack = await themeService.rollbackToVersion(version, session.user.email, session.token);
     return NextResponse.json({
       message: `Theme successfully rolled back to version ${version}`,
       theme: rolledBack,

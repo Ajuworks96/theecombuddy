@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
         q,
         fields: "*variants,*variants.prices",
       }),
-      fxService.getSettings(),
+      fxService.getSettings(session.token),
     ]);
 
     const products = productsRes.products || [];

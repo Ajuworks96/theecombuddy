@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const updated = await themeService.applyPreset(presetId, session.user.email);
+    const updated = await themeService.applyPreset(presetId, session.user.email, session.token);
     return NextResponse.json({
       message: `Theme preset '${presetId}' applied successfully`,
       theme: updated,

@@ -10,7 +10,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const settings = await fxService.getSettings();
+    const settings = await fxService.getSettings(session.token);
     return NextResponse.json({ settings });
   } catch (err: any) {
     return NextResponse.json(
@@ -62,14 +62,14 @@ export async function POST(req: NextRequest) {
     if (body.manualRates) updatePayload.manualRates = body.manualRates;
     if (body.apiKey !== undefined) updatePayload.apiKey = body.apiKey;
 
-    const saved = await fxService.saveSettings(updatePayload);
+    const saved = await fxService.saveSettings(updatePayload, session.token);
 
     // If live refresh was requested or provider is live
     if (body.refreshRates || body.provider === "open_er_api" || body.provider === "ecb") {
-      await fxService.fetchLiveRates(saved);
+      await fxService.fetchLiveRates(saved, session.token);
     }
 
-    const latest = await fxService.getSettings();
+    const latest = await fxService.getSettings(session.token);
     return NextResponse.json({
       success: true,
       message: "FX settings and exchange rates updated successfully",

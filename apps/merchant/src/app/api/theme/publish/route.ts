@@ -10,7 +10,7 @@ export async function POST(_req: NextRequest) {
   }
 
   try {
-    const published = await themeService.publishTheme(session.user.email);
+    const published = await themeService.publishTheme(session.user.email, session.token);
     return NextResponse.json({
       message: `Theme version ${published.version} published successfully`,
       theme: published,

@@ -10,7 +10,7 @@ export async function GET(_req: NextRequest) {
   }
 
   try {
-    const theme = await themeService.getTheme("draft");
+    const theme = await themeService.getTheme("draft", session.token);
     return NextResponse.json({
       slides: theme.heroSlider?.slides || [],
       count: theme.heroSlider?.slides?.length || 0,
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const slide = await themeService.addSlide(body, session.user.email);
+    const slide = await themeService.addSlide(body, session.user.email, session.token);
     return NextResponse.json(
       {
         message: "Hero slide added successfully",
@@ -75,7 +75,7 @@ export async function PUT(req: NextRequest) {
 
     // Check if reordering request
     if (Array.isArray(body?.slideIds)) {
-      const reordered = await themeService.reorderSlides(body.slideIds, session.user.email);
+      const reordered = await themeService.reorderSlides(body.slideIds, session.user.email, session.token);
       return NextResponse.json({
         message: "Hero slides reordered successfully",
         slides: reordered,
@@ -90,7 +90,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const updated = await themeService.updateSlide(body.id, body, session.user.email);
+    const updated = await themeService.updateSlide(body.id, body, session.user.email, session.token);
     return NextResponse.json({
       message: "Hero slide updated successfully",
       slide: updated,
@@ -127,7 +127,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    await themeService.deleteSlide(slideId, session.user.email);
+    await themeService.deleteSlide(slideId, session.user.email, session.token);
     return NextResponse.json({
       message: `Slide '${slideId}' deleted successfully`,
     });

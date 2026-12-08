@@ -317,6 +317,13 @@ export default function ProductsPage() {
           )}
 
           <Link
+            href="/products/import-instagram"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-2xs transition-colors shrink-0"
+          >
+            <span>Import from Instagram</span>
+          </Link>
+
+          <Link
             href="/products/new"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-2xs transition-colors shrink-0"
           >

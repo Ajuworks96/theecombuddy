@@ -14,7 +14,7 @@ export const config = {
   ],
 };
 
-const PLATFORM_ROUTES = ["/saas", "/pricing", "/start", "/store-suspended", "/api/saas", "/api/health"];
+const PLATFORM_ROUTES = ["/saas", "/pricing", "/start", "/store-suspended", "/api/saas", "/api/health", "/api/media"];
 
 function applyTenantHeaders(headers: Headers, tenant: TenantContext, basePath: string) {
   headers.set("x-teb-tenant-id", tenant.tenantId);

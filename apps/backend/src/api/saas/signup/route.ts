@@ -43,6 +43,78 @@ const RESERVED_SLUGS = new Set([
   "media",
 ]);
 
+function resolveHeroTextColor(heroStyle: string, override?: Record<string, any>): string {
+  if (override?.heroSlide?.textColor) return String(override.heroSlide.textColor);
+  if (heroStyle === "split_showcase" || heroStyle === "botanical_arch" || heroStyle === "bento_fanned") {
+    return String(override?.colors?.textPrimary || "#18181B");
+  }
+  return "#FFFFFF";
+}
+
+async function persistAssetToPg(
+  db: Pool,
+  tenantId: string,
+  srcUrl: string,
+  prefix: string
+): Promise<string> {
+  const clean = String(srcUrl || "").trim();
+  if (!clean) {
+    return "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85";
+  }
+
+  try {
+    let buffer: Buffer | null = null;
+    let mimeType = "image/jpeg";
+
+    if (clean.startsWith("data:image/")) {
+      const m = clean.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+      if (m) {
+        mimeType = m[1].toLowerCase();
+        buffer = Buffer.from(m[2], "base64");
+      }
+    } else if (/^https:\/\/[^/]*(cdninstagram\.com|fbcdn\.net|instagram\.com)/i.test(clean)) {
+      const imgRes = await fetch(clean, {
+        headers: { "user-agent": "Mozilla/5.0", accept: "image/*" },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (imgRes.ok) {
+        const ct = (imgRes.headers.get("content-type") || "image/jpeg").split(";")[0].trim().toLowerCase();
+        if (ct.startsWith("image/")) {
+          mimeType = ct;
+          buffer = Buffer.from(await imgRes.arrayBuffer());
+        }
+      }
+    }
+
+    if (buffer && buffer.length > 0 && buffer.length <= 4 * 1024 * 1024) {
+      await db.query(`
+        CREATE TABLE IF NOT EXISTS media_assets (
+          id VARCHAR(128) PRIMARY KEY,
+          tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
+          filename VARCHAR(255) NOT NULL,
+          mime_type VARCHAR(100) NOT NULL,
+          asset_type VARCHAR(50) NOT NULL DEFAULT 'general',
+          size_bytes INT NOT NULL,
+          data_base64 TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      const ext = mimeType.includes("png") ? ".png" : mimeType.includes("webp") ? ".webp" : ".jpg";
+      const assetId = `${prefix}_${Date.now()}_${crypto.randomBytes(3).toString("hex")}${ext}`;
+      await db.query(
+        `INSERT INTO media_assets (id, tenant_id, filename, mime_type, asset_type, size_bytes, data_base64, created_at)
+         VALUES ($1, $2, $3, $4, 'product', $5, $6, NOW())`,
+        [assetId, tenantId, assetId, mimeType, buffer.length, buffer.toString("base64")]
+      );
+      return `/api/media/${assetId}`;
+    }
+  } catch {
+    // Keep external HTTPS image URL when mirroring is unavailable or timed out
+  }
+
+  return clean;
+}
+
 function buildTenantTheme(
   storeName: string,
   slug: string,
@@ -53,7 +125,23 @@ function buildTenantTheme(
   const presetName = String(override?.presetName || "Velora Minimal Luxury");
   const baseHeroImg =
     override?.heroSlide?.desktopImageUrl ||
-    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=90";
+    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=90";
+  const secondaryImg =
+    override?.splitPromo?.rightImage ||
+    override?.editorialStory?.detailImage ||
+    "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=90";
+  const promoImg =
+    override?.promoBanner?.imageUrl ||
+    override?.splitPromo?.leftImage ||
+    baseHeroImg;
+  const heroStyle = String(override?.styling?.heroStyle || override?.heroStyle || "editorial_fullbleed");
+  const heroTextColor = resolveHeroTextColor(heroStyle, override);
+  const toggles: Record<string, boolean> =
+    override?.sectionToggles && typeof override.sectionToggles === "object"
+      ? override.sectionToggles
+      : {};
+  const isSecEnabled = (key: string, fallback = true) =>
+    toggles[key] !== undefined ? Boolean(toggles[key]) : fallback;
 
   return {
     id: `theme_${slug}_v1`,
@@ -66,11 +154,11 @@ function buildTenantTheme(
     identity: {
       storeName,
       tagline: String(override?.tagline || "Curated Direct-to-Consumer Storefront"),
-      logoUrl: "/images/logo.svg",
+      logoUrl: override?.logoUrl || "/images/logo.svg",
       faviconUrl: "/favicon.ico",
       contactEmail: `support@${slug}.theecombuddy.com`,
       contactPhone: "+91 98765 00000",
-      contactAddress: "India • Worldwide Shipping",
+      contactAddress: String(override?.contactAddress || "India • Worldwide Shipping"),
       businessHours: "Mon - Sat: 9:00 AM - 7:00 PM IST",
       socialLinks: override?.instagramUrl ? { instagram: String(override.instagramUrl) } : {},
     },
@@ -96,9 +184,9 @@ function buildTenantTheme(
       textInverted: "#FAFAF9",
       borderSubtle: "#E7E5E4",
       borderStrong: "#D6D3D1",
-      headerBg: "#FAFAF9",
+      headerBg: "#FFFFFF",
       headerText: "#1C1917",
-      footerBg: "#1C1917",
+      footerBg: "#141312",
       footerText: "#D6D3D1",
       ...(override?.colors || {}),
     },
@@ -107,13 +195,13 @@ function buildTenantTheme(
       buttonStyle: "rounded",
       cardStyle: "tactile",
       headerStyle: "floating",
-      heroStyle: "editorial_fullbleed",
+      heroStyle,
       productAspect: "portrait",
       gridColumns: 4,
       ...(override?.styling || {}),
     },
     announcement: {
-      enabled: true,
+      enabled: isSecEnabled("announcement", true),
       text: String(
         override?.announcementText ||
           `WELCOME TO ${storeName.toUpperCase()} • COMPLIMENTARY SHIPPING & EASY RETURNS`
@@ -157,10 +245,10 @@ function buildTenantTheme(
           desktopImageUrl: baseHeroImg,
           mobileImageUrl: baseHeroImg,
           textAlignment: "left",
-          overlayColor: "#1C1917",
-          overlayOpacity: 25,
-          textColor: override?.colors?.textPrimary || "#15251B",
-          buttonBgColor: override?.colors?.brandPrimary || "#27593B",
+          overlayColor: "#0A0A0C",
+          overlayOpacity: heroStyle === "editorial_fullbleed" ? 48 : 22,
+          textColor: heroTextColor,
+          buttonBgColor: override?.colors?.brandPrimary || "#C28E5C",
           buttonTextColor: "#FFFFFF",
           badge: String(override?.heroSlide?.badge || "Official Storefront"),
         },
@@ -168,48 +256,125 @@ function buildTenantTheme(
           id: `slide_${slug}_2`,
           isActive: true,
           displayOrder: 2,
-          heading: "Crafted for Everyday Living",
-          subheading: "timeless design • authentic quality",
-          description: "Direct checkout with UPI, Cards, International currencies, and Cash on Delivery.",
-          ctaLabel: "Explore All",
+          heading: String(override?.splitPromo?.leftTitle || "Private Reserve Edit"),
+          subheading: String(override?.niche || "small-batch atelier • worldwide express"),
+          description: "Direct checkout with UPI, International Cards, and Cash on Delivery.",
+          ctaLabel: "Explore Catalog",
           ctaDestination: "/products",
-          desktopImageUrl:
-            "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=90",
-          mobileImageUrl:
-            "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=85",
+          desktopImageUrl: secondaryImg,
+          mobileImageUrl: secondaryImg,
           textAlignment: "left",
-          overlayColor: "#1C1917",
-          overlayOpacity: 0,
-          textColor: "#15251B",
-          buttonBgColor: "#27593B",
+          overlayColor: "#0A0A0C",
+          overlayOpacity: heroStyle === "editorial_fullbleed" ? 46 : 20,
+          textColor: heroTextColor,
+          buttonBgColor: override?.colors?.brandPrimary || "#C28E5C",
           buttonTextColor: "#FFFFFF",
           badge: "Featured Release",
         },
       ],
     },
     sections: [
-      { id: "sec_hero", type: "hero_slider", title: "Seasonal Campaign", isEnabled: true, displayOrder: 1, config: {} },
-      { id: "sec_trust", type: "trust_benefits", title: "Store Guarantees", isEnabled: true, displayOrder: 2, config: {} },
-      { id: "sec_products", type: "featured_products", title: "Signature Products", isEnabled: true, displayOrder: 3, config: { limit: 8 } },
-      { id: "sec_promo", type: "promotional_banner", title: "Seasonal Archive", isEnabled: true, displayOrder: 4, config: {} },
+      { id: "sec_hero", type: "hero_slider", title: "Seasonal Campaign", isEnabled: true, displayOrder: 1, config: { heroStyle } },
+      { id: "sec_trust", type: "trust_benefits", title: "Store Guarantees", isEnabled: isSecEnabled("trust_benefits", true), displayOrder: 2, config: {} },
+      {
+        id: "sec_split_promo",
+        type: "split_promo_grid",
+        title: String(override?.splitPromo?.sectionTitle || "The Curated Capsules"),
+        subtitle: String(override?.splitPromo?.sectionSubtitle || "Limited editions designed in small verified batches."),
+        isEnabled: isSecEnabled("split_promo_grid", true),
+        displayOrder: 3,
+        config: {
+          leftBadge: override?.splitPromo?.leftBadge || "SIGNATURE EDIT",
+          leftTitle: override?.splitPromo?.leftTitle || `${storeName} Icons`,
+          leftSubtitle: override?.splitPromo?.leftSubtitle || "Bestselling pieces ready for dispatch today",
+          leftCta: override?.splitPromo?.leftCta || "Shop Icons",
+          leftHref: "/products",
+          leftImage: override?.splitPromo?.leftImage || baseHeroImg,
+          rightBadge: override?.splitPromo?.rightBadge || "LIMITED RESERVE",
+          rightTitle: override?.splitPromo?.rightTitle || "Artisan Craft",
+          rightSubtitle: override?.splitPromo?.rightSubtitle || "Gift-boxed with insured express delivery",
+          rightCta: override?.splitPromo?.rightCta || "Explore Edit",
+          rightHref: "/collections",
+          rightImage: secondaryImg,
+        },
+      },
+      {
+        id: "sec_products",
+        type: "featured_products",
+        title: String(override?.featuredTitle || "The Collection"),
+        subtitle: String(override?.featuredSubtitle || "Handcrafted pieces priced natively across India & international regions."),
+        isEnabled: isSecEnabled("featured_products", true),
+        displayOrder: 4,
+        config: { limit: 48 },
+      },
+      {
+        id: "sec_promo",
+        type: "promotional_banner",
+        title: "Seasonal Privilege",
+        isEnabled: isSecEnabled("promotional_banner", true),
+        displayOrder: 5,
+        config: {
+          badge: override?.promoBanner?.badge || "INAUGURAL LAUNCH PRIVILEGE",
+          headline: override?.promoBanner?.headline || `The ${storeName} Private Archive`,
+          description:
+            override?.promoBanner?.description ||
+            `Enjoy 10% welcome privilege across your first order directly on ${storeName} with code WELCOME10.`,
+          ctaLabel: override?.promoBanner?.ctaLabel || "Discover Collection",
+          ctaLink: "/products",
+          couponCode: override?.promoBanner?.couponCode || "WELCOME10",
+          imageUrl: promoImg,
+        },
+      },
       {
         id: "sec_editorial",
         type: "editorial_story",
-        title: "Our Story",
-        isEnabled: true,
-        displayOrder: 5,
-        config: override?.editorialStory
-          ? {
-              headline: override.editorialStory.headline,
-              paragraph: override.editorialStory.paragraph,
-              mainImage: baseHeroImg,
-            }
-          : {},
+        title: "Our Philosophy",
+        isEnabled: isSecEnabled("editorial_story", true),
+        displayOrder: 6,
+        config: {
+          badge: override?.editorialStory?.badge || "BRAND HERITAGE",
+          headline:
+            override?.editorialStory?.headline ||
+            `${storeName} — Craftsmanship Designed to Endure.`,
+          paragraph:
+            override?.editorialStory?.paragraph ||
+            "Created in thoughtful small runs with verified raw materials, heirloom detailing, and transparent direct-to-patron pricing.",
+          image: override?.editorialStory?.image || baseHeroImg,
+          detailImage: secondaryImg,
+          detailCaption: override?.editorialStory?.detailCaption || `${storeName} Studio Craft`,
+          ctaLabel: "Read Our Story",
+          ctaLink: "/about",
+        },
       },
-      { id: "sec_newsletter", type: "newsletter", title: "Stay Updated", isEnabled: true, displayOrder: 6, config: {} },
+      {
+        id: "sec_testimonials",
+        type: "testimonials_row",
+        title: "Patron Notes",
+        subtitle: "Verified client experiences across India, UAE, UK, USA & Europe.",
+        isEnabled: isSecEnabled("testimonials_row", true),
+        displayOrder: 7,
+        config: override?.testimonials ? { items: override.testimonials } : {},
+      },
+      {
+        id: "sec_faq",
+        type: "faq_accordion",
+        title: "Shopping & Delivery FAQ",
+        isEnabled: isSecEnabled("faq_accordion", true),
+        displayOrder: 8,
+        config: {},
+      },
+      {
+        id: "sec_newsletter",
+        type: "newsletter",
+        title: `Join ${storeName}`,
+        subtitle: "Early access to private drops and limited restocks.",
+        isEnabled: isSecEnabled("newsletter", true),
+        displayOrder: 9,
+        config: {},
+      },
     ],
     footer: {
-      tagline: `${storeName} — Curated products powered by The Ecom Buddy.`,
+      tagline: `${storeName} — Curated direct-to-consumer flagship.`,
       copyrightText: `© ${new Date().getFullYear()} ${storeName}. All rights reserved.`,
       columns: [
         {
@@ -217,26 +382,27 @@ function buildTenantTheme(
           title: "Catalog",
           links: [
             { id: "l1", label: "All Products", href: "/products" },
-            { id: "l2", label: "Offers", href: "/offers" },
+            { id: "l2", label: "Collections", href: "/collections" },
+            { id: "l3", label: "Offers", href: "/offers" },
           ],
         },
         {
           id: "col_care",
-          title: "Customer Care",
+          title: "Client Concierge",
           links: [
-            { id: "l3", label: "Track Order", href: "/account/orders" },
-            { id: "l4", label: "Returns & Refunds", href: "/returns-and-refunds" },
-            { id: "l5", label: "Shipping Policy", href: "/shipping-policy" },
-            { id: "l6", label: "Contact Us", href: "/contact" },
+            { id: "l4", label: "Track Order", href: "/account/orders" },
+            { id: "l5", label: "Returns & Refunds", href: "/returns-and-refunds" },
+            { id: "l6", label: "Shipping Policy", href: "/shipping-policy" },
+            { id: "l7", label: "Contact Us", href: "/contact" },
           ],
         },
         {
           id: "col_legal",
-          title: "Company",
+          title: "House",
           links: [
-            { id: "l7", label: "About Us", href: "/about" },
-            { id: "l8", label: "Privacy Policy", href: "/privacy-policy" },
-            { id: "l9", label: "Terms of Service", href: "/terms-and-conditions" },
+            { id: "l8", label: "Our Story", href: "/about" },
+            { id: "l9", label: "Privacy Policy", href: "/privacy-policy" },
+            { id: "l10", label: "Terms of Service", href: "/terms-and-conditions" },
           ],
         },
       ],
@@ -442,58 +608,69 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       );
     }
 
-    // 8. Seed Custom Niche Products OR 2 Starter Demo Products Scoped Strictly to This Tenant's Sales Channel
+    // 8. Seed Custom Niche / Imported Products (up to 50) OR 2 Starter Demo Products Scoped Strictly to This Tenant's Sales Channel
     if (seedSamples || customProducts.length > 0) {
       try {
-        const productsToCreate =
-          customProducts.length > 0
-            ? customProducts.slice(0, 6).map((cp: any, pIdx: number) => {
-                const pTitle = String(cp.title || `${storeName} Edition ${pIdx + 1}`).trim();
-                const safeTitlePart = pTitle
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")
-                  .replace(/^-+|-+$/g, "")
-                  .slice(0, 24)
-                  .replace(/-+$/g, "");
-                const pSlug = `${rawSlug}-${safeTitlePart || "item"}-${pIdx + 1}`
-                  .replace(/-{2,}/g, "-")
-                  .replace(/^-+|-+$/g, "");
-                const optTitle = String(cp.optionTitle || "Edition");
-                const optVals = Array.isArray(cp.optionValues) && cp.optionValues.length > 0 ? cp.optionValues.map(String) : ["Standard"];
-                const pricesObj = cp.prices || {};
-                const inrAmt = Number(pricesObj.inr ?? 1499);
-                const usdAmt = Number(pricesObj.usd ?? 22);
-                const aedAmt = Number(pricesObj.aed ?? 79);
-                const gbpAmt = Number(pricesObj.gbp ?? 18);
-                const eurAmt = Number(pricesObj.eur ?? 20);
-                const imgUrl = cp.thumbnail || "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85";
+        let productsToCreate: any[] = [];
+        if (customProducts.length > 0) {
+          productsToCreate = await Promise.all(
+            customProducts.slice(0, 50).map(async (cp: any, pIdx: number) => {
+              const pTitle = String(cp.title || `${storeName} Edition ${pIdx + 1}`).trim().slice(0, 120);
+              const safeTitlePart = pTitle
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "")
+                .slice(0, 24)
+                .replace(/-+$/g, "");
+              const pSlug = `${rawSlug.slice(0, 20)}-${safeTitlePart || "item"}-${pIdx + 1}-${crypto.randomBytes(2).toString("hex")}`
+                .replace(/-{2,}/g, "-")
+                .replace(/^-+|-+$/g, "");
+              const optTitle = String(cp.optionTitle || "Edition");
+              const optVals =
+                Array.isArray(cp.optionValues) && cp.optionValues.length > 0
+                  ? cp.optionValues.map(String).slice(0, 5)
+                  : ["Standard"];
+              const pricesObj = cp.prices || {};
+              const inrAmt = Math.max(1, Number(pricesObj.inr ?? 1499));
+              const usdAmt = Math.max(1, Number(pricesObj.usd ?? 22));
+              const aedAmt = Math.max(1, Number(pricesObj.aed ?? 79));
+              const gbpAmt = Math.max(1, Number(pricesObj.gbp ?? 18));
+              const eurAmt = Math.max(1, Number(pricesObj.eur ?? 20));
+              const imgUrl = await persistAssetToPg(
+                db,
+                tenantId,
+                String(cp.thumbnail || "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85"),
+                `ig_${rawSlug.slice(0, 10)}`
+              );
 
-                return {
-                  title: pTitle,
-                  handle: pSlug,
-                  subtitle: String(cp.subtitle || "Launch Edition"),
-                  description: String(cp.description || `${pTitle} — available direct from ${storeName}.`),
-                  status: "published" as const,
-                  thumbnail: imgUrl,
-                  images: [{ url: imgUrl }],
-                  sales_channels: [{ id: salesChannel.id }],
-                  options: [{ title: optTitle, values: optVals }],
-                  variants: optVals.slice(0, 3).map((val: string, vIdx: number) => ({
-                    title: val,
-                    sku: `${rawSlug.toUpperCase().slice(0, 5)}-${pIdx + 1}-${vIdx + 1}`,
-                    manage_inventory: false,
-                    options: { [optTitle]: val },
-                    prices: [
-                      { amount: inrAmt, currency_code: "inr" },
-                      { amount: usdAmt, currency_code: "usd" },
-                      { amount: aedAmt, currency_code: "aed" },
-                      { amount: gbpAmt, currency_code: "gbp" },
-                      { amount: eurAmt, currency_code: "eur" },
-                    ],
-                  })),
-                };
-              })
-            : [
+              return {
+                title: pTitle,
+                handle: pSlug,
+                subtitle: String(cp.subtitle || "Curated Edition"),
+                description: String(cp.description || `${pTitle} — available direct from ${storeName}.`),
+                status: "published" as const,
+                thumbnail: imgUrl,
+                images: [{ url: imgUrl }],
+                sales_channels: [{ id: salesChannel.id }],
+                options: [{ title: optTitle, values: optVals }],
+                variants: optVals.slice(0, 3).map((val: string, vIdx: number) => ({
+                  title: val,
+                  sku: `${rawSlug.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5)}-${pIdx + 1}-${vIdx + 1}-${crypto.randomBytes(1).toString("hex").toUpperCase()}`,
+                  manage_inventory: false,
+                  options: { [optTitle]: val },
+                  prices: [
+                    { amount: inrAmt, currency_code: "inr" },
+                    { amount: usdAmt, currency_code: "usd" },
+                    { amount: aedAmt, currency_code: "aed" },
+                    { amount: gbpAmt, currency_code: "gbp" },
+                    { amount: eurAmt, currency_code: "eur" },
+                  ],
+                })),
+              };
+            })
+          );
+        } else {
+          productsToCreate = [
                 {
                   title: `${storeName} Botanical Elixir`,
                   handle: `${rawSlug}-botanical-elixir`,
@@ -570,12 +747,17 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
                   ],
                 },
               ];
+        }
 
-        await createProductsWorkflow(req.scope).run({
-          input: {
-            products: productsToCreate,
-          },
-        });
+        // Create products in clean batches of 15 for reliability at 20-50 items
+        for (let i = 0; i < productsToCreate.length; i += 15) {
+          const chunk = productsToCreate.slice(i, i + 15);
+          await createProductsWorkflow(req.scope).run({
+            input: {
+              products: chunk,
+            },
+          });
+        }
       } catch (prodErr: any) {
         console.warn("[saas/signup] Non-fatal starter product seed notice:", prodErr?.message);
       }

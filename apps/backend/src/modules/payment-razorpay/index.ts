@@ -1074,13 +1074,17 @@ export class RazorpayPaymentProviderService extends AbstractPaymentProvider<Razo
     try {
       // Record into durable PostgreSQL payment_event_inbox for audit & reconciliation
       try {
-        const pool = new Pool({
-          connectionString:
-            process.env.DATABASE_URL ||
-            "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
-          max: 2,
-        });
-        await pool.query(
+        const g = globalThis as any;
+        if (!g.__tebPgPool) {
+          g.__tebPgPool = new Pool({
+            connectionString:
+              process.env.DATABASE_URL ||
+              "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
+            max: 20,
+            idleTimeoutMillis: 30000,
+          });
+        }
+        await g.__tebPgPool.query(
           `INSERT INTO payment_event_inbox (id, provider_id, event_id, event_type, entity_id, payload, status, received_at, created_at, updated_at)
            VALUES ($1, 'razorpay', $2, $3, $4, $5, 'received', NOW(), NOW(), NOW())
            ON CONFLICT (provider_id, event_id) DO UPDATE
@@ -1093,7 +1097,6 @@ export class RazorpayPaymentProviderService extends AbstractPaymentProvider<Razo
             JSON.stringify(payloadData),
           ]
         );
-        await pool.end();
       } catch {
         // Non-blocking durable audit
       }

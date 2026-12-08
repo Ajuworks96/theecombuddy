@@ -24,19 +24,20 @@ export interface ReviewSummary {
   breakdown: Record<number, { count: number; percentage: number }>;
 }
 
-let pool: Pool | null = null;
 let schemaReady = false;
 
 export function getReviewsPool(): Pool {
-  if (!pool) {
-    pool = new Pool({
+  const g = globalThis as any;
+  if (!g.__tebPgPool) {
+    g.__tebPgPool = new Pool({
       connectionString:
         process.env.DATABASE_URL ||
         "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
-      max: 5,
+      max: 20,
+      idleTimeoutMillis: 30000,
     });
   }
-  return pool;
+  return g.__tebPgPool;
 }
 
 export async function ensureReviewsTable(): Promise<void> {

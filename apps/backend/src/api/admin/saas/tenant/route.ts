@@ -3,17 +3,71 @@ import crypto from "crypto";
 import { promises as dns } from "dns";
 import { Pool } from "pg";
 
-let pool: Pool | null = null;
 function getPool(): Pool {
-  if (!pool) {
-    pool = new Pool({
+  const g = globalThis as any;
+  if (!g.__tebPgPool) {
+    g.__tebPgPool = new Pool({
       connectionString:
         process.env.DATABASE_URL ||
         "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
-      max: 5,
+      max: 20,
+      idleTimeoutMillis: 30000,
     });
   }
-  return pool;
+  return g.__tebPgPool;
+}
+
+async function provisionVercelCustomDomain(domain: string): Promise<{
+  attached: boolean;
+  verified: boolean;
+  challenges: any[];
+  error?: string;
+}> {
+  const token = String(process.env.VERCEL_API_TOKEN || process.env.VERCEL_TOKEN || "").trim();
+  const projectId = String(process.env.VERCEL_STOREFRONT_PROJECT_ID || "prj_j16YrPgZyfW56ucXms3Abzu2jxkW").trim();
+  const teamId = String(process.env.VERCEL_TEAM_ID || "team_IcVSZHAfza9jg33SHb1Sj70N").trim();
+
+  if (!token) {
+    return { attached: false, verified: false, challenges: [] };
+  }
+
+  try {
+    const addRes = await fetch(
+      `https://api.vercel.com/v10/projects/${encodeURIComponent(projectId)}/domains?teamId=${encodeURIComponent(teamId)}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: domain }),
+      }
+    );
+    const addJson: any = await addRes.json().catch(() => ({}));
+    if (addRes.ok || addRes.status === 409) {
+      const verRes = await fetch(
+        `https://api.vercel.com/v9/projects/${encodeURIComponent(projectId)}/domains/${encodeURIComponent(domain)}/verify?teamId=${encodeURIComponent(teamId)}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      const verJson: any = await verRes.json().catch(() => ({}));
+      return {
+        attached: true,
+        verified: Boolean(verJson?.verified ?? addJson?.verified),
+        challenges: verJson?.verification || addJson?.verification || [],
+      };
+    }
+    return {
+      attached: false,
+      verified: false,
+      challenges: [],
+      error: addJson?.error?.message || `Vercel API HTTP ${addRes.status}`,
+    };
+  } catch (err: any) {
+    return { attached: false, verified: false, challenges: [], error: err?.message };
+  }
 }
 
 async function resolveTenantForUser(req: MedusaRequest, db: Pool) {
@@ -240,7 +294,11 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
         });
       }
 
-      const dnsCheck = await verifyDnsForDomain(rawDomain);
+      const [dnsCheck, vercelAttach] = await Promise.all([
+        verifyDnsForDomain(rawDomain),
+        provisionVercelCustomDomain(rawDomain),
+      ]);
+      const isVerified = Boolean(dnsCheck.verified || vercelAttach.verified);
       const updated = await db.query(
         "UPDATE saas_tenants SET custom_domain = $1, updated_at = NOW() WHERE id = $2 RETURNING *",
         [rawDomain, tenant.id]
@@ -249,10 +307,12 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       return res.status(200).json({
         success: true,
         domain: rawDomain,
-        dns_verified: dnsCheck.verified,
+        dns_verified: isVerified,
+        vercel_edge_attached: vercelAttach.attached,
+        ssl_challenges: vercelAttach.challenges,
         dns_details: dnsCheck,
-        message: dnsCheck.verified
-          ? `DNS verified! ${rawDomain} points to the platform edge.`
+        message: isVerified
+          ? `DNS & Edge SSL verified for ${rawDomain}!`
           : `Saved ${rawDomain}. Point your CNAME record to ${dnsCheck.expected_cname} (or A record to ${dnsCheck.expected_a}) and click Verify DNS.`,
         tenant: updated.rows[0],
       });
@@ -369,6 +429,61 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
         message: `Upgraded ${tenant.store_name} to ${plan.name} plan!`,
         tenant: updated.rows[0],
         invoice: invRes.rows[0],
+      });
+    }
+
+    // 4. Create International Stripe Checkout / Payment Link for USD SaaS Plan Upgrade
+    if (action === "create_stripe_upgrade") {
+      const planId = String(body.plan_id || "").trim().toLowerCase();
+      const planRes = await db.query("SELECT * FROM saas_plans WHERE id = $1 LIMIT 1", [planId]);
+      if (planRes.rows.length === 0) {
+        return res.status(400).json({ message: "Selected SaaS plan was not found." });
+      }
+      const plan = planRes.rows[0];
+      const stripeKey = String(process.env.STRIPE_SECRET_KEY || "").trim();
+      if (!stripeKey) {
+        return res.status(400).json({
+          message: "Global Stripe subscription billing key (STRIPE_SECRET_KEY) is not configured yet.",
+        });
+      }
+
+      const merchantBase = String(process.env.MERCHANT_URL || "https://the-ecom-buddy-merchant.vercel.app").replace(/\/$/, "");
+      const usdCents = Math.max(100, Number(plan.monthly_price_usd || 49) * 100);
+      const formParams = new URLSearchParams({
+        mode: "subscription",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": String(usdCents),
+        "line_items[0][price_data][recurring][interval]": "month",
+        "line_items[0][price_data][product_data][name]": `The Ecom Buddy — ${plan.name} Plan`,
+        "line_items[0][quantity]": "1",
+        success_url: `${merchantBase}/billing?stripe_status=success&plan_id=${plan.id}`,
+        cancel_url: `${merchantBase}/billing?stripe_status=canceled`,
+        "metadata[tenant_id]": tenant.id,
+        "metadata[plan_id]": plan.id,
+        "subscription_data[metadata][tenant_id]": tenant.id,
+        "subscription_data[metadata][plan_id]": plan.id,
+      });
+
+      const sRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${stripeKey}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: formParams.toString(),
+      });
+      const sJson: any = await sRes.json().catch(() => ({}));
+      if (!sRes.ok || !sJson.url) {
+        return res.status(502).json({
+          message: sJson?.error?.message || "Unable to create Stripe global subscription checkout session.",
+        });
+      }
+
+      return res.status(200).json({
+        checkout_url: sJson.url,
+        session_id: sJson.id,
+        currency: "USD",
+        amount_usd: Number(plan.monthly_price_usd || 49),
       });
     }
 

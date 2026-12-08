@@ -105,9 +105,10 @@ services:
       - .env.production
     environment:
       NODE_ENV: production
+      MEDUSA_WORKER_MODE: worker
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-medusa_ecom_buddy}
       REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379
-    command: ["npx", "medusa", "worker"]
+    command: ["npm", "run", "start", "--workspace=@the-ecom-buddy/backend"]
     volumes:
       - uploads_data:/app/apps/backend/uploads
       - ./license.json:/app/deploy/license.json:ro

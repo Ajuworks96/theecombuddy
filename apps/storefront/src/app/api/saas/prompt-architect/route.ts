@@ -418,56 +418,223 @@ function deriveBrandName(prompt: string, igHandle: string, fallback: string, cit
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const rawPrompt = String(body.prompt || "").trim();
+    const rawPrompt = String(body.prompt || body.currentBlueprint?.tagline || "").trim();
+    const refineInstruction = String(body.refineInstruction || "").trim();
+    const currentBlueprint = body.currentBlueprint || null;
     const inlineAtMatch = rawPrompt.match(/(?:^|\s)@([a-z0-9._]{2,30})/i);
     const igHandle = String(body.instagramHandle || (inlineAtMatch ? inlineAtMatch[1] : "")).trim();
     const exportBufferPct = Math.min(100, Math.max(0, Number(body.internationalBufferPct ?? 20)));
 
-    if (!rawPrompt || rawPrompt.length < 6) {
+    if (!refineInstruction && (!rawPrompt || rawPrompt.length < 4)) {
       return NextResponse.json(
         { error: "Describe what you sell (for example: handmade jewellery sold on Instagram)." },
         { status: 400 }
       );
     }
 
-    const nicheKey = detectNicheKey(rawPrompt);
+    const combinedText = `${rawPrompt} ${refineInstruction}`.trim();
+    const nicheKey = detectNicheKey(combinedText);
     const baseBlueprint = NICHE_CATALOG[nicheKey];
-    const city = detectCityOrOrigin(rawPrompt);
-    const storeName = deriveBrandName(rawPrompt, igHandle, baseBlueprint.defaultStorePrefix, city);
+    const city = detectCityOrOrigin(combinedText);
+
+    // 1. Optional Real Generative AI Structured JSON Call (Gemini or OpenAI) when keys exist
+    let aiMode: "llm_gemini" | "llm_openai" | "deterministic_studio" = "deterministic_studio";
+    let llmDraft: Record<string, any> | null = null;
+    const allowedPresets = Object.keys(THEME_PRESET_SPECS) as ThemePresetId[];
+
+    const llmSystemPrompt = [
+      "You are an expert e-commerce brand architect.",
+      "Output ONLY valid JSON matching keys:",
+      "{ storeName, niche, presetId, brandPrimaryHex, tagline, announcementText, heroHeading, heroSubheading, heroDescription, storyHeadline, storyParagraph, products: [{ title, subtitle, description, optionTitle, optionValues, baseInr }] }",
+      `Allowed presetId values: ${allowedPresets.join(", ")}.`,
+      "products array must contain 2 or 3 realistic items tailored to the business description, with integer baseInr between 199 and 45000.",
+      "Never mention external third-party closed storefront builder brand names.",
+    ].join(" ");
+
+    const llmUserPrompt = currentBlueprint && refineInstruction
+      ? `Current blueprint JSON: ${JSON.stringify(currentBlueprint)}. User refinement request: "${refineInstruction}". Update the blueprint cleanly.`
+      : `Merchant description: "${rawPrompt}". Instagram handle: "${igHandle || "none"}". Design their tailored store.`;
+
+    const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+    const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
+
+    if (geminiKey) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: AbortSignal.timeout(7000),
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${llmSystemPrompt}\n\n${llmUserPrompt}` }] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.6 },
+            }),
+          }
+        );
+        if (res.ok) {
+          const j: any = await res.json();
+          const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) {
+            llmDraft = JSON.parse(txt);
+            aiMode = "llm_gemini";
+          }
+        }
+      } catch {
+        // Cleanly fall through to OpenAI or deterministic builder
+      }
+    }
+
+    if (!llmDraft && openaiKey) {
+      try {
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${openaiKey}`,
+          },
+          signal: AbortSignal.timeout(7000),
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            response_format: { type: "json_object" },
+            temperature: 0.6,
+            messages: [
+              { role: "system", content: llmSystemPrompt },
+              { role: "user", content: llmUserPrompt },
+            ],
+          }),
+        });
+        if (res.ok) {
+          const j: any = await res.json();
+          const txt = j?.choices?.[0]?.message?.content;
+          if (txt) {
+            llmDraft = JSON.parse(txt);
+            aiMode = "llm_openai";
+          }
+        }
+      } catch {
+        // Fallback deterministically
+      }
+    }
+
+    // 2. Deterministic Base + Conversational Refinement Rule Engine (Always Works Zero-Latency!)
+    const renameMatch = refineInstruction.match(/(?:rename|call it|name it)\s+(?:store\s+)?(?:to\s+)?["']?([A-Za-z0-9 &'-]{2,34})["']?/i);
+    const storeName =
+      (llmDraft?.storeName && String(llmDraft.storeName).trim()) ||
+      (renameMatch && renameMatch[1] ? renameMatch[1].trim() : null) ||
+      deriveBrandName(
+        currentBlueprint?.storeName && refineInstruction ? `store ${currentBlueprint.storeName}` : rawPrompt,
+        igHandle || currentBlueprint?.instagramHandle || "",
+        baseBlueprint.defaultStorePrefix,
+        city
+      );
     const slug = storeName
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 34);
 
-    // Mood or explicit design family override if prompt/UI specifies dark/minimal/preferred preset
-    let chosenPresetId: ThemePresetId = baseBlueprint.presetId;
-    const requestedPreset = String(body.presetId || "").trim() as ThemePresetId;
-    if (requestedPreset && THEME_PRESET_SPECS[requestedPreset]) {
-      chosenPresetId = requestedPreset;
-    } else {
-      const lower = rawPrompt.toLowerCase();
-      if (/dark|black|obsidian|noir/.test(lower) && chosenPresetId !== "luxe_jewel") {
-        chosenPresetId = nicheKey === "electronics" ? "crescendo" : "luxe_jewel";
-      } else if (/bento|minimal|clean white/.test(lower)) {
-        chosenPresetId = "obsidian_bento";
-      }
+    let chosenPresetId: ThemePresetId =
+      (llmDraft?.presetId && THEME_PRESET_SPECS[llmDraft.presetId as ThemePresetId]
+        ? (llmDraft.presetId as ThemePresetId)
+        : undefined) ||
+      (String(body.presetId || "").trim() as ThemePresetId) ||
+      (currentBlueprint?.presetId as ThemePresetId) ||
+      baseBlueprint.presetId;
+
+    if (!THEME_PRESET_SPECS[chosenPresetId]) {
+      chosenPresetId = baseBlueprint.presetId;
     }
-    const lower = rawPrompt.toLowerCase();
+
+    const lower = combinedText.toLowerCase();
+    const refLower = refineInstruction.toLowerCase();
+    if (/dark|black|obsidian|noir|emerald dark/.test(refLower || lower) && chosenPresetId !== "luxe_jewel") {
+      chosenPresetId = nicheKey === "electronics" ? "crescendo" : "luxe_jewel";
+    } else if (/bento|minimal|clean white/.test(refLower || lower)) {
+      chosenPresetId = "obsidian_bento";
+    }
 
     const spec = THEME_PRESET_SPECS[chosenPresetId] || THEME_PRESET_SPECS.velora;
+    const customColors = { ...(spec.defaultColors || {}) };
+    if (llmDraft?.brandPrimaryHex && /^#[0-9a-f]{6}$/i.test(String(llmDraft.brandPrimaryHex))) {
+      customColors.brandPrimary = String(llmDraft.brandPrimaryHex);
+    }
+    if (/emerald|green/.test(refLower)) {
+      customColors.brandPrimary = "#065F46";
+      customColors.brandAccent = "#10B981";
+    } else if (/royal blue|sapphire|navy/.test(refLower)) {
+      customColors.brandPrimary = "#1E3A8A";
+      customColors.brandAccent = "#3B82F6";
+    } else if (/violet|purple|lavender/.test(refLower)) {
+      customColors.brandPrimary = "#6D28D9";
+      customColors.brandAccent = "#8B5CF6";
+    } else if (/gold|amber|bronze/.test(refLower)) {
+      customColors.brandPrimary = "#92400E";
+      customColors.brandAccent = "#D97706";
+    }
 
-    // Detect target export countries mentioned in prompt
-    const targetsForeign = /dubai|uae|gulf|us|usa|america|uk|london|europe|global|worldwide|international|overseas|export/.test(lower);
+    const targetsForeign =
+      /dubai|uae|gulf|us|usa|america|uk|london|europe|global|worldwide|international|overseas|export/.test(
+        lower
+      ) || Boolean(currentBlueprint?.targetsForeign);
     const multiplier = 1 + exportBufferPct / 100;
 
-    // Build explicit per-country pricing for the niche products
-    const customProducts = baseBlueprint.products.map((prod) => {
-      const inr = prod.baseInr;
-      const usd = Math.max(12, Number((inr * 0.012 * multiplier).toFixed(2)));
-      const aed = Math.max(39, Math.round(inr * 0.044 * multiplier));
-      const gbp = Math.max(10, Number((inr * 0.0095 * multiplier).toFixed(2)));
-      const eur = Math.max(11, Number((inr * 0.011 * multiplier).toFixed(2)));
+    // Optional price percentage refinement from conversational command
+    let foreignScale = 1;
+    let inrScale = 1;
+    const pctMatch = refLower.match(/(increase|raise|bump|discount|lower|reduce|drop)[^0-9]*(\d{1,2})\s*%/);
+    if (pctMatch) {
+      const pct = Number(pctMatch[2]) / 100;
+      const isUp = /increase|raise|bump/.test(pctMatch[1]);
+      const factor = isUp ? 1 + pct : Math.max(0.5, 1 - pct);
+      if (/us|usa|usd|dubai|uae|aed|uk|eu|export|foreign|international/.test(refLower)) {
+        foreignScale = factor;
+      } else {
+        inrScale = factor;
+        foreignScale = factor;
+      }
+    }
+
+    const sourceProducts = Array.isArray(llmDraft?.products) && llmDraft.products.length > 0
+      ? llmDraft.products.slice(0, 4).map((lp: any, i: number) => ({
+          title: String(lp.title || baseBlueprint.products[i % baseBlueprint.products.length].title),
+          subtitle: String(lp.subtitle || "Curated Edition"),
+          description: String(lp.description || baseBlueprint.products[i % baseBlueprint.products.length].description),
+          thumbnail: baseBlueprint.products[i % baseBlueprint.products.length].thumbnail,
+          optionTitle: String(lp.optionTitle || "Edition"),
+          optionValues:
+            Array.isArray(lp.optionValues) && lp.optionValues.length > 0
+              ? lp.optionValues.map(String).slice(0, 4)
+              : ["Standard", "Deluxe"],
+          baseInr: Math.max(199, Math.round(Number(lp.baseInr) || 1499)),
+        }))
+      : currentBlueprint?.customProducts?.length && refineInstruction
+        ? currentBlueprint.customProducts.map((cp: any, i: number) => ({
+            title: String(cp.title),
+            subtitle: String(cp.subtitle),
+            description: String(cp.description),
+            thumbnail: cp.thumbnail || baseBlueprint.products[i % baseBlueprint.products.length].thumbnail,
+            optionTitle: cp.optionTitle || "Edition",
+            optionValues: cp.optionValues || ["Standard"],
+            baseInr: Math.round(Number(cp.prices?.inr || 1499) * inrScale),
+            prevPrices: cp.prices,
+          }))
+        : baseBlueprint.products;
+
+    const customProducts = sourceProducts.map((prod: any) => {
+      const inr = Math.max(99, Math.round(Number(prod.baseInr) * (currentBlueprint && refineInstruction ? 1 : 1)));
+      const baseUsd = prod.prevPrices?.usd
+        ? Number(prod.prevPrices.usd) * foreignScale
+        : inr * 0.012 * multiplier * foreignScale;
+      const baseAed = prod.prevPrices?.aed
+        ? Number(prod.prevPrices.aed) * foreignScale
+        : inr * 0.044 * multiplier * foreignScale;
+      const baseGbp = prod.prevPrices?.gbp
+        ? Number(prod.prevPrices.gbp) * foreignScale
+        : inr * 0.0095 * multiplier * foreignScale;
+      const baseEur = prod.prevPrices?.eur
+        ? Number(prod.prevPrices.eur) * foreignScale
+        : inr * 0.011 * multiplier * foreignScale;
 
       return {
         title: prod.title,
@@ -476,44 +643,57 @@ export async function POST(req: NextRequest) {
         thumbnail: prod.thumbnail,
         optionTitle: prod.optionTitle,
         optionValues: prod.optionValues,
-        prices: { inr, usd, aed, gbp, eur },
+        prices: {
+          inr,
+          usd: Math.max(9, Number(baseUsd.toFixed(2))),
+          aed: Math.max(29, Math.round(baseAed)),
+          gbp: Math.max(8, Number(baseGbp.toFixed(2))),
+          eur: Math.max(9, Number(baseEur.toFixed(2))),
+        },
       };
     });
 
-    const igClean = igHandle
-      ? (igHandle.startsWith("http") ? igHandle : `https://instagram.com/${igHandle.replace(/^@/, "")}`)
+    const effectiveIg = igHandle || currentBlueprint?.instagramHandle || "";
+    const igClean = effectiveIg
+      ? (effectiveIg.startsWith("http") ? effectiveIg : `https://instagram.com/${effectiveIg.replace(/^@/, "")}`)
       : undefined;
 
     const blueprint = {
+      aiMode,
       storeName,
       slug,
-      niche: baseBlueprint.niche,
+      niche: String(llmDraft?.niche || currentBlueprint?.niche || baseBlueprint.niche),
       presetId: chosenPresetId,
       presetName: spec.name,
       heroStyle: spec.heroStyle,
       exportBufferPct,
       targetsForeign,
-      instagramHandle: igHandle ? `@${igHandle.replace(/^@/, "")}` : undefined,
+      instagramHandle: effectiveIg ? `@${effectiveIg.replace(/^@/, "")}` : undefined,
       instagramUrl: igClean,
-      tagline: city ? `${baseBlueprint.tagline} (${city})` : baseBlueprint.tagline,
-      announcementText: `WELCOME TO ${storeName.toUpperCase()} • ${
-        targetsForeign ? "WORLDWIDE SHIPPING • INDIA UPI & COD + MULTI-CURRENCY CHECKOUT" : "EXPRESS INDIA SHIPPING • UPI & COD AVAILABLE"
-      }`,
+      tagline: String(llmDraft?.tagline || (city ? `${baseBlueprint.tagline} (${city})` : baseBlueprint.tagline)),
+      announcementText: String(
+        llmDraft?.announcementText ||
+          `WELCOME TO ${storeName.toUpperCase()} • ${
+            targetsForeign ? "WORLDWIDE SHIPPING • INDIA UPI & COD + MULTI-CURRENCY CHECKOUT" : "EXPRESS INDIA SHIPPING • UPI & COD AVAILABLE"
+          }`
+      ),
       heroSlide: {
-        heading: baseBlueprint.heroHeading,
-        subheading: city ? `${city} • ${baseBlueprint.heroSubheading}` : baseBlueprint.heroSubheading,
-        description: baseBlueprint.heroDescription,
+        heading: String(llmDraft?.heroHeading || currentBlueprint?.heroSlide?.heading || baseBlueprint.heroHeading),
+        subheading: String(
+          llmDraft?.heroSubheading || (city ? `${city} • ${baseBlueprint.heroSubheading}` : baseBlueprint.heroSubheading)
+        ),
+        description: String(llmDraft?.heroDescription || baseBlueprint.heroDescription),
         ctaLabel: "Shop Collection",
         ctaDestination: "/products",
         desktopImageUrl: baseBlueprint.heroImage,
         mobileImageUrl: baseBlueprint.heroImage,
-        badge: igHandle ? `Shop @${igHandle.replace(/^@/, "")}` : "Direct Storefront",
+        badge: effectiveIg ? `Shop @${effectiveIg.replace(/^@/, "")}` : "Direct Storefront",
       },
       editorialStory: {
-        headline: baseBlueprint.storyHeadline,
-        paragraph: baseBlueprint.storyParagraph,
+        headline: String(llmDraft?.storyHeadline || baseBlueprint.storyHeadline),
+        paragraph: String(llmDraft?.storyParagraph || baseBlueprint.storyParagraph),
       },
-      colors: spec.defaultColors,
+      colors: customColors,
       typography: {
         displayFont: spec.displayFont,
         bodyFont: spec.bodyFont,
@@ -530,7 +710,7 @@ export async function POST(req: NextRequest) {
       customProducts,
     };
 
-    return NextResponse.json({ blueprint });
+    return NextResponse.json({ blueprint, ai_mode: aiMode });
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Failed to generate storefront blueprint" },

@@ -4,19 +4,30 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
 const isRedisConfigured = Boolean(process.env.REDIS_URL);
 
+const isProdRuntime =
+  process.env.NODE_ENV === "production" && !process.argv.some((a) => a === "build");
+
+const jwtSecret = process.env.JWT_SECRET;
+const cookieSecret = process.env.COOKIE_SECRET;
+
+if (isProdRuntime && (!jwtSecret || !cookieSecret || jwtSecret.includes("development_only") || cookieSecret.includes("development_only"))) {
+  console.warn("[SECURITY] JWT_SECRET or COOKIE_SECRET missing in production runtime — configure real 64-char secrets!");
+}
+
 export default defineConfig({
   admin: {
     disable: process.env.MEDUSA_DISABLE_ADMIN === "true",
   },
   projectConfig: {
+    workerMode: (process.env.MEDUSA_WORKER_MODE as "shared" | "worker" | "server") || "shared",
     databaseUrl: process.env.DATABASE_URL || "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
     redisUrl: process.env.REDIS_URL,
     http: {
       storeCors: process.env.STORE_CORS || "http://localhost:3000,http://127.0.0.1:3000",
       adminCors: process.env.ADMIN_CORS || "http://localhost:9000,http://127.0.0.1:9000,http://localhost:5173",
       authCors: process.env.AUTH_CORS || "http://localhost:9000,http://127.0.0.1:9000,http://localhost:3000,http://127.0.0.1:3000",
-      jwtSecret: process.env.JWT_SECRET || "supersecret_ecom_buddy_jwt_token_development_only",
-      cookieSecret: process.env.COOKIE_SECRET || "supersecret_ecom_buddy_cookie_token_development_only",
+      jwtSecret: jwtSecret || "supersecret_ecom_buddy_jwt_token_development_only",
+      cookieSecret: cookieSecret || "supersecret_ecom_buddy_cookie_token_development_only",
     },
   },
   modules: {
@@ -49,6 +60,16 @@ export default defineConfig({
               webhook_secret: process.env.CASHFREE_WEBHOOK_SECRET,
               environment: process.env.PAYMENT_ENVIRONMENT === "live" ? "production" : "sandbox",
               supported_currencies: ["inr"],
+            },
+          },
+          {
+            resolve: "./src/modules/payment-stripe",
+            id: "stripe",
+            options: {
+              secret_key: process.env.STRIPE_SECRET_KEY,
+              webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
+              capture_method: "automatic",
+              supported_currencies: ["usd", "aed", "gbp", "eur", "inr"],
             },
           },
         ],

@@ -6,21 +6,24 @@ import { Pool } from "pg";
 const GUEST_ORDER_SECRET =
   process.env.GUEST_ORDER_SECRET ||
   process.env.JWT_SECRET ||
-  "supersecret_ecom_buddy_jwt_token_development_only";
+  (process.env.NODE_ENV === "production"
+    ? ""
+    : "supersecret_ecom_buddy_jwt_token_development_only");
 
-let dbPool: Pool | null = null;
 let saasSchemaReady = false;
 
-function getDbPool() {
-  if (!dbPool) {
-    dbPool = new Pool({
+function getDbPool(): Pool {
+  const g = globalThis as any;
+  if (!g.__tebPgPool) {
+    g.__tebPgPool = new Pool({
       connectionString:
         process.env.DATABASE_URL ||
         "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
-      max: 10,
+      max: 20,
+      idleTimeoutMillis: 30000,
     });
   }
-  return dbPool;
+  return g.__tebPgPool;
 }
 
 async function ensureSaasBootstrap(): Promise<void> {
@@ -93,6 +96,27 @@ async function ensureSaasBootstrap(): Promise<void> {
       config JSONB NOT NULL DEFAULT '{}'::jsonb,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE IF EXISTS staff_roles
+      ADD COLUMN IF NOT EXISTS permissions JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+    CREATE TABLE IF NOT EXISTS cart_recovery_events (
+      id VARCHAR(64) PRIMARY KEY,
+      tenant_id VARCHAR(64) NOT NULL DEFAULT 'ten_flagship',
+      cart_id VARCHAR(128) NOT NULL,
+      email VARCHAR(255),
+      phone VARCHAR(64),
+      customer_name VARCHAR(255),
+      currency VARCHAR(12) NOT NULL DEFAULT 'INR',
+      cart_total NUMERIC(12, 2) NOT NULL DEFAULT 0,
+      checkout_url TEXT,
+      status VARCHAR(32) NOT NULL DEFAULT 'queued',
+      channel VARCHAR(32) NOT NULL DEFAULT 'whatsapp',
+      provider_response TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_cart_recovery_tenant_created ON cart_recovery_events (tenant_id, created_at DESC);
   `);
 
   // Seed Flagship Tenant automatically using existing default sales channel & publishable key

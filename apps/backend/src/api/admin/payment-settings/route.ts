@@ -1,19 +1,20 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { Pool } from "pg";
 
-let pool: Pool | null = null;
 let schemaReady = false;
 
 function getPool(): Pool {
-  if (!pool) {
-    pool = new Pool({
+  const g = globalThis as any;
+  if (!g.__tebPgPool) {
+    g.__tebPgPool = new Pool({
       connectionString:
         process.env.DATABASE_URL ||
         "postgres://postgres:password@localhost:5432/medusa_ecom_buddy",
-      max: 5,
+      max: 20,
+      idleTimeoutMillis: 30000,
     });
   }
-  return pool;
+  return g.__tebPgPool;
 }
 
 async function ensurePaymentTables(): Promise<void> {
@@ -39,30 +40,48 @@ async function ensurePaymentTables(): Promise<void> {
   schemaReady = true;
 }
 
-async function getStoredRazorpay(db: Pool, tenantId: string) {
+async function getStoredProvider(db: Pool, tenantId: string, providerId: "razorpay" | "stripe") {
   const res = await db.query(
-    "SELECT provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error FROM payment_gateway_credentials WHERE provider_id = 'razorpay' AND COALESCE(tenant_id, 'ten_flagship') = $1 LIMIT 1",
-    [tenantId]
+    "SELECT provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error FROM payment_gateway_credentials WHERE provider_id = $1 AND COALESCE(tenant_id, 'ten_flagship') = $2 LIMIT 1",
+    [providerId, tenantId]
   );
-  if (res.rows.length > 0 && res.rows[0].key_id && res.rows[0].key_secret) {
+  if (res.rows.length > 0 && res.rows[0].key_secret) {
     return res.rows[0];
   }
   if (tenantId === "ten_flagship") {
-    const envKey = process.env.RAZORPAY_KEY_ID || "";
-    const envSecret = process.env.RAZORPAY_KEY_SECRET || "";
-    if (envKey && envSecret && !envKey.includes("placeholder") && !envSecret.includes("placeholder")) {
-      const mode = envKey.startsWith("rzp_live_") ? "live" : "test";
-      return {
-        provider_id: "razorpay",
-        mode,
-        key_id: envKey,
-        key_secret: envSecret,
-        webhook_secret: process.env.RAZORPAY_WEBHOOK_SECRET || "",
-        is_enabled: true,
-        status: mode === "live" ? "live_verified" : "sandbox_verified",
-        last_verified_at: null,
-        verification_error: null,
-      };
+    if (providerId === "razorpay") {
+      const envKey = process.env.RAZORPAY_KEY_ID || "";
+      const envSecret = process.env.RAZORPAY_KEY_SECRET || "";
+      if (envKey && envSecret && !envKey.includes("placeholder") && !envSecret.includes("placeholder")) {
+        const mode = envKey.startsWith("rzp_live_") ? "live" : "test";
+        return {
+          provider_id: "razorpay",
+          mode,
+          key_id: envKey,
+          key_secret: envSecret,
+          webhook_secret: process.env.RAZORPAY_WEBHOOK_SECRET || "",
+          is_enabled: true,
+          status: mode === "live" ? "live_verified" : "sandbox_verified",
+          last_verified_at: null,
+          verification_error: null,
+        };
+      }
+    } else if (providerId === "stripe") {
+      const envSec = process.env.STRIPE_SECRET_KEY || "";
+      if (envSec && (envSec.startsWith("sk_live_") || envSec.startsWith("sk_test_"))) {
+        const mode = envSec.startsWith("sk_live_") ? "live" : "test";
+        return {
+          provider_id: "stripe",
+          mode,
+          key_id: process.env.STRIPE_PUBLISHABLE_KEY || "",
+          key_secret: envSec,
+          webhook_secret: process.env.STRIPE_WEBHOOK_SECRET || "",
+          is_enabled: true,
+          status: mode === "live" ? "live_verified" : "sandbox_verified",
+          last_verified_at: null,
+          verification_error: null,
+        };
+      }
     }
   }
   return null;
@@ -74,7 +93,10 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     const db = getPool();
     const tenantId = (req as any).tenant_id || "ten_flagship";
 
-    const rzp = await getStoredRazorpay(db, tenantId);
+    const [rzp, stripeCfg] = await Promise.all([
+      getStoredProvider(db, tenantId, "razorpay"),
+      getStoredProvider(db, tenantId, "stripe"),
+    ]);
 
     const inboxCounts: Record<string, number> = {
       received: 0,
@@ -120,6 +142,26 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
           "Genuine Razorpay Checkout for UPI, Cards, NetBanking & International Multi-Currency orders.",
       },
       {
+        id: "stripe",
+        name: "Stripe Global Cards & Wallets",
+        provider_id: "pp_stripe_stripe",
+        environment: stripeCfg?.mode === "live" ? "live" : "sandbox",
+        status: stripeCfg?.is_enabled
+          ? stripeCfg.status || (stripeCfg.mode === "live" ? "live_verified" : "sandbox_verified")
+          : "not_configured",
+        key_id_masked: stripeCfg?.key_id
+          ? `${stripeCfg.key_id.slice(0, 12)}******`
+          : stripeCfg?.key_secret
+            ? `${stripeCfg.key_secret.slice(0, 12)}******`
+            : null,
+        has_webhook_secret: Boolean(stripeCfg?.webhook_secret),
+        is_enabled: Boolean(stripeCfg?.is_enabled),
+        last_verified_at: stripeCfg?.last_verified_at || null,
+        supported_currencies: ["USD", "AED", "GBP", "EUR", "INR"],
+        notes:
+          "Global Visa, Mastercard, Apple Pay & Google Pay settlement directly into US/UK/UAE/EU merchant accounts.",
+      },
+      {
         id: "cod",
         name: "Cash on Delivery (COD)",
         provider_id: "pp_system_default",
@@ -154,6 +196,43 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     await ensurePaymentTables();
     const db = getPool();
     const body = (req.body || {}) as Record<string, any>;
+    const providerId = String(body.provider_id || "razorpay").trim().toLowerCase() === "stripe" ? "stripe" : "razorpay";
+
+    if (providerId === "stripe") {
+      const pubKey = String(body.key_id || "").trim();
+      const secKey = String(body.key_secret || "").trim();
+      const webhookSec = String(body.webhook_secret || "").trim();
+      if (!secKey || (!secKey.startsWith("sk_live_") && !secKey.startsWith("sk_test_") && !secKey.startsWith("rk_"))) {
+        return res.status(400).json({ message: "Valid Stripe Secret Key (sk_live_... or sk_test_...) is required." });
+      }
+      const mode = secKey.startsWith("sk_live_") ? "live" : "test";
+      const verifyStripe = await fetch("https://api.stripe.com/v1/balance", {
+        method: "GET",
+        headers: { Authorization: `Bearer ${secKey}` },
+      });
+      if (!verifyStripe.ok) {
+        const sj: any = await verifyStripe.json().catch(() => ({}));
+        return res.status(400).json({ message: sj?.error?.message || `Stripe rejected secret key (HTTP ${verifyStripe.status}).` });
+      }
+      const verifiedStatus = mode === "live" ? "live_verified" : "sandbox_verified";
+      const tenantId = (req as any).tenant_id || "ten_flagship";
+      await db.query(
+        `INSERT INTO payment_gateway_credentials
+          (tenant_id, provider_id, mode, key_id, key_secret, webhook_secret, is_enabled, status, last_verified_at, verification_error, updated_at)
+         VALUES ($1, 'stripe', $2, $3, $4, $5, true, $6, NOW(), NULL, NOW())
+         ON CONFLICT (tenant_id, provider_id) DO UPDATE SET
+           mode = EXCLUDED.mode, key_id = EXCLUDED.key_id, key_secret = EXCLUDED.key_secret, webhook_secret = EXCLUDED.webhook_secret,
+           is_enabled = true, status = EXCLUDED.status, last_verified_at = NOW(), verification_error = NULL, updated_at = NOW()`,
+        [tenantId, mode, pubKey, secKey, webhookSec, verifiedStatus]
+      );
+      return res.status(200).json({
+        success: true,
+        provider_id: "stripe",
+        mode,
+        status: verifiedStatus,
+        message: `Stripe ${mode.toUpperCase()} credentials verified against api.stripe.com and activated for global currencies!`,
+      });
+    }
 
     const keyId = String(body.key_id || "").trim();
     const keySecret = String(body.key_secret || "").trim();

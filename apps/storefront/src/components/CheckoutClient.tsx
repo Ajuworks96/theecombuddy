@@ -88,6 +88,22 @@ const CheckoutClientContent: React.FC<CheckoutClientProps> = ({
       if (!res.ok) return false;
       const json = await res.json();
       if (json.cart) {
+        // Non-blocking abandoned checkout capture for WhatsApp/email recovery
+        if (data.email || data.shipping_address?.phone) {
+          fetch("/api/medusa/store/cart/recover", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              cart_id: cart.id,
+              email: data.email,
+              phone: data.shipping_address?.phone,
+              customer_name: `${data.shipping_address?.first_name || ""} ${data.shipping_address?.last_name || ""}`.trim(),
+              currency: currentRegion?.currency_code?.toUpperCase() || "INR",
+              cart_total: Number((json.cart.total ?? cart.total ?? 0)),
+              checkout_url: typeof window !== "undefined" ? window.location.href : "",
+            }),
+          }).catch(() => {});
+        }
         // Refresh shipping options for newly set address
         await loadShippingOptions(cart.id);
         return true;

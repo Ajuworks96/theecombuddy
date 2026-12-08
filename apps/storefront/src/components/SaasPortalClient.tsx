@@ -369,6 +369,7 @@ export function SaasPortalClient({
   const [promptInput, setPromptInput] = useState("");
   const [igHandleInput, setIgHandleInput] = useState("");
   const [exportBufferPct, setExportBufferPct] = useState<number>(20);
+  const [refineInput, setRefineInput] = useState("");
   const [promptLoading, setPromptLoading] = useState(false);
   const [promptError, setPromptError] = useState<string | null>(null);
   const [generatedBlueprint, setGeneratedBlueprint] = useState<StoreBlueprint | null>(null);
@@ -476,6 +477,44 @@ export function SaasPortalClient({
       }
     } catch (err: any) {
       setPromptError(err?.message || "Network error while generating storefront blueprint.");
+    } finally {
+      setPromptLoading(false);
+    }
+  };
+
+  const handleRefineBlueprint = async (instructionOverride?: string) => {
+    const activeRefine = (instructionOverride ?? refineInput).trim();
+    if (!generatedBlueprint || activeRefine.length < 3) return;
+    setPromptError(null);
+    setPromptLoading(true);
+    try {
+      const res = await fetch("/api/saas/prompt-architect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: promptInput || generatedBlueprint.tagline,
+          instagramHandle: igHandleInput,
+          internationalBufferPct: exportBufferPct,
+          refineInstruction: activeRefine,
+          currentBlueprint: {
+            ...generatedBlueprint,
+            customProducts: blueprintProducts,
+          },
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.blueprint) {
+        setPromptError(json.error || "Unable to apply refinement.");
+        return;
+      }
+      const bp = json.blueprint as StoreBlueprint;
+      setGeneratedBlueprint(bp);
+      setBlueprintProducts(bp.customProducts || []);
+      setStoreName(bp.storeName || "");
+      setCustomSlug(bp.slug || "");
+      setRefineInput("");
+    } catch (err: any) {
+      setPromptError(err?.message || "Failed to refine storefront blueprint.");
     } finally {
       setPromptLoading(false);
     }
@@ -1438,6 +1477,49 @@ export function SaasPortalClient({
                             <div className="bg-white rounded-xl border border-slate-200 px-3 py-2.5 flex items-center gap-2">
                               <span className="w-2 h-2 rounded-full bg-violet-500 shrink-0" />
                               <span className="font-semibold text-slate-800">7 Legal Policies</span>
+                            </div>
+                          </div>
+
+                          {/* Conversational Store Editor (Ask changes in plain words) */}
+                          <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-slate-800">
+                                Chat Edit Your Storefront
+                              </span>
+                              <div className="flex flex-wrap gap-1">
+                                {[
+                                  { label: "Dark Emerald Theme", cmd: "Make theme dark emerald" },
+                                  { label: "US +20% Export", cmd: "Increase US and Dubai prices by 20%" },
+                                  { label: "Gold Accent", cmd: "Use royal gold accent" },
+                                ].map((chip) => (
+                                  <button
+                                    key={chip.label}
+                                    type="button"
+                                    disabled={promptLoading}
+                                    onClick={() => handleRefineBlueprint(chip.cmd)}
+                                    className="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-violet-600 hover:text-white text-[10px] font-semibold text-slate-700 transition-colors"
+                                  >
+                                    {chip.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={refineInput}
+                                onChange={(e) => setRefineInput(e.target.value)}
+                                placeholder="e.g. Dark green look, raise Dubai price 15%, rename to Kochi Loom..."
+                                className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs focus:outline-none focus:border-violet-600"
+                              />
+                              <button
+                                type="button"
+                                disabled={promptLoading || !refineInput.trim()}
+                                onClick={() => handleRefineBlueprint()}
+                                className="px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold disabled:opacity-50"
+                              >
+                                Apply
+                              </button>
                             </div>
                           </div>
                         </>

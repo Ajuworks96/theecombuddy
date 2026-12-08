@@ -428,7 +428,7 @@ export function SaasPortalClient({
     scrollTarget?: string;
   }) => {
     const activePrompt = (opts?.prompt ?? promptInput).trim();
-    const activeIg = (opts?.ig ?? igHandleInput).trim();
+    const activeIg = (opts?.ig !== undefined ? opts.ig : igHandleInput).trim();
     const activeBuffer = opts?.buffer ?? exportBufferPct;
 
     if (opts?.prompt !== undefined) {
@@ -714,7 +714,7 @@ export function SaasPortalClient({
             </div>
 
             <h1 className="text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-[-0.03em] leading-[1.08] text-slate-950">
-              A Complete E-Commerce Store Built From{" "}
+              A Complete <span className="whitespace-nowrap">E&#8209;Commerce</span> Store Built From{" "}
               <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-500 bg-clip-text text-transparent">
                 Your Prompt.
               </span>
@@ -731,7 +731,10 @@ export function SaasPortalClient({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  handleDraftBlueprint({ prompt: heroPromptInput || PROMPT_STARTERS[0].prompt });
+                  handleDraftBlueprint({
+                    prompt: heroPromptInput || PROMPT_STARTERS[0].prompt,
+                    ig: "",
+                  });
                 }}
                 className="flex flex-col sm:flex-row gap-2.5"
               >
@@ -809,123 +812,173 @@ export function SaasPortalClient({
             )}
           </div>
 
-          {/* Right Hero Stage: Signature Laptop + Overlapping Mobile Phone Frame */}
-          <div className="lg:col-span-6 relative pb-8 sm:pb-6">
-            {/* Desktop Laptop Screen Frame */}
-            <div className="bg-slate-950 rounded-2xl p-2 sm:p-2.5 shadow-2xl shadow-slate-900/15 border border-slate-800">
-              {/* Browser top dots */}
-              <div className="flex items-center justify-between px-3 pb-2 text-[10px] text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-rose-400" />
-                  <span className="w-2 h-2 rounded-full bg-amber-400" />
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          {/* Right Hero Stage: Studio MacBook Pro Unibody + Tall iPhone 16 Pro Titanium */}
+          <div className="lg:col-span-6 relative pb-8 sm:pb-6 sm:pr-4">
+            {/* MacBook Pro Lid Frame */}
+            <div className="relative">
+              <div className="bg-[#0E1015] rounded-t-[18px] p-[8px] pb-[10px] shadow-[0_32px_70px_-15px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/15">
+                {/* Centered Hardware Camera Notch + Address Strip */}
+                <div className="flex items-center justify-between px-3 pb-1.5 text-[10px] text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#FF5F57]" />
+                    <span className="w-2 h-2 rounded-full bg-[#FEBC2E]" />
+                    <span className="w-2 h-2 rounded-full bg-[#28C840]" />
+                  </div>
+                  <div className="px-3 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-[9.5px] text-slate-200 truncate max-w-[200px]">
+                    {generatedBlueprint ? `/s/${generatedBlueprint.slug}` : "shop.yourbrand.com"}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[9.5px] text-emerald-400 font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    SSL Active
+                  </span>
                 </div>
-                <span className="font-mono text-[10px] text-slate-300 truncate max-w-[200px]">
-                  {generatedBlueprint ? `/s/${generatedBlueprint.slug}` : "shop.yourbrand.com"}
-                </span>
-                <span className="text-[10px] text-emerald-400 font-semibold">Live SSL</span>
+
+                {/* Inner Retina Browser Storefront Canvas */}
+                <div className="bg-white rounded-[10px] overflow-hidden text-slate-900">
+                  {/* Editorial Boutique Navbar inside MacBook */}
+                  <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between text-[11px] bg-white">
+                    <span className="font-bold tracking-tight text-slate-950 truncate max-w-[160px]">
+                      {heroStoreTitle}
+                    </span>
+                    <div className="flex items-center gap-3.5 text-slate-500">
+                      <span className="hidden sm:inline">Catalog</span>
+                      <span className="hidden sm:inline">Lookbook</span>
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-semibold text-[10px]">
+                        {generatedBlueprint?.targetsForeign ? "USD / AED" : "INR ₹"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-slate-950">
+                        <IconBagBrand className="w-3 h-3" /> 2
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Boutique Editorial Split Banner */}
+                  <div className="grid grid-cols-12 items-stretch bg-[#F7F6F3]">
+                    <div className="col-span-6 p-4 sm:p-5 flex flex-col justify-center space-y-2.5">
+                      <span className="inline-block w-fit text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-violet-100/90 text-violet-800">
+                        {generatedBlueprint?.presetName || "Atelier Edition"}
+                      </span>
+                      <h3 className="text-sm sm:text-lg font-bold leading-snug tracking-tight text-slate-950">
+                        {heroHeadingText}
+                      </h3>
+                      <p className="text-[10.5px] text-slate-500 leading-relaxed line-clamp-2">
+                        {generatedBlueprint?.tagline || "Handcrafted capsules with localized pricing & express courier delivery."}
+                      </p>
+                      <span className="inline-flex items-center gap-1.5 w-fit px-3 py-1.5 rounded-md bg-slate-950 text-white text-[10px] font-semibold">
+                        Shop Collection &rarr;
+                      </span>
+                    </div>
+                    <div className="col-span-6 aspect-[16/11] overflow-hidden bg-slate-200">
+                      <img
+                        src={heroImg}
+                        alt={heroHeadingText}
+                        className="w-full h-full object-cover object-center transition-all duration-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Clean Aligned 2-Col Featured Product Strip (reserves clean right corridor for iPhone without empty orphan grid gaps!) */}
+                  <div className="p-3 sm:pr-[168px] grid grid-cols-2 gap-2.5 bg-white border-t border-slate-100">
+                    {(generatedBlueprint?.customProducts || [
+                      {
+                        title: "Organic Linen Overshirt",
+                        optionTitle: "Sizes",
+                        optionValues: ["S", "M", "L", "XL"],
+                        thumbnail: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=400&q=80",
+                        prices: { inr: 2499, usd: 34 },
+                      },
+                      {
+                        title: "925 Silver Jhumka",
+                        optionTitle: "Finish",
+                        optionValues: ["Oxidised", "Gold"],
+                        thumbnail: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=400&q=80",
+                        prices: { inr: 1899, usd: 28 },
+                      },
+                    ]).slice(0, 2).map((p: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-2.5 rounded-xl bg-slate-50/90 border border-slate-100 p-2 hover:border-slate-200 transition-colors"
+                      >
+                        <img
+                          src={p.thumbnail}
+                          alt={p.title}
+                          className="w-14 h-14 rounded-lg object-cover shrink-0 bg-white"
+                        />
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="text-[10.5px] font-bold text-slate-900 leading-tight line-clamp-1">
+                            {p.title}
+                          </div>
+                          <div className="text-[9px] text-slate-400">
+                            {p.optionValues?.length ? `${p.optionValues.length} options` : "Ready to ship"}
+                          </div>
+                          <div className="text-[10px] font-mono font-semibold text-slate-800 whitespace-nowrap">
+                            ₹{p.prices?.inr?.toLocaleString?.("en-IN") || p.prices?.inr} &bull; ${p.prices?.usd}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              {/* Storefront Screen Inner Canvas */}
-              <div className="bg-white rounded-xl overflow-hidden text-slate-900">
-                <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-slate-950 truncate">{heroStoreTitle}</span>
-                  <div className="flex items-center gap-3 text-slate-500">
-                    <span>Shop</span>
-                    <span>Collections</span>
-                    <span className="font-semibold text-violet-700">
-                      {generatedBlueprint?.targetsForeign ? "USD / AED" : "INR ₹"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Inner Storefront Hero */}
-                <div className="grid grid-cols-12 items-center bg-[#F9F8FC]">
-                  <div className="col-span-6 p-4 sm:p-5 space-y-2.5">
-                    <span className="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-violet-100 text-violet-700">
-                      {generatedBlueprint?.presetName || "Signature Atelier"}
-                    </span>
-                    <h3 className="text-base sm:text-xl font-bold leading-tight text-slate-950">
-                      {heroHeadingText}
-                    </h3>
-                    <p className="text-[11px] text-slate-500 line-clamp-2">
-                      {generatedBlueprint?.tagline || "Multi-currency storefront ready for global buyers."}
-                    </p>
-                    <span className="inline-block px-3 py-1.5 rounded-md bg-slate-950 text-white text-[10px] font-semibold">
-                      Shop Now &rarr;
-                    </span>
-                  </div>
-                  <div className="col-span-6 aspect-[4/3] overflow-hidden bg-slate-100">
-                    <img
-                      src={heroImg}
-                      alt={heroHeadingText}
-                      className="w-full h-full object-cover object-center transition-all duration-500"
-                    />
-                  </div>
-                </div>
-
-                {/* Mini Product Strip inside Laptop */}
-                <div className="p-3 grid grid-cols-4 gap-2 bg-white border-t border-slate-100">
-                  {(generatedBlueprint?.customProducts || [
-                    {
-                      title: "Linen Shirt",
-                      thumbnail: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80",
-                      prices: { inr: 2499, usd: 34 },
-                    },
-                    {
-                      title: "Silver Jhumka",
-                      thumbnail: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=300&q=80",
-                      prices: { inr: 1899, usd: 28 },
-                    },
-                    {
-                      title: "Studio Audio",
-                      thumbnail: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=300&q=80",
-                      prices: { inr: 6999, usd: 89 },
-                    },
-                    {
-                      title: "Saffron Elixir",
-                      thumbnail: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=300&q=80",
-                      prices: { inr: 1499, usd: 22 },
-                    },
-                  ]).slice(0, 4).map((p: any, idx: number) => (
-                    <div key={idx} className="rounded-lg bg-slate-50 border border-slate-100 p-1.5">
-                      <img
-                        src={p.thumbnail}
-                        alt={p.title}
-                        className="w-full aspect-square object-cover rounded mb-1"
-                      />
-                      <div className="text-[9px] font-semibold text-slate-900 truncate">{p.title}</div>
-                      <div className="text-[9px] font-mono text-slate-500">
-                        ₹{p.prices?.inr} / ${p.prices?.usd}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              {/* Silver Anodized Aluminum Unibody Laptop Deck Lip */}
+              <div className="relative mx-[-10px] sm:mx-[-16px] h-3.5 bg-gradient-to-b from-[#E5E7EB] via-[#CFD5DF] to-[#9CA3AF] rounded-b-xl shadow-md flex justify-center">
+                <div className="w-20 h-1.5 bg-[#94A3B8]/80 rounded-b-md" />
               </div>
             </div>
 
-            {/* Overlapping Mobile Console Widget Card (exact reference placement!) */}
-            <div className="hidden sm:block absolute -bottom-2 -right-2 w-48 bg-white rounded-3xl p-2 shadow-2xl border-4 border-slate-900">
-              <div className="bg-slate-50 rounded-2xl p-3 space-y-2.5">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-bold text-slate-900">Store Overview</span>
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Live</span>
+            {/* Overlapping Tall Titanium iPhone Frame */}
+            <div className="hidden sm:block absolute -bottom-2 -right-1 w-[184px] rounded-[30px] p-[5px] bg-gradient-to-b from-[#2E323D] via-[#171920] to-[#0A0B0E] shadow-[0_28px_60px_-10px_rgba(15,23,42,0.45)] ring-1 ring-white/25">
+              <div className="bg-white rounded-[25px] overflow-hidden pt-2 pb-1.5 px-2.5 space-y-2">
+                {/* Hardware Dynamic Island */}
+                <div className="w-12 h-3 rounded-full bg-slate-950 mx-auto flex items-center justify-end pr-1">
+                  <span className="w-1 h-1 rounded-full bg-indigo-950 ring-1 ring-slate-700" />
                 </div>
-                <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 rounded-xl p-2.5">
-                  <div className="text-[9px] text-slate-500">Direct Payout</div>
-                  <div className="text-base font-bold text-slate-950 font-mono">₹84,250</div>
-                  <div className="text-[9px] font-semibold text-emerald-700">+12.4% &bull; 0% Fee</div>
+
+                <div className="flex items-center justify-between pt-0.5 text-[9.5px]">
+                  <span className="font-bold text-slate-950">Merchant App</span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/70">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    Live
+                  </span>
                 </div>
-                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                  <div className="bg-white rounded-lg p-2 border border-slate-100">
-                    <div className="text-[9px] text-slate-400">Orders</div>
-                    <div className="font-bold text-slate-900">248</div>
+
+                {/* Net Settlement KPI Block */}
+                <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-white border border-emerald-200/70 rounded-xl p-2 space-y-1">
+                  <div className="text-[8.5px] font-medium text-slate-500">Direct Payout (0% Fee)</div>
+                  <div className="text-[15px] font-bold tracking-tight text-slate-950 font-mono">
+                    ₹84,250
                   </div>
-                  <div className="bg-white rounded-lg p-2 border border-slate-100">
-                    <div className="text-[9px] text-slate-400">Countries</div>
-                    <div className="font-bold text-violet-700">5 Currencies</div>
+                  <div className="flex items-center justify-between text-[8.5px]">
+                    <span className="font-semibold text-emerald-700">+12.4% wk</span>
+                    <span className="text-slate-400">Razorpay + COD</span>
                   </div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-1.5 text-[9.5px]">
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[8px] text-slate-400">Orders</div>
+                    <div className="font-bold text-slate-950">248</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[8px] text-slate-400">Currencies</div>
+                    <div className="font-bold text-violet-700">5 Active</div>
+                  </div>
+                </div>
+
+                {/* Live Fulfillment Event Row */}
+                <div className="rounded-lg bg-slate-950 text-white px-2 py-1.5 flex items-center justify-between text-[8.5px]">
+                  <div>
+                    <div className="font-semibold">#1048 &bull; Dubai</div>
+                    <div className="text-slate-400">AED 169 Paid</div>
+                  </div>
+                  <span className="px-1.5 py-0.5 rounded bg-violet-500/30 text-violet-200 font-semibold">
+                    AWB Ready
+                  </span>
+                </div>
+
+                {/* iOS Home Indicator */}
+                <div className="w-12 h-1 rounded-full bg-slate-300 mx-auto pt-0.5" />
               </div>
             </div>
           </div>
@@ -1092,11 +1145,18 @@ export function SaasPortalClient({
           {/* Right Workspace Mockup Card (exact dark sidebar + interactive dashboard tabs from mockup!) */}
           <div className="lg:col-span-7">
             <div className="rounded-2xl overflow-hidden border border-slate-200/90 shadow-2xl shadow-violet-950/10 bg-white">
-              {/* Top Interactive Switcher Chrome */}
-              <div className="px-4 py-2.5 bg-slate-100/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                  <span className="w-2.5 h-2.5 rounded-full bg-violet-600" />
-                  <span>{generatedBlueprint ? generatedBlueprint.storeName : "Merchant Console"}</span>
+              {/* Top Authentic Browser Console Chrome */}
+              <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3 text-xs font-semibold text-slate-700">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+                  </div>
+                  <span className="text-slate-300">|</span>
+                  <span className="font-semibold text-slate-900 truncate max-w-[160px]">
+                    {generatedBlueprint ? generatedBlueprint.storeName : "Flagship Console"}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
                   <button
@@ -1135,15 +1195,15 @@ export function SaasPortalClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-12 min-h-[380px]">
-                {/* Dark Slate Sidebar matching reference mockup */}
-                <div className="hidden sm:flex sm:col-span-3 bg-[#151722] text-slate-400 p-4 flex-col justify-between text-xs">
-                  <div className="space-y-4">
+              <div className="grid grid-cols-12">
+                {/* Dark Slate Sidebar matching authentic production Merchant Console */}
+                <div className="hidden sm:flex sm:col-span-3 bg-[#12141E] text-slate-400 p-4 flex-col justify-between text-xs min-h-[395px]">
+                  <div className="space-y-5">
                     <div className="flex items-center gap-2 text-white font-semibold">
-                      <span className="w-5 h-5 rounded bg-violet-600 flex items-center justify-center">
-                        <IconBagBrand className="w-3 h-3 text-white" />
+                      <span className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-xs">
+                        <IconBagBrand className="w-3.5 h-3.5 text-white" />
                       </span>
-                      TheEcomBuddy
+                      Console
                     </div>
                     <div className="space-y-1">
                       {[
@@ -1158,162 +1218,226 @@ export function SaasPortalClient({
                           key={nav.label}
                           type="button"
                           onClick={() => setWorkspaceTab(nav.tab)}
-                          className={`w-full text-left px-2.5 py-1.5 rounded-lg transition-colors ${
+                          className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
                             workspaceTab === nav.tab &&
                             (nav.label === "Overview" ||
                               nav.label === "Prompt Builder" ||
                               nav.label === "Country Pricing")
-                              ? "bg-violet-600/20 text-violet-200 font-semibold"
-                              : "hover:text-white"
+                              ? "bg-white/10 text-white font-semibold"
+                              : "hover:text-white hover:bg-white/5"
                           }`}
                         >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              workspaceTab === nav.tab &&
+                              (nav.label === "Overview" ||
+                                nav.label === "Prompt Builder" ||
+                                nav.label === "Country Pricing")
+                                ? "bg-violet-400"
+                                : "bg-slate-600"
+                            }`}
+                          />
                           {nav.label}
                         </button>
                       ))}
                     </div>
                   </div>
-                  <div className="text-[10px] text-slate-500 border-t border-slate-800 pt-3">
-                    Isolated PostgreSQL Tenant
+                  <div className="pt-3 border-t border-slate-800/80 flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-violet-600/30 text-violet-200 text-[10px] font-bold flex items-center justify-center">
+                      S
+                    </span>
+                    <div className="leading-tight">
+                      <div className="text-[11px] text-slate-200 font-medium">Store Admin</div>
+                      <div className="text-[9.5px] text-emerald-400">SSL Active</div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Inner Workspace Body */}
-                <div className="col-span-12 sm:col-span-9 p-5 sm:p-6 bg-[#FAFAFC]">
+                {/* Dense Realistic Workspace Content Area */}
+                <div className="col-span-12 sm:col-span-9 p-5 bg-[#FAFAFC]">
                   {workspaceTab === "analytics" && (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-slate-950">Store Overview</h3>
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-950">Store Overview</h3>
+                          <p className="text-[11px] text-slate-500">Multi-currency revenue &amp; direct settlement health</p>
+                        </div>
                         <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600">
                           Last 30 Days
                         </span>
                       </div>
 
                       <div className="grid grid-cols-3 gap-3">
-                        <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-100">
-                          <div className="text-[11px] text-slate-500">Total Revenue</div>
-                          <div className="text-lg sm:text-xl font-bold text-slate-950 mt-0.5 font-mono">
+                        <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-100">
+                          <div className="text-[10.5px] text-slate-500">Direct Payout</div>
+                          <div className="text-lg font-bold text-slate-950 mt-0.5 font-mono">
                             ₹84,250
                           </div>
-                          <div className="text-[11px] font-semibold text-emerald-700 mt-0.5">+12.4%</div>
+                          <div className="text-[10.5px] font-semibold text-emerald-700 mt-0.5">+12.4% &bull; 0% Fee</div>
                         </div>
-                        <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                          <div className="text-[11px] text-slate-500">Total Orders</div>
-                          <div className="text-lg sm:text-xl font-bold text-slate-950 mt-0.5 font-mono">
+                        <div className="p-3 rounded-xl bg-white border border-slate-200">
+                          <div className="text-[10.5px] text-slate-500">Total Orders</div>
+                          <div className="text-lg font-bold text-slate-950 mt-0.5 font-mono">
                             248
                           </div>
-                          <div className="text-[11px] font-semibold text-emerald-600 mt-0.5">+6.2%</div>
+                          <div className="text-[10.5px] font-semibold text-emerald-600 mt-0.5">AWB Synced</div>
                         </div>
-                        <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                          <div className="text-[11px] text-slate-500">Customers</div>
-                          <div className="text-lg sm:text-xl font-bold text-slate-950 mt-0.5 font-mono">
+                        <div className="p-3 rounded-xl bg-white border border-slate-200">
+                          <div className="text-[10.5px] text-slate-500">Customers</div>
+                          <div className="text-lg font-bold text-slate-950 mt-0.5 font-mono">
                             182
                           </div>
-                          <div className="text-[11px] font-semibold text-violet-600 mt-0.5">Owned List</div>
+                          <div className="text-[10.5px] font-semibold text-violet-700 mt-0.5">100% Owned</div>
                         </div>
                       </div>
 
-                      {/* Sales Performance Soft Curve (matching mockup UI chart) */}
-                      <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+                      {/* Sales Performance Chart with Subtle Gridlines */}
+                      <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-slate-900">Sales Performance</span>
-                          <span className="text-[11px] font-mono text-slate-400">
-                            INR &bull; USD &bull; AED &bull; GBP &bull; EUR
+                          <span className="text-[10.5px] font-mono text-violet-700 bg-violet-50 px-2 py-0.5 rounded">
+                            Peak: ₹4,820/day
                           </span>
                         </div>
-                        <svg viewBox="0 0 400 100" className="w-full h-28 overflow-visible">
+                        <svg viewBox="0 0 400 84" className="w-full h-24 overflow-visible">
                           <defs>
                             <linearGradient id="chartWash" x1="0" x2="0" y1="0" y2="1">
-                              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.28" />
-                              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
+                              <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.22" />
+                              <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
                             </linearGradient>
                           </defs>
+                          <line x1="0" y1="20" x2="400" y2="20" stroke="#e2e8f0" strokeDasharray="3 3" strokeWidth="1" />
+                          <line x1="0" y1="50" x2="400" y2="50" stroke="#e2e8f0" strokeDasharray="3 3" strokeWidth="1" />
                           <path
-                            d="M 0 85 C 45 78, 70 40, 120 48 C 170 55, 200 72, 240 42 C 280 18, 330 22, 400 12 L 400 100 L 0 100 Z"
+                            d="M 0 72 C 45 64, 75 34, 125 40 C 175 46, 205 60, 248 34 C 290 12, 338 18, 400 8 L 400 84 L 0 84 Z"
                             fill="url(#chartWash)"
                           />
                           <path
-                            d="M 0 85 C 45 78, 70 40, 120 48 C 170 55, 200 72, 240 42 C 280 18, 330 22, 400 12"
+                            d="M 0 72 C 45 64, 75 34, 125 40 C 175 46, 205 60, 248 34 C 290 12, 338 18, 400 8"
                             fill="none"
                             stroke="#7c3aed"
                             strokeWidth="2.5"
                             strokeLinecap="round"
                           />
-                          <circle cx="240" cy="42" r="4" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
-                          <circle cx="400" cy="12" r="4.5" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
+                          <circle cx="248" cy="34" r="3.5" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
+                          <circle cx="400" cy="8" r="4" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
                         </svg>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400">
-                          <span>Week 1</span>
-                          <span>Week 2</span>
-                          <span>Week 3</span>
-                          <span>Week 4</span>
+                      </div>
+
+                      {/* Compact Recent Orders Table */}
+                      <div className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100 text-[11px]">
+                        <div className="px-3.5 py-2 flex items-center justify-between">
+                          <span className="font-mono font-semibold text-slate-900">#TEB-1048</span>
+                          <span className="text-slate-500">Dubai (AED)</span>
+                          <span className="font-mono font-semibold text-slate-900">AED 169</span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px]">
+                            AWB Dispatched
+                          </span>
+                        </div>
+                        <div className="px-3.5 py-2 flex items-center justify-between">
+                          <span className="font-mono font-semibold text-slate-900">#TEB-1047</span>
+                          <span className="text-slate-500">Kochi (INR)</span>
+                          <span className="font-mono font-semibold text-slate-900">₹2,499</span>
+                          <span className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 font-semibold text-[10px]">
+                            Razorpay Settled
+                          </span>
                         </div>
                       </div>
                     </div>
                   )}
 
                   {workspaceTab === "preview" && (
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                       {generatedBlueprint ? (
                         <>
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                              <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                                Matched Store Theme
-                              </div>
-                              <div className="text-sm font-bold text-slate-950 mt-0.5">
-                                {generatedBlueprint.presetName}
-                              </div>
-                              <div className="text-[11px] text-violet-700 mt-0.5">
-                                {generatedBlueprint.niche}
+                          {/* Storefront Banner Header Card inside Console */}
+                          <div className="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <img
+                                src={generatedBlueprint.heroSlide.desktopImageUrl}
+                                alt={generatedBlueprint.storeName}
+                                className="w-16 h-12 rounded-lg object-cover border border-slate-100 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-bold text-slate-950 truncate">
+                                    {generatedBlueprint.storeName}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded bg-violet-50 text-violet-700 text-[10px] font-semibold">
+                                    {generatedBlueprint.presetName}
+                                  </span>
+                                </div>
+                                <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                                  /s/{effectiveSlug || generatedBlueprint.slug}
+                                  {generatedBlueprint.instagramHandle
+                                    ? ` • ${generatedBlueprint.instagramHandle}`
+                                    : ""}
+                                </div>
                               </div>
                             </div>
-                            <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                              <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                                Instant URL &amp; Social
-                              </div>
-                              <div className="text-sm font-bold text-slate-950 font-mono mt-0.5 truncate">
-                                /s/{effectiveSlug || generatedBlueprint.slug}
-                              </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">
-                                {generatedBlueprint.instagramHandle || "Direct Multi-Currency Store"}
-                              </div>
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setWorkspaceTab("pricing")}
+                              className="px-3 py-1.5 rounded-lg bg-slate-950 text-white text-[11px] font-semibold hover:bg-slate-800 shrink-0 self-start sm:self-center"
+                            >
+                              Adjust Country Rates &rarr;
+                            </button>
                           </div>
 
-                          <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-slate-900">
-                                Tailored Starter Catalog ({blueprintProducts.length} items)
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setWorkspaceTab("pricing")}
-                                className="text-[11px] font-semibold text-violet-700 hover:underline"
-                              >
-                                Edit Country Prices &rarr;
-                              </button>
+                          {/* Crisp Populated Catalog Rows (zero wrapped currency strings!) */}
+                          <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                            <div className="px-4 py-2.5 flex items-center justify-between text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                              <span>Ready Starter Products</span>
+                              <span>India &bull; USA &bull; UAE Rates</span>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {blueprintProducts.map((item) => (
-                                <div
-                                  key={item.title}
-                                  className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100"
-                                >
+                            {blueprintProducts.map((item) => (
+                              <div
+                                key={item.title}
+                                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
                                   <img
                                     src={item.thumbnail}
                                     alt={item.title}
-                                    className="w-12 h-12 rounded-lg object-cover shrink-0"
+                                    className="w-11 h-11 rounded-lg object-cover border border-slate-100 shrink-0"
                                   />
                                   <div className="min-w-0">
-                                    <div className="text-xs font-bold text-slate-950 truncate">
+                                    <div className="text-xs font-bold text-slate-950">
                                       {item.title}
                                     </div>
-                                    <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                                      ₹{item.prices.inr} &bull; ${item.prices.usd} &bull; AED {item.prices.aed}
+                                    <div className="text-[11px] text-slate-500">
+                                      {item.optionTitle}: {item.optionValues.join(" / ")}
                                     </div>
                                   </div>
                                 </div>
-                              ))}
+                                <div className="flex flex-wrap items-center gap-1.5 shrink-0 font-mono text-[10.5px]">
+                                  <span className="px-2 py-1 rounded bg-slate-100 text-slate-800 whitespace-nowrap">
+                                    IN ₹{item.prices.inr}
+                                  </span>
+                                  <span className="px-2 py-1 rounded bg-slate-100 text-slate-800 whitespace-nowrap">
+                                    US ${item.prices.usd}
+                                  </span>
+                                  <span className="px-2 py-1 rounded bg-slate-100 text-slate-800 whitespace-nowrap">
+                                    AE AED {item.prices.aed}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Setup Readiness Strip */}
+                          <div className="grid grid-cols-3 gap-2.5 text-[11px]">
+                            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2.5 flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                              <span className="font-semibold text-slate-800">Razorpay &amp; COD</span>
+                            </div>
+                            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2.5 flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                              <span className="font-semibold text-slate-800">Courier AWB Sync</span>
+                            </div>
+                            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2.5 flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-violet-500 shrink-0" />
+                              <span className="font-semibold text-slate-800">7 Legal Policies</span>
                             </div>
                           </div>
                         </>

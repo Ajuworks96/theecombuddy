@@ -419,7 +419,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     const rawPrompt = String(body.prompt || "").trim();
-    const igHandle = String(body.instagramHandle || "").trim();
+    const inlineAtMatch = rawPrompt.match(/(?:^|\s)@([a-z0-9._]{2,30})/i);
+    const igHandle = String(body.instagramHandle || (inlineAtMatch ? inlineAtMatch[1] : "")).trim();
     const exportBufferPct = Math.min(100, Math.max(0, Number(body.internationalBufferPct ?? 20)));
 
     if (!rawPrompt || rawPrompt.length < 6) {

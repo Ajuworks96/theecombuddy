@@ -448,7 +448,15 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
           customProducts.length > 0
             ? customProducts.slice(0, 6).map((cp: any, pIdx: number) => {
                 const pTitle = String(cp.title || `${storeName} Edition ${pIdx + 1}`).trim();
-                const pSlug = `${rawSlug}-${pTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28)}-${pIdx + 1}`;
+                const safeTitlePart = pTitle
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-+|-+$/g, "")
+                  .slice(0, 24)
+                  .replace(/-+$/g, "");
+                const pSlug = `${rawSlug}-${safeTitlePart || "item"}-${pIdx + 1}`
+                  .replace(/-{2,}/g, "-")
+                  .replace(/^-+|-+$/g, "");
                 const optTitle = String(cp.optionTitle || "Edition");
                 const optVals = Array.isArray(cp.optionValues) && cp.optionValues.length > 0 ? cp.optionValues.map(String) : ["Standard"];
                 const pricesObj = cp.prices || {};

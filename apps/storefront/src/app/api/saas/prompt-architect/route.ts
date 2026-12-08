@@ -1156,8 +1156,12 @@ export async function POST(req: NextRequest) {
         description: String(llmDraft?.heroDescription || baseBlueprint.heroDescription),
         ctaLabel: "Explore The Collection",
         ctaDestination: "/products",
-        desktopImageUrl: customProducts[0]?.thumbnail || baseBlueprint.heroImage,
-        mobileImageUrl: customProducts[0]?.thumbnail || baseBlueprint.heroImage,
+        desktopImageUrl:
+          (importedProducts && importedProducts.length > 0 ? customProducts[0]?.thumbnail : null) ||
+          baseBlueprint.heroImage,
+        mobileImageUrl:
+          (importedProducts && importedProducts.length > 0 ? customProducts[0]?.thumbnail : null) ||
+          baseBlueprint.heroImage,
         badge: effectiveIg ? `Direct Boutique • @${effectiveIg.replace(/^@/, "")}` : "Signature House Edit",
         textColor: moodSpec.heroStyle === "editorial_fullbleed" ? "#FFFFFF" : customColors.textPrimary,
       },

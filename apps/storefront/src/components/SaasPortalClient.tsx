@@ -1477,7 +1477,7 @@ export function SaasPortalClient({
                     alt={generatedBlueprint.heroSlide.heading}
                     className="absolute inset-0 w-full h-full object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/25" />
                   <div className="relative z-10 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
                     <div className="space-y-1.5 max-w-sm">
                       <span
@@ -2319,7 +2319,7 @@ export function SaasPortalClient({
                             alt={activePreviewBlueprint.heroSlide.heading}
                             className="absolute inset-0 w-full h-full object-cover object-center"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/25" />
                           <div className="relative z-10 max-w-lg space-y-2.5 text-white">
                             <span
                               className="inline-block px-2.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-[0.22em] text-white"

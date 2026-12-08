@@ -112,15 +112,20 @@ export async function POST(req: NextRequest) {
       thumbnail: body.thumbnail || (images && images.length > 0 ? images[0].url : null),
       collection_id: body.collection_id || null,
       options: options.length > 0 ? options : [{ title: "Default", values: ["Default"] }],
-      variants: variants.map((v: any) => ({
-        title: v.title || "Default",
-        sku: v.sku.trim(),
-        options: v.options || (options.length > 0 ? { [options[0].title]: options[0].values[0] } : { Default: "Default" }),
-        prices: (v.prices || [{ currency_code: "inr", amount: 0 }]).map((p: any) => ({
-          currency_code: p.currency_code.toLowerCase(),
-          amount: Math.round(Number(p.amount) || 0),
-        })),
-      })),
+      variants: variants.map((v: any) => {
+        const sanitizedPrices = (v.prices || [{ currency_code: "inr", amount: 0 }])
+          .map((p: any) => ({
+            currency_code: String(p.currency_code || "inr").toLowerCase(),
+            amount: Math.round((Number(p.amount) || 0) * 100) / 100,
+          }))
+          .filter((p: any) => p.currency_code === "inr" || p.amount > 0);
+        return {
+          title: v.title || "Default",
+          sku: v.sku.trim(),
+          options: v.options || (options.length > 0 ? { [options[0].title]: options[0].values[0] } : { Default: "Default" }),
+          prices: sanitizedPrices.length > 0 ? sanitizedPrices : [{ currency_code: "inr", amount: 0 }],
+        };
+      }),
     };
 
     if (categories && categories.length > 0) {

@@ -31,12 +31,19 @@ interface VariantMatrixBuilderProps {
 }
 
 const SUPPORTED_CURRENCIES = [
-  { code: "inr", symbol: "₹", label: "INR (Base)" },
-  { code: "usd", symbol: "$", label: "USD" },
-  { code: "aed", symbol: "AED", label: "AED" },
-  { code: "gbp", symbol: "£", label: "GBP" },
-  { code: "eur", symbol: "€", label: "EUR" },
+  { code: "inr", symbol: "₹", label: "IN · India (INR Base)" },
+  { code: "usd", symbol: "$", label: "US · USA & Global (USD)" },
+  { code: "aed", symbol: "AED", label: "AE · UAE & Gulf (AED)" },
+  { code: "gbp", symbol: "£", label: "GB · United Kingdom (GBP)" },
+  { code: "eur", symbol: "€", label: "EU · Eurozone (EUR)" },
 ];
+
+const DEFAULT_FX_FROM_INR: Record<string, number> = {
+  usd: 0.0119,
+  aed: 0.0437,
+  gbp: 0.0094,
+  eur: 0.011,
+};
 
 export function VariantMatrixBuilder({
   handle,
@@ -55,6 +62,27 @@ export function VariantMatrixBuilder({
   );
 
   const [newValueInputs, setNewValueInputs] = useState<Record<string, string>>({});
+  const [exportBufferPct, setExportBufferPct] = useState<number>(15);
+  const [fxRatesFromInr, setFxRatesFromInr] = useState<Record<string, number>>(DEFAULT_FX_FROM_INR);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/fx")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.rates) return;
+        setFxRatesFromInr({
+          usd: Number(data.rates.USD || DEFAULT_FX_FROM_INR.usd),
+          aed: Number(data.rates.AED || DEFAULT_FX_FROM_INR.aed),
+          gbp: Number(data.rates.GBP || DEFAULT_FX_FROM_INR.gbp),
+          eur: Number(data.rates.EUR || DEFAULT_FX_FROM_INR.eur),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Single default variant state when hasVariants is false
   const [singleVariant, setSingleVariant] = useState<MatrixVariant>(
@@ -81,24 +109,27 @@ export function VariantMatrixBuilder({
     return p !== undefined && p.amount !== null ? p.amount : "";
   };
 
-  // Helper to set price on variant
+  // Helper to set price on variant (preserves decimal cents, lets blank clear non-INR overrides)
   const updateVariantPrice = (
     variantIndex: number,
     currencyCode: string,
     valStr: string
   ) => {
-    const val = valStr === "" ? 0 : Math.max(0, parseFloat(valStr) || 0);
+    const code = currencyCode.toLowerCase();
     const updated = [...matrixVariants];
     const variant = { ...updated[variantIndex] };
-    const prices = [...(variant.prices || [])];
+    let prices = [...(variant.prices || [])];
 
-    const idx = prices.findIndex(
-      (p) => p.currency_code.toLowerCase() === currencyCode.toLowerCase()
-    );
-    if (idx >= 0) {
-      prices[idx] = { ...prices[idx], amount: val };
+    if (valStr === "" && code !== "inr") {
+      prices = prices.filter((p) => p.currency_code.toLowerCase() !== code);
     } else {
-      prices.push({ currency_code: currencyCode.toLowerCase(), amount: val });
+      const parsed = valStr === "" ? 0 : Math.max(0, Math.round((parseFloat(valStr) || 0) * 100) / 100);
+      const idx = prices.findIndex((p) => p.currency_code.toLowerCase() === code);
+      if (idx >= 0) {
+        prices[idx] = { ...prices[idx], amount: parsed };
+      } else {
+        prices.push({ currency_code: code, amount: parsed });
+      }
     }
 
     variant.prices = prices;
@@ -107,19 +138,53 @@ export function VariantMatrixBuilder({
   };
 
   const updateSingleVariantPrice = (currencyCode: string, valStr: string) => {
-    const val = valStr === "" ? 0 : Math.max(0, parseFloat(valStr) || 0);
-    const prices = [...(singleVariant.prices || [])];
-    const idx = prices.findIndex(
-      (p) => p.currency_code.toLowerCase() === currencyCode.toLowerCase()
-    );
-    if (idx >= 0) {
-      prices[idx] = { ...prices[idx], amount: val };
+    const code = currencyCode.toLowerCase();
+    let prices = [...(singleVariant.prices || [])];
+
+    if (valStr === "" && code !== "inr") {
+      prices = prices.filter((p) => p.currency_code.toLowerCase() !== code);
     } else {
-      prices.push({ currency_code: currencyCode.toLowerCase(), amount: val });
+      const parsed = valStr === "" ? 0 : Math.max(0, Math.round((parseFloat(valStr) || 0) * 100) / 100);
+      const idx = prices.findIndex((p) => p.currency_code.toLowerCase() === code);
+      if (idx >= 0) {
+        prices[idx] = { ...prices[idx], amount: parsed };
+      } else {
+        prices.push({ currency_code: code, amount: parsed });
+      }
     }
+
     const updated = { ...singleVariant, prices };
     setSingleVariant(updated);
     onChange([], [updated]);
+  };
+
+  const computeForeignCountryPrices = (inrAmount: number) => {
+    const mult = 1 + (Number(exportBufferPct) || 0) / 100;
+    const round2 = (n: number) => Math.max(1, Math.round(n * 100) / 100);
+    return [
+      { currency_code: "inr", amount: inrAmount },
+      { currency_code: "usd", amount: round2(inrAmount * (fxRatesFromInr.usd || DEFAULT_FX_FROM_INR.usd) * mult) },
+      { currency_code: "aed", amount: Math.max(1, Math.round(inrAmount * (fxRatesFromInr.aed || DEFAULT_FX_FROM_INR.aed) * mult)) },
+      { currency_code: "gbp", amount: round2(inrAmount * (fxRatesFromInr.gbp || DEFAULT_FX_FROM_INR.gbp) * mult) },
+      { currency_code: "eur", amount: round2(inrAmount * (fxRatesFromInr.eur || DEFAULT_FX_FROM_INR.eur) * mult) },
+    ];
+  };
+
+  const autoFillSingleForeignRates = () => {
+    const inrVal = Number(getPrice(singleVariant, "inr")) || 0;
+    if (inrVal <= 0) return;
+    const updated = { ...singleVariant, prices: computeForeignCountryPrices(inrVal) };
+    setSingleVariant(updated);
+    onChange([], [updated]);
+  };
+
+  const autoFillMatrixForeignRates = () => {
+    const updated = matrixVariants.map((mv) => {
+      const inrVal = Number(getPrice(mv, "inr")) || 0;
+      if (inrVal <= 0) return mv;
+      return { ...mv, prices: computeForeignCountryPrices(inrVal) };
+    });
+    setMatrixVariants(updated);
   };
 
   // Generate Cartesian product of options
@@ -329,17 +394,44 @@ export function VariantMatrixBuilder({
           </div>
 
           <div>
-            <h5 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-              Currency Pricing
-            </h5>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h5 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                  Country & Currency Manual Pricing
+                </h5>
+                <p className="text-[11px] text-slate-500">
+                  Set an India (INR) rate and manually override any foreign country rate (USD, AED, GBP, EUR).
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="flex items-center gap-1.5 text-[11px] text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-1">
+                  <span>Export Buffer %</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="200"
+                    value={exportBufferPct}
+                    onChange={(e) => setExportBufferPct(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-12 text-xs font-semibold text-slate-900 border-l border-slate-200 pl-1.5 focus:outline-hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={autoFillSingleForeignRates}
+                  className="px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
+                >
+                  Auto-Fill Foreign Rates from India
+                </button>
+              </div>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
               {SUPPORTED_CURRENCIES.map((curr) => (
                 <div key={curr.code} className="bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="block text-[11px] font-medium text-slate-500 mb-1">
+                  <span className="block text-[11px] font-semibold text-slate-600 mb-1">
                     {curr.label}
                   </span>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-xs text-slate-400 font-medium pointer-events-none">
+                    <span className="absolute inset-y-0 left-0 pl-2 flex items-center text-[11px] text-slate-400 font-medium pointer-events-none">
                       {curr.symbol}
                     </span>
                     <input
@@ -348,8 +440,8 @@ export function VariantMatrixBuilder({
                       min="0"
                       value={getPrice(singleVariant, curr.code)}
                       onChange={(e) => updateSingleVariantPrice(curr.code, e.target.value)}
-                      placeholder="0"
-                      className="w-full pl-7 pr-2 py-1.5 text-sm bg-transparent border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-medium text-slate-800"
+                      placeholder={curr.code === "inr" ? "0" : "Auto / Manual"}
+                      className="w-full pl-9 pr-2 py-1.5 text-sm bg-transparent border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-emerald-500 font-medium text-slate-800"
                     />
                   </div>
                 </div>
@@ -459,14 +551,34 @@ export function VariantMatrixBuilder({
           {/* Generated Matrix Table */}
           {matrixVariants.length > 0 && (
             <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
-              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h5 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
                     Variant Combinations ({matrixVariants.length})
                   </h5>
                   <p className="text-[11px] text-slate-500">
-                    Define unique SKUs and specific multi-currency prices for each variant
+                    Define unique SKUs and manual per-country rates (India INR + USA USD, UAE AED, UK GBP, EU EUR)
                   </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-1.5 text-[11px] text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-1">
+                    <span>Export Buffer %</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="200"
+                      value={exportBufferPct}
+                      onChange={(e) => setExportBufferPct(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-12 text-xs font-semibold text-slate-900 border-l border-slate-200 pl-1.5 focus:outline-hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={autoFillMatrixForeignRates}
+                    className="px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
+                  >
+                    Auto-Fill Foreign Rates from India
+                  </button>
                 </div>
               </div>
 
@@ -476,11 +588,11 @@ export function VariantMatrixBuilder({
                     <tr>
                       <th className="px-3 py-2.5">Variant</th>
                       <th className="px-3 py-2.5 min-w-[140px]">SKU</th>
-                      <th className="px-3 py-2.5 min-w-[90px]">INR (₹)*</th>
-                      <th className="px-3 py-2.5 min-w-[85px]">USD ($)</th>
-                      <th className="px-3 py-2.5 min-w-[85px]">AED</th>
-                      <th className="px-3 py-2.5 min-w-[85px]">GBP (£)</th>
-                      <th className="px-3 py-2.5 min-w-[85px]">EUR (€)</th>
+                      <th className="px-3 py-2.5 min-w-[95px]">IN · INR (₹)*</th>
+                      <th className="px-3 py-2.5 min-w-[90px]">US · USD ($)</th>
+                      <th className="px-3 py-2.5 min-w-[90px]">AE · AED</th>
+                      <th className="px-3 py-2.5 min-w-[90px]">GB · GBP (£)</th>
+                      <th className="px-3 py-2.5 min-w-[90px]">EU · EUR (€)</th>
                       <th className="px-3 py-2.5 min-w-[80px]">Stock</th>
                     </tr>
                   </thead>
@@ -508,6 +620,7 @@ export function VariantMatrixBuilder({
                         <td className="px-3 py-2">
                           <input
                             type="number"
+                            step="any"
                             min="0"
                             value={getPrice(mv, "inr")}
                             onChange={(e) =>
@@ -520,48 +633,52 @@ export function VariantMatrixBuilder({
                         <td className="px-3 py-2">
                           <input
                             type="number"
+                            step="any"
                             min="0"
                             value={getPrice(mv, "usd")}
                             onChange={(e) =>
                               updateVariantPrice(vIdx, "usd", e.target.value)
                             }
-                            placeholder="0"
+                            placeholder="Manual"
                             className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                           />
                         </td>
                         <td className="px-3 py-2">
                           <input
                             type="number"
+                            step="any"
                             min="0"
                             value={getPrice(mv, "aed")}
                             onChange={(e) =>
                               updateVariantPrice(vIdx, "aed", e.target.value)
                             }
-                            placeholder="0"
+                            placeholder="Manual"
                             className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                           />
                         </td>
                         <td className="px-3 py-2">
                           <input
                             type="number"
+                            step="any"
                             min="0"
                             value={getPrice(mv, "gbp")}
                             onChange={(e) =>
                               updateVariantPrice(vIdx, "gbp", e.target.value)
                             }
-                            placeholder="0"
+                            placeholder="Manual"
                             className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                           />
                         </td>
                         <td className="px-3 py-2">
                           <input
                             type="number"
+                            step="any"
                             min="0"
                             value={getPrice(mv, "eur")}
                             onChange={(e) =>
                               updateVariantPrice(vIdx, "eur", e.target.value)
                             }
-                            placeholder="0"
+                            placeholder="Manual"
                             className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                           />
                         </td>

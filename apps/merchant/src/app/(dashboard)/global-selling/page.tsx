@@ -235,13 +235,16 @@ export default function GlobalSellingPage() {
     }));
   };
 
-  // Recalculate preview prices using live FX
+  // Recalculate preview prices using live FX while keeping 2-decimal precision for export markets
   const handleApplyFxPreview = (variant: any, baseInr: number) => {
     if (!fxSettings) return;
-    const usd = Math.round(baseInr * (fxSettings.rates.USD || 0.0105) * (1 + Number(fxMarkup) / 100));
-    const aed = Math.round(baseInr * (fxSettings.rates.AED || 0.0385) * (1 + Number(fxMarkup) / 100));
-    const gbp = Math.round(baseInr * (fxSettings.rates.GBP || 0.0079) * (1 + Number(fxMarkup) / 100));
-    const eur = Math.round(baseInr * (fxSettings.rates.EUR || 0.0094) * (1 + Number(fxMarkup) / 100));
+    const round2 = (n: number) => Math.max(1, Math.round(n * 100) / 100);
+    const mult = 1 + Number(fxMarkup) / 100;
+    const base = Number(baseInr || 0);
+    const usd = round2(base * (fxSettings.rates.USD || 0.0119) * mult);
+    const aed = Math.max(1, Math.round(base * (fxSettings.rates.AED || 0.0437) * mult));
+    const gbp = round2(base * (fxSettings.rates.GBP || 0.0094) * mult);
+    const eur = round2(base * (fxSettings.rates.EUR || 0.011) * mult);
 
     setEditedPrices((prev) => ({
       ...prev,
@@ -272,10 +275,12 @@ export default function GlobalSellingPage() {
         for (const v of prod.variants) {
           if (editedPrices[v.id]) {
             const currentPrices = { ...v.prices, ...editedPrices[v.id] };
-            const pricesArr = Object.entries(currentPrices).map(([curr, amt]) => ({
-              currency_code: curr.toLowerCase(),
-              amount: Number(amt),
-            }));
+            const pricesArr = Object.entries(currentPrices)
+              .map(([curr, amt]) => ({
+                currency_code: curr.toLowerCase(),
+                amount: Math.round((Number(amt) || 0) * 100) / 100,
+              }))
+              .filter((p) => p.currency_code === "inr" || p.amount > 0);
 
             updates.push({
               productId: prod.id,
@@ -791,12 +796,12 @@ export default function GlobalSellingPage() {
                 <thead>
                   <tr className="bg-slate-50/75 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
                     <th className="py-3 px-4">Product & Variant</th>
-                    <th className="py-3 px-4 font-mono">INR (₹) Base</th>
-                    <th className="py-3 px-4 font-mono">USD ($)</th>
-                    <th className="py-3 px-4 font-mono">AED (د.إ)</th>
-                    <th className="py-3 px-4 font-mono">GBP (£)</th>
-                    <th className="py-3 px-4 font-mono">EUR (€)</th>
-                    <th className="py-3 px-4 text-right">Live FX Sync</th>
+                    <th className="py-3 px-4 font-mono">IN · India (INR ₹)</th>
+                    <th className="py-3 px-4 font-mono">US · USA (USD $)</th>
+                    <th className="py-3 px-4 font-mono">AE · UAE (AED)</th>
+                    <th className="py-3 px-4 font-mono">GB · UK (GBP £)</th>
+                    <th className="py-3 px-4 font-mono">EU · Europe (EUR €)</th>
+                    <th className="py-3 px-4 text-right">Auto-Fill + Override</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -839,6 +844,8 @@ export default function GlobalSellingPage() {
                               <td className="py-3 px-4">
                                 <input
                                   type="number"
+                                  step="any"
+                                  min="0"
                                   value={inrPrice}
                                   onChange={(e) =>
                                     handlePriceChange(v.id, "INR", Number(e.target.value))
@@ -850,6 +857,8 @@ export default function GlobalSellingPage() {
                               <td className="py-3 px-4">
                                 <input
                                   type="number"
+                                  step="any"
+                                  min="0"
                                   value={usdPrice}
                                   onChange={(e) =>
                                     handlePriceChange(v.id, "USD", Number(e.target.value))
@@ -861,6 +870,8 @@ export default function GlobalSellingPage() {
                               <td className="py-3 px-4">
                                 <input
                                   type="number"
+                                  step="any"
+                                  min="0"
                                   value={aedPrice}
                                   onChange={(e) =>
                                     handlePriceChange(v.id, "AED", Number(e.target.value))
@@ -872,6 +883,8 @@ export default function GlobalSellingPage() {
                               <td className="py-3 px-4">
                                 <input
                                   type="number"
+                                  step="any"
+                                  min="0"
                                   value={gbpPrice}
                                   onChange={(e) =>
                                     handlePriceChange(v.id, "GBP", Number(e.target.value))
@@ -883,6 +896,8 @@ export default function GlobalSellingPage() {
                               <td className="py-3 px-4">
                                 <input
                                   type="number"
+                                  step="any"
+                                  min="0"
                                   value={eurPrice}
                                   onChange={(e) =>
                                     handlePriceChange(v.id, "EUR", Number(e.target.value))
@@ -1028,6 +1043,29 @@ export default function GlobalSellingPage() {
                   placeholder="e.g. US or DE, FR, IT, ES, NL"
                   className="w-full px-3 py-1.5 text-xs font-mono uppercase border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                 />
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {[
+                    { label: "+ GCC (AE, SA, QA, OM, KW, BH)", codes: ["AE", "SA", "QA", "OM", "KW", "BH"] },
+                    { label: "+ US/CA/AU/SG", codes: ["US", "CA", "AU", "SG"] },
+                    { label: "+ Top EU (DE, FR, IT, ES, NL)", codes: ["DE", "FR", "IT", "ES", "NL"] },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        const existing = marketEditCountries
+                          .split(",")
+                          .map((s) => s.trim().toUpperCase())
+                          .filter(Boolean);
+                        const merged = Array.from(new Set([...existing, ...preset.codes]));
+                        setMarketEditCountries(merged.join(", "));
+                      }}
+                      className="px-2 py-0.5 text-[10px] font-mono bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Checkout Readiness Audit Checklist */}

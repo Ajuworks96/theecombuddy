@@ -31,6 +31,89 @@ export interface SaasPlanItem {
   sort_order?: number;
 }
 
+interface BlueprintProduct {
+  title: string;
+  subtitle: string;
+  description: string;
+  thumbnail: string;
+  optionTitle: string;
+  optionValues: string[];
+  prices: {
+    inr: number;
+    usd: number;
+    aed: number;
+    gbp: number;
+    eur: number;
+  };
+}
+
+interface StoreBlueprint {
+  storeName: string;
+  slug: string;
+  niche: string;
+  presetId: string;
+  presetName: string;
+  heroStyle: string;
+  exportBufferPct: number;
+  targetsForeign: boolean;
+  instagramHandle?: string;
+  instagramUrl?: string;
+  tagline: string;
+  announcementText: string;
+  heroSlide: {
+    heading: string;
+    subheading: string;
+    description: string;
+    ctaLabel: string;
+    ctaDestination: string;
+    desktopImageUrl: string;
+    mobileImageUrl: string;
+    badge: string;
+  };
+  editorialStory: {
+    headline: string;
+    paragraph: string;
+  };
+  colors: Record<string, any>;
+  typography: {
+    displayFont: string;
+    bodyFont: string;
+  };
+  styling: Record<string, any>;
+  customProducts: BlueprintProduct[];
+}
+
+const PROMPT_STARTERS = [
+  {
+    label: "IG Silver Jewellery (Kochi → India & Dubai)",
+    ig: "@kochisilveratelier",
+    buffer: 25,
+    prompt:
+      "I sell handmade 925 sterling silver jhumkas and layered pearl necklaces on Instagram from Kochi, shipping to India and Dubai.",
+  },
+  {
+    label: "Cloud Bakery & Export Hampers",
+    ig: "@hearthandcrumble",
+    buffer: 20,
+    prompt:
+      "I run a small-batch Belgian chocolate brownie and artisan gift hamper bakery selling across India and international gifting.",
+  },
+  {
+    label: "Botanical Skincare (India + USA)",
+    ig: "@malabarbotanicals",
+    buffer: 30,
+    prompt:
+      "I sell cold-pressed kumkumadi saffron facial oil and herbal barrier serums for Indian and USA customers.",
+  },
+  {
+    label: "Streetwear & Sneaker Drops (IG Link)",
+    ig: "@kinetikstreetclub",
+    buffer: 20,
+    prompt:
+      "I sell heavyweight boxy hoodies and limited monochrome sneaker drops via Instagram links to India, UK and US.",
+  },
+];
+
 const FALLBACK_PLANS: SaasPlanItem[] = [
   {
     id: "starter",
@@ -223,6 +306,15 @@ export function SaasPortalClient({
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [heroEmail, setHeroEmail] = useState("");
 
+  // Prompt-to-Store Studio State (Beginner / Instagram Seller Friendly)
+  const [promptInput, setPromptInput] = useState("");
+  const [igHandleInput, setIgHandleInput] = useState("");
+  const [exportBufferPct, setExportBufferPct] = useState<number>(20);
+  const [promptLoading, setPromptLoading] = useState(false);
+  const [promptError, setPromptError] = useState<string | null>(null);
+  const [generatedBlueprint, setGeneratedBlueprint] = useState<StoreBlueprint | null>(null);
+  const [blueprintProducts, setBlueprintProducts] = useState<BlueprintProduct[]>([]);
+
   // Store Builder State
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
   const [selectedPlan, setSelectedPlan] = useState<string>("growth");
@@ -261,13 +353,74 @@ export function SaasPortalClient({
     }
   };
 
-  const scrollToBuilder = (planId?: string, prefillEmail?: string) => {
+  const scrollToBuilder = (planId?: string, prefillEmail?: string, targetId = "store-builder") => {
     if (planId) setSelectedPlan(planId);
     if (prefillEmail && prefillEmail.includes("@")) {
       setOwnerEmail(prefillEmail.trim());
     }
-    const el = document.getElementById("store-builder");
+    const el = document.getElementById(targetId);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleDraftBlueprint = async (opts?: { prompt?: string; ig?: string; buffer?: number }) => {
+    const activePrompt = (opts?.prompt ?? promptInput).trim();
+    const activeIg = (opts?.ig ?? igHandleInput).trim();
+    const activeBuffer = opts?.buffer ?? exportBufferPct;
+
+    if (opts?.prompt !== undefined) setPromptInput(opts.prompt);
+    if (opts?.ig !== undefined) setIgHandleInput(opts.ig);
+    if (opts?.buffer !== undefined) setExportBufferPct(opts.buffer);
+
+    setPromptError(null);
+    if (activePrompt.length < 6) {
+      setPromptError("Describe what you sell in one sentence (e.g. handmade jewellery on Instagram).");
+      return;
+    }
+
+    setPromptLoading(true);
+    try {
+      const res = await fetch("/api/saas/prompt-architect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: activePrompt,
+          instagramHandle: activeIg,
+          internationalBufferPct: activeBuffer,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.blueprint) {
+        setPromptError(json.error || "Unable to draft storefront blueprint.");
+        return;
+      }
+      const bp = json.blueprint as StoreBlueprint;
+      setGeneratedBlueprint(bp);
+      setBlueprintProducts(bp.customProducts || []);
+      setStoreName(bp.storeName || "");
+      setCustomSlug(bp.slug || "");
+      setSlugEdited(false);
+      setSeedSamples(true);
+      setCreatedTenant(null);
+    } catch (err: any) {
+      setPromptError(err?.message || "Network error while generating storefront blueprint.");
+    } finally {
+      setPromptLoading(false);
+    }
+  };
+
+  const updateBlueprintProductPrice = (
+    productIdx: number,
+    curr: "inr" | "usd" | "aed" | "gbp" | "eur",
+    rawValue: string
+  ) => {
+    const amount = Math.max(0, Math.round((parseFloat(rawValue) || 0) * 100) / 100);
+    setBlueprintProducts((prev) =>
+      prev.map((item, idx) =>
+        idx === productIdx
+          ? { ...item, prices: { ...item.prices, [curr]: amount } }
+          : item
+      )
+    );
   };
 
   const handleCreateStore = async (e: React.FormEvent) => {
@@ -293,18 +446,38 @@ export function SaasPortalClient({
 
     setSubmitting(true);
     try {
+      const payload: Record<string, any> = {
+        store_name: storeName.trim(),
+        slug: effectiveSlug,
+        owner_name: ownerName.trim() || storeName.trim(),
+        owner_email: ownerEmail.trim().toLowerCase(),
+        password,
+        plan_id: selectedPlan,
+        seed_samples: seedSamples,
+      };
+
+      if (generatedBlueprint) {
+        payload.theme_override = {
+          presetId: generatedBlueprint.presetId,
+          presetName: generatedBlueprint.presetName,
+          colors: generatedBlueprint.colors,
+          typography: generatedBlueprint.typography,
+          styling: generatedBlueprint.styling,
+          heroSlide: generatedBlueprint.heroSlide,
+          editorialStory: generatedBlueprint.editorialStory,
+          instagramUrl: generatedBlueprint.instagramUrl,
+          tagline: generatedBlueprint.tagline,
+          announcementText: generatedBlueprint.announcementText,
+        };
+        if (seedSamples && blueprintProducts.length > 0) {
+          payload.custom_products = blueprintProducts;
+        }
+      }
+
       const res = await fetch("/api/saas/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          store_name: storeName.trim(),
-          slug: effectiveSlug,
-          owner_name: ownerName.trim() || storeName.trim(),
-          owner_email: ownerEmail.trim().toLowerCase(),
-          password,
-          plan_id: selectedPlan,
-          seed_samples: seedSamples,
-        }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -399,10 +572,13 @@ export function SaasPortalClient({
 
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-zinc-600">
             <a href="#advantages" className="hover:text-zinc-950 transition-colors">
-              Advantages
+              Why Independent
             </a>
             <a href="#themes" className="hover:text-zinc-950 transition-colors">
               Storefronts
+            </a>
+            <a href="#prompt-studio" className="hover:text-zinc-950 transition-colors">
+              Prompt Setup
             </a>
             <a href="#sop" className="hover:text-zinc-950 transition-colors">
               Launch SOP
@@ -448,17 +624,17 @@ export function SaasPortalClient({
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           <div className="lg:col-span-6 space-y-7">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              White-Label Commerce Platform
+              Independent Global Storefront OS
             </p>
 
             <h1 className="text-4xl sm:text-5xl xl:text-[58px] font-semibold tracking-[-0.035em] leading-[1.05] text-zinc-950">
-              Your online storefront, engineered for full ownership.
+              Own your traffic, international pricing, and direct checkout.
             </h1>
 
             <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl">
-              Launch a complete e-commerce operation in minutes—built natively with INR, USD, AED,
-              GBP &amp; EUR pricing, Razorpay &amp; COD checkout, Shiprocket &amp; Delhivery
-              tracking, WhatsApp updates, and custom domains with 0% commission.
+              Launch an independent multi-country e-commerce storefront in under 60 seconds—built with
+              manual per-country export pricing (INR, USD, AED, GBP, EUR), Instagram-friendly prompt
+              setup, direct Razorpay &amp; COD settlement, courier tracking, and 0% commission.
             </p>
 
             <form
@@ -483,10 +659,16 @@ export function SaasPortalClient({
               </button>
             </form>
 
-            <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-500 pt-1">
-              <span>14-day full access trial</span>
+            <div className="flex flex-wrap items-center gap-5 text-sm text-zinc-500 pt-1">
+              <button
+                type="button"
+                onClick={() => scrollToBuilder(undefined, undefined, "prompt-studio")}
+                className="font-semibold text-zinc-950 hover:underline inline-flex items-center gap-1.5"
+              >
+                Build via 1-sentence prompt <IconArrowRight className="w-3.5 h-3.5" />
+              </button>
               <span className="text-zinc-300">&bull;</span>
-              <Link href="/" className="font-semibold text-zinc-950 hover:underline inline-flex items-center gap-1.5">
+              <Link href="/" className="font-semibold text-zinc-700 hover:text-zinc-950 hover:underline inline-flex items-center gap-1.5">
                 Explore live flagship store <IconExternalLink className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -534,15 +716,15 @@ export function SaasPortalClient({
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              Platform Advantages
+              Direct Commerce Sovereignty
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950 leading-[1.12]">
-              Built so growing brands stop stitching costly tools together.
+              Built so growing brands never surrender customer data or export margins.
             </h2>
             <p className="text-base text-zinc-600 leading-relaxed">
-              Every capability modern retailers depend on—payments, shipping dispatch, regional
-              pricing, storefront customization, and legal compliance—ships ready inside one clear
-              operating console.
+              Modern closed search-checkout partnerships intercept direct store clicks inside in-app
+              protocol layers while pulling margin and customer identity into pooled feeds. Here you
+              own your URLs, set country prices manually, and accept payments directly.
             </p>
             <div className="pt-2">
               <button
@@ -550,7 +732,7 @@ export function SaasPortalClient({
                 onClick={() => scrollToBuilder()}
                 className="text-sm font-semibold text-zinc-950 underline underline-offset-4 hover:text-zinc-600 transition-colors"
               >
-                Launch your own store environment &rarr;
+                Launch your independent storefront &rarr;
               </button>
             </div>
           </div>
@@ -559,28 +741,33 @@ export function SaasPortalClient({
             {[
               {
                 num: "01",
-                title: "Direct Payment Settlement With 0% Platform Fee",
-                body: "Connect your own Razorpay account alongside Cash on Delivery rules. Every rupee or dollar moves directly into your business bank account with zero platform surcharges.",
+                title: "Zero Walled-Garden Checkout Interception",
+                body: "Closed search and chat-checkout alliances route orders through intermediary flows that obscure buyer contact telemetry. Visitors land on your isolated URL where every email, WhatsApp opt-in, and repeat purchase relationship remains yours.",
               },
               {
                 num: "02",
-                title: "Server-Rendered Auto Geo-IP in Five Currencies",
-                body: "Visitors browsing from India, the United Arab Emirates, Europe, the UK, or the United States automatically receive localized INR, AED, EUR, GBP, and USD pricing.",
+                title: "Manual Per-Country Rates Beyond Blind FX Math",
+                body: "Set exact custom rates per export market—India (INR), United States (USD), United Arab Emirates (AED), United Kingdom (GBP), and Europe (EUR)—on every single product variant to absorb international couriers and customs cleanly.",
               },
               {
                 num: "03",
-                title: "Automated Shiprocket & Delhivery Courier Sync",
-                body: "Generate waybill labels, push tracking links directly into customer accounts, and monitor delivery status inside /orders without third-party shipping subscriptions.",
+                title: "Describe-to-Launch For Instagram Sellers & Beginners",
+                body: "Turn a simple sentence and Instagram handle into a full storefront blueprint with matched theme architecture, sample SKUs, and country pricing—ready to edit and launch live without hiring developers.",
               },
               {
                 num: "04",
-                title: "Transacting Emails & WhatsApp Order Dispatches",
-                body: "Trigger instant order receipts via Resend Email and dispatch tracking confirmations via Meta WhatsApp Cloud API so shoppers stay informed without manual follow-up.",
+                title: "Direct Payment Settlement With 0% Platform Commission",
+                body: "Connect your own Razorpay keys alongside region-aware Cash on Delivery rules. Revenue settles directly into your bank account with zero platform surcharges.",
               },
               {
                 num: "05",
-                title: "Isolated Multi-Tenant Security & Custom Domain SSL",
-                body: "Operate immediately on your hosted /s/<slug> link or map your primary domain (shop.yourbrand.com) with automated DNS verification, SSL protection, and GST-ready CSV exports.",
+                title: "Automated Shiprocket, Delhivery & WhatsApp Dispatches",
+                body: "Generate shipping waybills, sync live tracking inside customer portals, and trigger Resend email plus Meta WhatsApp Cloud delivery notifications from one console.",
+              },
+              {
+                num: "06",
+                title: "Open Data Portability & Custom Domain SSL",
+                body: "In alignment with global digital portability mandates, export your complete catalog, customer roster, and GST order ledgers in CSV anytime—running on custom domains (shop.yourbrand.com) with instant SSL.",
               },
             ].map((adv) => (
               <div key={adv.num} className="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
@@ -884,10 +1071,232 @@ export function SaasPortalClient({
       </section>
 
       {/* ================================================================== */}
-      {/* 7. STORE LAUNCH PROVISIONING STUDIO (60-SECOND BUILDER) */}
+      {/* 7. PROMPT-TO-STORE STUDIO & INSTANT PROVISIONING (60-SEC BUILDER) */}
       {/* ================================================================== */}
       <section id="store-builder" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#F6F5F1]">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-6xl mx-auto space-y-12">
+          {/* PROMPT-TO-STORE FOR BEGINNERS & INSTAGRAM SELLERS */}
+          <div
+            id="prompt-studio"
+            className="bg-white rounded-2xl border border-zinc-200 p-7 sm:p-10 shadow-xs space-y-7"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-zinc-200 pb-6">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  Zero-Code Prompt Storefront Studio
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-950">
+                  Sell on Instagram or starting from scratch? Describe what you sell.
+                </h2>
+                <p className="text-sm text-zinc-600 leading-relaxed">
+                  Type a plain description and optionally paste your Instagram handle. We assemble
+                  a matching storefront theme, tailored starter products, and country rates you can
+                  fine-tune before launching live.
+                </p>
+              </div>
+              {generatedBlueprint && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGeneratedBlueprint(null);
+                    setBlueprintProducts([]);
+                  }}
+                  className="text-xs font-semibold text-zinc-500 hover:text-zinc-950 underline underline-offset-4 shrink-0 self-start lg:self-end"
+                >
+                  Clear blueprint &amp; set up manually
+                </button>
+              )}
+            </div>
+
+            {/* 1-Click IG & Beginner Starters */}
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                Try a Real Seller Starter Example
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {PROMPT_STARTERS.map((starter) => (
+                  <button
+                    key={starter.label}
+                    type="button"
+                    disabled={promptLoading}
+                    onClick={() =>
+                      handleDraftBlueprint({
+                        prompt: starter.prompt,
+                        ig: starter.ig,
+                        buffer: starter.buffer,
+                      })
+                    }
+                    className="px-3.5 py-2 rounded-full border border-zinc-300 bg-[#F6F5F1] hover:bg-zinc-950 hover:text-white hover:border-zinc-950 text-xs font-medium text-zinc-800 transition-colors"
+                  >
+                    {starter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {promptError && (
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                {promptError}
+              </div>
+            )}
+
+            {/* Prompt Input Controls */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+              <div className="lg:col-span-6">
+                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                  Describe your products, origin city &amp; target countries
+                </label>
+                <textarea
+                  rows={2}
+                  value={promptInput}
+                  onChange={(e) => setPromptInput(e.target.value)}
+                  placeholder="e.g. I sell handmade 925 silver jewellery on Instagram from Kochi, shipping across India and Dubai"
+                  className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm text-zinc-950 focus:outline-none focus:border-zinc-950 transition-colors"
+                />
+              </div>
+
+              <div className="lg:col-span-3">
+                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                  Instagram Handle (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={igHandleInput}
+                  onChange={(e) => setIgHandleInput(e.target.value)}
+                  placeholder="@yourpage"
+                  className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm font-mono focus:outline-none focus:border-zinc-950 transition-colors"
+                />
+              </div>
+
+              <div className="lg:col-span-3 flex items-center gap-2">
+                <div className="w-24 shrink-0">
+                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                    Export +%
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={exportBufferPct}
+                    onChange={(e) => setExportBufferPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                    className="w-full px-3 py-3 rounded-xl border border-zinc-300 bg-white text-sm font-mono focus:outline-none focus:border-zinc-950"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={promptLoading}
+                  onClick={() => handleDraftBlueprint()}
+                  className="flex-1 py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  {promptLoading ? (
+                    <>
+                      <IconLoader2 className="w-4 h-4 animate-spin" /> Drafting...
+                    </>
+                  ) : (
+                    <>Draft Blueprint</>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Live Blueprint Preview + Manual Foreign Country Rate Editor */}
+            {generatedBlueprint && (
+              <div className="pt-6 border-t border-zinc-200 space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#F6F5F1] rounded-xl p-5 border border-zinc-200">
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+                      Matched Theme Architecture
+                    </div>
+                    <div className="text-base font-semibold text-zinc-950 mt-1">
+                      {generatedBlueprint.presetName}
+                    </div>
+                    <div className="text-xs text-zinc-600 mt-0.5">{generatedBlueprint.niche}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+                      Store Headline Preview
+                    </div>
+                    <div className="text-sm font-semibold text-zinc-950 mt-1">
+                      {generatedBlueprint.heroSlide.heading}
+                    </div>
+                    <div className="text-xs text-zinc-600 mt-0.5 line-clamp-1">
+                      {generatedBlueprint.tagline}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+                      Channel Identity
+                    </div>
+                    <div className="text-sm font-semibold text-zinc-950 mt-1">
+                      /s/{effectiveSlug || generatedBlueprint.slug}
+                    </div>
+                    <div className="text-xs text-zinc-600 mt-0.5">
+                      {generatedBlueprint.instagramHandle
+                        ? `Linked Instagram: ${generatedBlueprint.instagramHandle}`
+                        : "Direct multi-currency storefront ready"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Editable Pre-Launch Foreign Country Pricing Table */}
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-zinc-950">
+                        Review &amp; Manually Override Country Rates Before Launch
+                      </h3>
+                      <p className="text-xs text-zinc-500">
+                        Adjust exact selling prices for India (INR) or international buyers (USA USD, UAE AED, UK GBP, EU EUR).
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto rounded-xl border border-zinc-200">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-[#F6F5F1] border-b border-zinc-200 text-zinc-600 font-semibold uppercase tracking-wider text-[11px]">
+                          <th className="py-2.5 px-3">Generated Product</th>
+                          <th className="py-2.5 px-3 font-mono">IN (₹ INR)</th>
+                          <th className="py-2.5 px-3 font-mono">US ($ USD)</th>
+                          <th className="py-2.5 px-3 font-mono">AE (AED)</th>
+                          <th className="py-2.5 px-3 font-mono">GB (£ GBP)</th>
+                          <th className="py-2.5 px-3 font-mono">EU (€ EUR)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200 bg-white">
+                        {blueprintProducts.map((bpProd, pIdx) => (
+                          <tr key={bpProd.title}>
+                            <td className="py-2.5 px-3">
+                              <div className="font-semibold text-zinc-950">{bpProd.title}</div>
+                              <div className="text-[11px] text-zinc-500">
+                                {bpProd.optionTitle}: {bpProd.optionValues.join(", ")}
+                              </div>
+                            </td>
+                            {(["inr", "usd", "aed", "gbp", "eur"] as const).map((curr) => (
+                              <td key={curr} className="py-2.5 px-3">
+                                <input
+                                  type="number"
+                                  step="any"
+                                  min="0"
+                                  value={bpProd.prices[curr]}
+                                  onChange={(e) =>
+                                    updateBlueprintProductPrice(pIdx, curr, e.target.value)
+                                  }
+                                  className="w-20 px-2 py-1.5 text-xs font-mono border border-zinc-300 rounded-md focus:outline-none focus:border-zinc-950"
+                                />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Narrative + Retail Workshop Visual */}
           <div className="lg:col-span-5 space-y-6">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
@@ -1113,8 +1522,9 @@ export function SaasPortalClient({
                     className="w-4 h-4 mt-0.5 rounded border-zinc-400 text-zinc-950 focus:ring-0"
                   />
                   <span className="text-xs sm:text-sm text-zinc-700 leading-relaxed">
-                    Pre-seed my store with 2 multi-currency sample products and 7 legal policy pages
-                    for immediate testing
+                    {generatedBlueprint
+                      ? `Apply "${generatedBlueprint.presetName}" theme & pre-seed your ${blueprintProducts.length} drafted products with manual country rates + 7 legal policy pages`
+                      : "Pre-seed my store with 2 multi-currency sample products and 7 legal policy pages for immediate testing"}
                   </span>
                 </label>
 
@@ -1128,6 +1538,10 @@ export function SaasPortalClient({
                       <IconLoader2 className="w-4 h-4 animate-spin" />
                       Provisioning Store Environment...
                     </>
+                  ) : generatedBlueprint ? (
+                    <>
+                      Launch Drafted Storefront Now <IconArrowRight className="w-4 h-4" />
+                    </>
                   ) : (
                     <>
                       Launch My Store Now <IconArrowRight className="w-4 h-4" />
@@ -1137,6 +1551,7 @@ export function SaasPortalClient({
               </form>
             )}
           </div>
+        </div>
         </div>
       </section>
 

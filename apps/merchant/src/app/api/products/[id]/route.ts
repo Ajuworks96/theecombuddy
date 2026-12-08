@@ -92,10 +92,14 @@ async function handleUpdate(
         if (variant.sku) variantPayload.sku = variant.sku;
         if (variant.options) variantPayload.options = variant.options;
         if (Array.isArray(variant.prices)) {
-          variantPayload.prices = variant.prices.map((p: any) => ({
-            currency_code: p.currency_code.toLowerCase(),
-            amount: Math.round(Number(p.amount) || 0),
-          }));
+          const sanitizedPrices = variant.prices
+            .map((p: any) => ({
+              currency_code: String(p.currency_code || "inr").toLowerCase(),
+              amount: Math.round((Number(p.amount) || 0) * 100) / 100,
+            }))
+            .filter((p: any) => p.currency_code === "inr" || p.amount > 0);
+          variantPayload.prices =
+            sanitizedPrices.length > 0 ? sanitizedPrices : [{ currency_code: "inr", amount: 0 }];
         }
 
         if (variant.id) {

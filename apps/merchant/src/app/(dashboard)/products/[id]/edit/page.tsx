@@ -187,16 +187,21 @@ export default function EditProductPage({
         images: images.map((img) => ({ url: img.url })),
         collection_id: selectedCollectionId || null,
         category_ids: selectedCategoryIds,
-        variants: variants.map((v) => ({
-          id: v.id,
-          title: v.title,
-          sku: v.sku.trim(),
-          options: v.options,
-          prices: v.prices.map((p) => ({
-            currency_code: p.currency_code.toLowerCase(),
-            amount: Math.round(Number(p.amount) || 0),
-          })),
-        })),
+        variants: variants.map((v) => {
+          const sanitizedPrices = v.prices
+            .map((p) => ({
+              currency_code: p.currency_code.toLowerCase(),
+              amount: Math.round((Number(p.amount) || 0) * 100) / 100,
+            }))
+            .filter((p) => p.currency_code === "inr" || p.amount > 0);
+          return {
+            id: v.id,
+            title: v.title,
+            sku: v.sku.trim(),
+            options: v.options,
+            prices: sanitizedPrices.length > 0 ? sanitizedPrices : [{ currency_code: "inr", amount: 0 }],
+          };
+        }),
       };
 
       const res = await fetch(`/api/products/${id}`, {

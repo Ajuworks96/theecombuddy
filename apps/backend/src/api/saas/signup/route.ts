@@ -42,30 +42,40 @@ const RESERVED_SLUGS = new Set([
   "media",
 ]);
 
-function buildTenantTheme(storeName: string, slug: string) {
+function buildTenantTheme(
+  storeName: string,
+  slug: string,
+  override?: Record<string, any>
+) {
   const now = new Date().toISOString();
+  const presetId = String(override?.presetId || "velora");
+  const presetName = String(override?.presetName || "Velora Minimal Luxury");
+  const baseHeroImg =
+    override?.heroSlide?.desktopImageUrl ||
+    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=90";
+
   return {
     id: `theme_${slug}_v1`,
     version: 1,
     status: "published",
-    presetId: "velora",
-    presetName: "Velora Minimal Luxury",
+    presetId,
+    presetName,
     updatedAt: now,
     publishedAt: now,
     identity: {
       storeName,
-      tagline: "Curated Direct-to-Consumer Storefront",
+      tagline: String(override?.tagline || "Curated Direct-to-Consumer Storefront"),
       logoUrl: "/images/logo.svg",
       faviconUrl: "/favicon.ico",
       contactEmail: `support@${slug}.theecombuddy.com`,
       contactPhone: "+91 98765 00000",
       contactAddress: "India • Worldwide Shipping",
       businessHours: "Mon - Sat: 9:00 AM - 7:00 PM IST",
-      socialLinks: {},
+      socialLinks: override?.instagramUrl ? { instagram: String(override.instagramUrl) } : {},
     },
     typography: {
-      displayFont: "Playfair Display",
-      bodyFont: "Plus Jakarta Sans",
+      displayFont: override?.typography?.displayFont || "Playfair Display",
+      bodyFont: override?.typography?.bodyFont || "Plus Jakarta Sans",
       monoFont: "JetBrains Mono",
       headingWeight: "semibold",
       bodySize: "base",
@@ -89,17 +99,25 @@ function buildTenantTheme(storeName: string, slug: string) {
       headerText: "#1C1917",
       footerBg: "#1C1917",
       footerText: "#D6D3D1",
+      ...(override?.colors || {}),
     },
     styling: {
       borderRadius: "md",
       buttonStyle: "rounded",
       cardStyle: "tactile",
       headerStyle: "floating",
+      heroStyle: "editorial_fullbleed",
+      productAspect: "portrait",
+      gridColumns: 4,
+      ...(override?.styling || {}),
     },
     announcement: {
       enabled: true,
-      text: `WELCOME TO ${storeName.toUpperCase()} • COMPLIMENTARY SHIPPING & EASY RETURNS`,
-      bgColor: "#C28E5C",
+      text: String(
+        override?.announcementText ||
+          `WELCOME TO ${storeName.toUpperCase()} • COMPLIMENTARY SHIPPING & EASY RETURNS`
+      ),
+      bgColor: override?.colors?.brandPrimary || "#C28E5C",
       textColor: "#FFFFFF",
       closeable: true,
       linkUrl: "/products",
@@ -127,22 +145,23 @@ function buildTenantTheme(storeName: string, slug: string) {
           id: `slide_${slug}_1`,
           isActive: true,
           displayOrder: 1,
-          heading: `${storeName} Signature Collection`,
-          subheading: "curated direct-to-consumer",
-          description: `Discover thoughtfully crafted essentials directly from ${storeName}, complete with multi-currency pricing and express doorstep delivery.`,
-          ctaLabel: "Shop Collection",
+          heading: String(override?.heroSlide?.heading || `${storeName} Signature Collection`),
+          subheading: String(override?.heroSlide?.subheading || "curated direct-to-consumer"),
+          description: String(
+            override?.heroSlide?.description ||
+              `Discover thoughtfully crafted essentials directly from ${storeName}, complete with multi-currency pricing and express doorstep delivery.`
+          ),
+          ctaLabel: String(override?.heroSlide?.ctaLabel || "Shop Collection"),
           ctaDestination: "/products",
-          desktopImageUrl:
-            "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=90",
-          mobileImageUrl:
-            "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=85",
+          desktopImageUrl: baseHeroImg,
+          mobileImageUrl: baseHeroImg,
           textAlignment: "left",
           overlayColor: "#1C1917",
-          overlayOpacity: 0,
-          textColor: "#15251B",
-          buttonBgColor: "#27593B",
+          overlayOpacity: 25,
+          textColor: override?.colors?.textPrimary || "#15251B",
+          buttonBgColor: override?.colors?.brandPrimary || "#27593B",
           buttonTextColor: "#FFFFFF",
-          badge: "Official Storefront",
+          badge: String(override?.heroSlide?.badge || "Official Storefront"),
         },
         {
           id: `slide_${slug}_2`,
@@ -172,7 +191,20 @@ function buildTenantTheme(storeName: string, slug: string) {
       { id: "sec_trust", type: "trust_benefits", title: "Store Guarantees", isEnabled: true, displayOrder: 2, config: {} },
       { id: "sec_products", type: "featured_products", title: "Signature Products", isEnabled: true, displayOrder: 3, config: { limit: 8 } },
       { id: "sec_promo", type: "promotional_banner", title: "Seasonal Archive", isEnabled: true, displayOrder: 4, config: {} },
-      { id: "sec_editorial", type: "editorial_story", title: "Our Story", isEnabled: true, displayOrder: 5, config: {} },
+      {
+        id: "sec_editorial",
+        type: "editorial_story",
+        title: "Our Story",
+        isEnabled: true,
+        displayOrder: 5,
+        config: override?.editorialStory
+          ? {
+              headline: override.editorialStory.headline,
+              paragraph: override.editorialStory.paragraph,
+              mainImage: baseHeroImg,
+            }
+          : {},
+      },
       { id: "sec_newsletter", type: "newsletter", title: "Stay Updated", isEnabled: true, displayOrder: 6, config: {} },
     ],
     footer: {
@@ -235,7 +267,9 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     const ownerEmail = String(body.owner_email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const requestedPlan = String(body.plan_id || "starter").trim().toLowerCase();
-    const seedSamples = body.seed_sample_products !== false;
+    const seedSamples = body.seed_samples !== false && body.seed_sample_products !== false;
+    const themeOverride = body.theme_override && typeof body.theme_override === "object" ? body.theme_override : undefined;
+    const customProducts = Array.isArray(body.custom_products) ? body.custom_products : [];
 
     if (storeName.length < 2 || storeName.length > 80) {
       return res.status(400).json({ message: "Store name must be between 2 and 80 characters." });
@@ -371,11 +405,11 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     );
 
     // 6. Seed Personalized Starter Theme (Published + Draft) for the New Store
-    const starterTheme = buildTenantTheme(storeName, rawSlug);
+    const starterTheme = buildTenantTheme(storeName, rawSlug, themeOverride);
     await db.query(
       `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at, published_at)
-       VALUES ($1, $2, 1, 'published', 'velora', 'Velora Minimal Luxury', $3::jsonb, $4, NOW(), NOW(), NOW()),
-              ($5, $2, 1, 'draft', 'velora', 'Velora Minimal Luxury', $6::jsonb, $4, NOW(), NOW(), NULL)`,
+       VALUES ($1, $2, 1, 'published', $7, $8, $3::jsonb, $4, NOW(), NOW(), NOW()),
+              ($5, $2, 1, 'draft', $7, $8, $6::jsonb, $4, NOW(), NOW(), NULL)`,
       [
         `theme_pub_${tenantId}`,
         tenantId,
@@ -383,6 +417,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
         ownerEmail,
         `theme_dft_${tenantId}`,
         JSON.stringify({ ...starterTheme, id: `theme_dft_${tenantId}`, status: "draft", publishedAt: null }),
+        starterTheme.presetId,
+        starterTheme.presetName,
       ]
     );
 
@@ -405,88 +441,130 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       );
     }
 
-    // 8. Optionally Seed 2 Starter Demo Products Scoped Strictly to This Tenant's Sales Channel
-    if (seedSamples) {
+    // 8. Seed Custom Niche Products OR 2 Starter Demo Products Scoped Strictly to This Tenant's Sales Channel
+    if (seedSamples || customProducts.length > 0) {
       try {
+        const productsToCreate =
+          customProducts.length > 0
+            ? customProducts.slice(0, 6).map((cp: any, pIdx: number) => {
+                const pTitle = String(cp.title || `${storeName} Edition ${pIdx + 1}`).trim();
+                const pSlug = `${rawSlug}-${pTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28)}-${pIdx + 1}`;
+                const optTitle = String(cp.optionTitle || "Edition");
+                const optVals = Array.isArray(cp.optionValues) && cp.optionValues.length > 0 ? cp.optionValues.map(String) : ["Standard"];
+                const pricesObj = cp.prices || {};
+                const inrAmt = Number(pricesObj.inr ?? 1499);
+                const usdAmt = Number(pricesObj.usd ?? 22);
+                const aedAmt = Number(pricesObj.aed ?? 79);
+                const gbpAmt = Number(pricesObj.gbp ?? 18);
+                const eurAmt = Number(pricesObj.eur ?? 20);
+                const imgUrl = cp.thumbnail || "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85";
+
+                return {
+                  title: pTitle,
+                  handle: pSlug,
+                  subtitle: String(cp.subtitle || "Launch Edition"),
+                  description: String(cp.description || `${pTitle} — available direct from ${storeName}.`),
+                  status: "published" as const,
+                  thumbnail: imgUrl,
+                  images: [{ url: imgUrl }],
+                  sales_channels: [{ id: salesChannel.id }],
+                  options: [{ title: optTitle, values: optVals }],
+                  variants: optVals.slice(0, 3).map((val: string, vIdx: number) => ({
+                    title: val,
+                    sku: `${rawSlug.toUpperCase().slice(0, 5)}-${pIdx + 1}-${vIdx + 1}`,
+                    manage_inventory: false,
+                    options: { [optTitle]: val },
+                    prices: [
+                      { amount: inrAmt, currency_code: "inr" },
+                      { amount: usdAmt, currency_code: "usd" },
+                      { amount: aedAmt, currency_code: "aed" },
+                      { amount: gbpAmt, currency_code: "gbp" },
+                      { amount: eurAmt, currency_code: "eur" },
+                    ],
+                  })),
+                };
+              })
+            : [
+                {
+                  title: `${storeName} Botanical Elixir`,
+                  handle: `${rawSlug}-botanical-elixir`,
+                  subtitle: "Starter Catalog Showcase Item",
+                  description: `Launch-ready signature product for ${storeName}. Edit or replace anytime inside your Merchant Dashboard.`,
+                  status: "published" as const,
+                  thumbnail:
+                    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",
+                  images: [
+                    {
+                      url: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",
+                    },
+                  ],
+                  sales_channels: [{ id: salesChannel.id }],
+                  options: [{ title: "Size", values: ["100ml", "200ml"] }],
+                  variants: [
+                    {
+                      title: "100ml",
+                      sku: `${rawSlug.toUpperCase().slice(0, 6)}-001-100`,
+                      manage_inventory: false,
+                      options: { Size: "100ml" },
+                      prices: [
+                        { amount: 1499, currency_code: "inr" },
+                        { amount: 19, currency_code: "usd" },
+                        { amount: 69, currency_code: "aed" },
+                        { amount: 15, currency_code: "gbp" },
+                        { amount: 17, currency_code: "eur" },
+                      ],
+                    },
+                    {
+                      title: "200ml",
+                      sku: `${rawSlug.toUpperCase().slice(0, 6)}-001-200`,
+                      manage_inventory: false,
+                      options: { Size: "200ml" },
+                      prices: [
+                        { amount: 2499, currency_code: "inr" },
+                        { amount: 29, currency_code: "usd" },
+                        { amount: 109, currency_code: "aed" },
+                        { amount: 24, currency_code: "gbp" },
+                        { amount: 27, currency_code: "eur" },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  title: `${storeName} Artisan Ceramic Set`,
+                  handle: `${rawSlug}-artisan-ceramic-set`,
+                  subtitle: "Limited Edition Craft",
+                  description: `Handcrafted starter showcase piece in ${storeName}'s catalog with multi-currency checkout ready.`,
+                  status: "published" as const,
+                  thumbnail:
+                    "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85",
+                  images: [
+                    {
+                      url: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85",
+                    },
+                  ],
+                  sales_channels: [{ id: salesChannel.id }],
+                  options: [{ title: "Edition", values: ["Classic"] }],
+                  variants: [
+                    {
+                      title: "Classic",
+                      sku: `${rawSlug.toUpperCase().slice(0, 6)}-002-STD`,
+                      manage_inventory: false,
+                      options: { Edition: "Classic" },
+                      prices: [
+                        { amount: 1999, currency_code: "inr" },
+                        { amount: 25, currency_code: "usd" },
+                        { amount: 89, currency_code: "aed" },
+                        { amount: 20, currency_code: "gbp" },
+                        { amount: 23, currency_code: "eur" },
+                      ],
+                    },
+                  ],
+                },
+              ];
+
         await createProductsWorkflow(req.scope).run({
           input: {
-            products: [
-              {
-                title: `${storeName} Botanical Elixir`,
-                handle: `${rawSlug}-botanical-elixir`,
-                subtitle: "Starter Catalog Showcase Item",
-                description: `Launch-ready signature product for ${storeName}. Edit or replace anytime inside your Merchant Dashboard.`,
-                status: "published",
-                thumbnail:
-                  "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",
-                images: [
-                  {
-                    url: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",
-                  },
-                ],
-                sales_channels: [{ id: salesChannel.id }],
-                options: [{ title: "Size", values: ["100ml", "200ml"] }],
-                variants: [
-                  {
-                    title: "100ml",
-                    sku: `${rawSlug.toUpperCase().slice(0, 6)}-001-100`,
-                    manage_inventory: false,
-                    options: { Size: "100ml" },
-                    prices: [
-                      { amount: 1499, currency_code: "inr" },
-                      { amount: 19, currency_code: "usd" },
-                      { amount: 69, currency_code: "aed" },
-                      { amount: 15, currency_code: "gbp" },
-                      { amount: 17, currency_code: "eur" },
-                    ],
-                  },
-                  {
-                    title: "200ml",
-                    sku: `${rawSlug.toUpperCase().slice(0, 6)}-001-200`,
-                    manage_inventory: false,
-                    options: { Size: "200ml" },
-                    prices: [
-                      { amount: 2499, currency_code: "inr" },
-                      { amount: 29, currency_code: "usd" },
-                      { amount: 109, currency_code: "aed" },
-                      { amount: 24, currency_code: "gbp" },
-                      { amount: 27, currency_code: "eur" },
-                    ],
-                  },
-                ],
-              },
-              {
-                title: `${storeName} Artisan Ceramic Set`,
-                handle: `${rawSlug}-artisan-ceramic-set`,
-                subtitle: "Limited Edition Craft",
-                description: `Handcrafted starter showcase piece in ${storeName}'s catalog with multi-currency checkout ready.`,
-                status: "published",
-                thumbnail:
-                  "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85",
-                images: [
-                  {
-                    url: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85",
-                  },
-                ],
-                sales_channels: [{ id: salesChannel.id }],
-                options: [{ title: "Edition", values: ["Classic"] }],
-                variants: [
-                  {
-                    title: "Classic",
-                    sku: `${rawSlug.toUpperCase().slice(0, 6)}-002-STD`,
-                    manage_inventory: false,
-                    options: { Edition: "Classic" },
-                    prices: [
-                      { amount: 1999, currency_code: "inr" },
-                      { amount: 25, currency_code: "usd" },
-                      { amount: 89, currency_code: "aed" },
-                      { amount: 20, currency_code: "gbp" },
-                      { amount: 23, currency_code: "eur" },
-                    ],
-                  },
-                ],
-              },
-            ],
+            products: productsToCreate,
           },
         });
       } catch (prodErr: any) {

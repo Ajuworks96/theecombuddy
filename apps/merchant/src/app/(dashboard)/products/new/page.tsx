@@ -137,15 +137,20 @@ export default function CreateProductPage() {
         }));
       }
 
-      payload.variants = variants.map((v) => ({
-        title: v.title || "Default",
-        sku: v.sku.trim() || `${finalHandle.toUpperCase()}-DEF`,
-        options: v.options && Object.keys(v.options).length > 0 ? v.options : undefined,
-        prices: v.prices.map((p) => ({
-          currency_code: p.currency_code.toLowerCase(),
-          amount: Math.round(Number(p.amount) || 0),
-        })),
-      }));
+      payload.variants = variants.map((v) => {
+        const sanitizedPrices = v.prices
+          .map((p) => ({
+            currency_code: p.currency_code.toLowerCase(),
+            amount: Math.round((Number(p.amount) || 0) * 100) / 100,
+          }))
+          .filter((p) => p.currency_code === "inr" || p.amount > 0);
+        return {
+          title: v.title || "Default",
+          sku: v.sku.trim() || `${finalHandle.toUpperCase()}-DEF`,
+          options: v.options && Object.keys(v.options).length > 0 ? v.options : undefined,
+          prices: sanitizedPrices.length > 0 ? sanitizedPrices : [{ currency_code: "inr", amount: 0 }],
+        };
+      });
 
       const res = await fetch("/api/products", {
         method: "POST",

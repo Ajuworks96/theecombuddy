@@ -265,14 +265,85 @@ const NICHE_CATALOG: Record<string, NicheBlueprint> = {
       },
     ],
   },
+  fragrance: {
+    niche: "Artisan Fragrances, Attar & Essential Oils",
+    presetId: "luxe_jewel",
+    defaultStorePrefix: "Al-Noor Atelier",
+    tagline: "Small-batch fine perfumes, pure attar & oil blends.",
+    heroHeading: "Signature Scents Crafted in Pure Oils",
+    heroSubheading: "Fine Fragrance House",
+    heroDescription:
+      "Long-wearing extrait de parfum, artisanal oud oils, and alcohol-free botanical rollers bottled fresh and shipped securely.",
+    heroImage: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1200&q=85",
+    storyHeadline: "Aged slowly using natural resins and absolutes.",
+    storyParagraph:
+      "Every flacon is hand-poured in small batches and cushioned in rigid export-grade boxes.",
+    products: [
+      {
+        title: "Noir Sandalwood Extrait 50ml",
+        subtitle: "Extrait De Parfum (30% Oil)",
+        description: "Deep Mysorean sandalwood, spiced cardamom, and warm amber resin blend.",
+        thumbnail: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85",
+        optionTitle: "Size",
+        optionValues: ["30ml", "50ml", "100ml"],
+        baseInr: 2699,
+      },
+      {
+        title: "Travel Discovery Scent Set",
+        subtitle: "4 x 10ml Roll-On",
+        description: "Signature daytime citrus, oud, rose, and vetiver collection ready for travel.",
+        thumbnail: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=1000&q=85",
+        optionTitle: "Edition",
+        optionValues: ["Discovery Kit", "Gift Sleeve"],
+        baseInr: 1499,
+      },
+    ],
+  },
+  lifestyle_goods: {
+    niche: "Everyday Carry, Totes, Bottles & Gifting",
+    presetId: "atelier_fashion",
+    defaultStorePrefix: "Nomad Craft Goods",
+    tagline: "Durable everyday essentials designed for daily carry.",
+    heroHeading: "Minimal Carry & Everyday Utility Goods",
+    heroSubheading: "Daily Utility Studio",
+    heroDescription:
+      "Insulated flasks, heavy organic canvas bags, archival stationery, and thoughtful corporate or personal gifts.",
+    heroImage: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1200&q=85",
+    storyHeadline: "Built for repeat daily use without waste.",
+    storyParagraph:
+      "Focused materials, custom colorways, and multi-currency international shipping out of the box.",
+    products: [
+      {
+        title: "Studio Heavy Canvas Carryall",
+        subtitle: "16oz Organic Cotton",
+        description: "Reinforced stitchwork everyday tote sized cleanly for 16-inch laptops and travel.",
+        thumbnail: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1000&q=85",
+        optionTitle: "Color",
+        optionValues: ["Sand", "Charcoal"],
+        baseInr: 1599,
+      },
+      {
+        title: "Vacuum Insulated Steel Flask",
+        subtitle: "24-Hour Temp Lock",
+        description: "Matte powder-coated stainless bottle built for daily commute and studio desks.",
+        thumbnail: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1000&q=85",
+        optionTitle: "Capacity",
+        optionValues: ["600ml", "1000ml"],
+        baseInr: 1299,
+      },
+    ],
+  },
 };
 
 function detectNicheKey(text: string): keyof typeof NICHE_CATALOG {
   const t = text.toLowerCase();
-  if (/jewel|gold|silver|jhumka|necklace|earring|ring|bangle|bracelet|kundan|diamond|watch/.test(t)) {
+  if (/perfume|attar|oud|scent|fragrance|cologne|deodorant|incense|agarbatti/.test(t)) {
+    return "fragrance";
+  }
+  if (/jewel|gold|silver|jhumka|necklace|earring|ring|bangle|bracelet|kundan|diamond|watch|aabharan/.test(t)) {
     return "jewellery";
   }
-  if (/bak|cake|brownie|cookie|chocolat|food|spice|coffee|tea|honey|pickle|snack|sweet|hamper/.test(t)) {
+  if (/bak|cake|brownie|cookie|chocolat|food|spice|coffee|tea|honey|pickle|achar|snack|sweet|hamper|palahar|mithai|chips/.test(t)) {
     return "bakery";
   }
   if (/skin|serum|lotion|cream|soap|hair|oil|beauty|cosmetic|ayurved|botanic|lip/.test(t)) {
@@ -284,13 +355,16 @@ function detectNicheKey(text: string): keyof typeof NICHE_CATALOG {
   if (/tech|headphone|earbud|audio|electronic|gadget|speaker|keyboard|phone|laptop|charger/.test(t)) {
     return "electronics";
   }
-  if (/fashion|cloth|apparel|saree|kurti|dress|linen|shirt|boutique|thrift|abaya|wear|textile/.test(t)) {
+  if (/fashion|cloth|apparel|saree|kurti|churidar|mundu|dress|linen|shirt|boutique|thrift|abaya|wear|textile|thuni/.test(t)) {
     return "fashion";
   }
-  if (/ceramic|copper|vase|mug|home|decor|furniture|candle|craft|table/.test(t)) {
+  if (/bag|tote|wallet|leather|bottle|flask|gift|stationery|notebook|journal|toy|pet/.test(t)) {
+    return "lifestyle_goods";
+  }
+  if (/ceramic|copper|vase|mug|home|decor|furniture|candle|craft|table|plant|pot/.test(t)) {
     return "home";
   }
-  return "skincare";
+  return "lifestyle_goods";
 }
 
 function detectCityOrOrigin(text: string): string | null {
@@ -365,14 +439,20 @@ export async function POST(req: NextRequest) {
       .replace(/^-+|-+$/g, "")
       .slice(0, 34);
 
-    // Mood adjustment override if prompt explicitly requests dark or luxury minimal
-    let chosenPresetId = baseBlueprint.presetId;
-    const lower = rawPrompt.toLowerCase();
-    if (/dark|black|obsidian|noir/.test(lower) && chosenPresetId !== "luxe_jewel") {
-      chosenPresetId = nicheKey === "electronics" ? "crescendo" : "luxe_jewel";
-    } else if (/bento|minimal|clean white/.test(lower)) {
-      chosenPresetId = "obsidian_bento";
+    // Mood or explicit design family override if prompt/UI specifies dark/minimal/preferred preset
+    let chosenPresetId: ThemePresetId = baseBlueprint.presetId;
+    const requestedPreset = String(body.presetId || "").trim() as ThemePresetId;
+    if (requestedPreset && THEME_PRESET_SPECS[requestedPreset]) {
+      chosenPresetId = requestedPreset;
+    } else {
+      const lower = rawPrompt.toLowerCase();
+      if (/dark|black|obsidian|noir/.test(lower) && chosenPresetId !== "luxe_jewel") {
+        chosenPresetId = nicheKey === "electronics" ? "crescendo" : "luxe_jewel";
+      } else if (/bento|minimal|clean white/.test(lower)) {
+        chosenPresetId = "obsidian_bento";
+      }
     }
+    const lower = rawPrompt.toLowerCase();
 
     const spec = THEME_PRESET_SPECS[chosenPresetId] || THEME_PRESET_SPECS.velora;
 

@@ -18,6 +18,12 @@ const IconCopy = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
 const IconLoader2 = ({ className = "w-4 h-4 animate-spin" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
 );
+const IconBagBrand = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
+);
+const IconSpark = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v3" /><path d="M12 18v3" /><path d="m4.93 4.93 2.12 2.12" /><path d="m16.95 16.95 2.12 2.12" /><path d="M3 12h3" /><path d="M18 12h3" /><path d="m4.93 19.07 2.12-2.12" /><path d="m16.95 7.05 2.12-2.12" /></svg>
+);
 
 export interface SaasPlanItem {
   id: string;
@@ -85,32 +91,39 @@ interface StoreBlueprint {
 
 const PROMPT_STARTERS = [
   {
-    label: "IG Silver Jewellery (Kochi → India & Dubai)",
+    label: "Silver Jewellery (Instagram)",
     ig: "@kochisilveratelier",
     buffer: 25,
     prompt:
-      "I sell handmade 925 sterling silver jhumkas and layered pearl necklaces on Instagram from Kochi, shipping to India and Dubai.",
+      "I sell handmade 925 sterling silver jhumkas and pearl necklaces on Instagram from Kochi, shipping to India and Dubai.",
   },
   {
-    label: "Cloud Bakery & Export Hampers",
+    label: "Home Bakery & Gift Boxes",
     ig: "@hearthandcrumble",
     buffer: 20,
     prompt:
-      "I run a small-batch Belgian chocolate brownie and artisan gift hamper bakery selling across India and international gifting.",
+      "I run a small-batch Belgian chocolate brownie and celebration gift box bakery shipping across India and Singapore.",
   },
   {
-    label: "Botanical Skincare (India + USA)",
+    label: "Sarees & Boutique Fashion",
+    ig: "@loomstudiokerala",
+    buffer: 20,
+    prompt:
+      "I sell organic linen shirts and handloom boutique sarees to customers in India, UAE and London.",
+  },
+  {
+    label: "Perfumes & Oud Attar",
+    ig: "@alnoorfragrance",
+    buffer: 25,
+    prompt:
+      "I sell sandalwood extrait de parfum and concentrated attar gift sets shipped across India, Dubai and Europe.",
+  },
+  {
+    label: "Ayurvedic Skincare",
     ig: "@malabarbotanicals",
     buffer: 30,
     prompt:
-      "I sell cold-pressed kumkumadi saffron facial oil and herbal barrier serums for Indian and USA customers.",
-  },
-  {
-    label: "Streetwear & Sneaker Drops (IG Link)",
-    ig: "@kinetikstreetclub",
-    buffer: 20,
-    prompt:
-      "I sell heavyweight boxy hoodies and limited monochrome sneaker drops via Instagram links to India, UK and US.",
+      "I sell cold-pressed kumkumadi saffron facial oil and herbal skincare serums for India and USA shoppers.",
   },
 ];
 
@@ -118,164 +131,210 @@ const FALLBACK_PLANS: SaasPlanItem[] = [
   {
     id: "starter",
     name: "Starter",
-    tagline: "Launch your store with built-in checkout and automatic currency detection.",
+    tagline: "Launch a prompt-built storefront with Razorpay, COD, and automatic Geo-IP currency support.",
     monthly_price_inr: 999,
     monthly_price_usd: 19,
     product_limit: 25,
     custom_domain_allowed: false,
     features: [
-      "Hosted storefront (/s/<slug> + subdomain)",
-      "Up to 25 products & unlimited variants",
-      "Razorpay UPI, Cards & COD checkout",
-      "Auto Geo-IP 5 currencies (INR, USD, AED, GBP, EUR)",
+      "Instant /s/<slug> & branded subdomain URL",
+      "Up to 25 products & unlimited SKU variants",
+      "Manual per-country pricing (INR, USD, AED, GBP, EUR)",
+      "Direct Razorpay UPI, Cards & COD checkout",
       "0% platform transaction fee",
     ],
   },
   {
     id: "growth",
     name: "Growth",
-    tagline: "Full custom domain brand control, automated couriers & WhatsApp dispatches.",
+    tagline: "Full custom domain brand control, automated couriers, WhatsApp alerts, and Visual Theme CMS.",
     monthly_price_inr: 2499,
     monthly_price_usd: 49,
     product_limit: 250,
     custom_domain_allowed: true,
     features: [
-      "Custom domain (shop.yourbrand.com) + SSL",
-      "Up to 250 products & full Visual Theme CMS",
-      "Resend email & Meta WhatsApp order notifications",
-      "Shiprocket & Delhivery AWB + live tracking",
-      "Verified customer reviews, coupons & legal policies",
+      "Custom domain (shop.yourbrand.com) + free SSL",
+      "Up to 250 products & complete Theme CMS access",
+      "Shiprocket & Delhivery AWB labels + tracking",
+      "Resend transactional emails & WhatsApp order alerts",
+      "Reviews, discount coupons & 7 legal policy pages",
       "0% platform transaction fee",
     ],
   },
   {
     id: "scale",
     name: "Scale",
-    tagline: "Unlimited catalog throughput with priority concierge onboarding.",
+    tagline: "Unlimited catalog throughput with priority export onboarding and multi-market reporting.",
     monthly_price_inr: 5999,
     monthly_price_usd: 99,
     product_limit: 100000,
     custom_domain_allowed: true,
     features: [
-      "Custom domain + priority edge delivery",
-      "Unlimited products & traffic capacity",
-      "All payment, logistics & messaging integrations",
-      "Multi-currency analytics + CSV revenue exports",
-      "Dedicated technical onboarding specialist",
+      "Unlimited products & edge-cached storefront capacity",
+      "Custom domain + priority DNS routing",
+      "All payment, shipping & messaging integrations",
+      "Multi-currency analytics & open CSV ledger exports",
+      "Dedicated onboarding specialist",
     ],
   },
 ];
 
-const THEME_SHOWCASE = [
+const STOREFRONT_FAMILIES = [
   {
-    id: "studio_bento",
-    name: "Studio Bento Architectural",
-    category: "Contemporary Lifestyle",
-    summary: "Chalk-white fanned hero showcase paired with an asymmetric dark bento product gallery.",
-    specs: "Plus Jakarta Sans • 4-Col Square Grid • Interactive Fanned Deck",
-    image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=85",
-  },
-  {
-    id: "velora",
-    name: "Velora Editorial Atelier",
-    category: "Apparel & Heritage",
-    summary: "Warm ivory surfaces paired with serif display headlines and full-bleed campaign banners.",
-    specs: "Playfair Display • 3:4 Portrait Grid • Editorial Lookbooks",
+    id: "atelier_fashion",
+    label: "Atelier Fashion",
+    title: "New Season Collection",
+    category: "Boutique & Handloom",
+    badge: "Bestseller Showcase",
     image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1200&q=85",
+    samplePrompt: "I sell organic linen shirts and boutique apparel across India, UAE and Europe.",
   },
   {
-    id: "crescendo",
-    name: "Crescendo Dark Audio",
-    category: "Consumer Electronics",
-    summary: "High-contrast obsidian workspace engineered for acoustic hardware, gadgets & gear specs.",
-    specs: "Plus Jakarta Sans • Split 50/50 Showcase • Wide Technical Cards",
+    id: "luxe_jewel",
+    label: "Luxe Jewellery",
+    title: "Handcrafted Silver & Gold",
+    category: "Jewellery & Fragrance",
+    badge: "Editorial Noir",
+    image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=85",
+    samplePrompt: "I sell handmade sterling silver jhumkas and pearl necklaces in Kochi for India & Dubai buyers.",
+  },
+  {
+    id: "volt_tech",
+    label: "Studio Electronics",
+    title: "Reference Acoustic Gear",
+    category: "Tech & Audio",
+    badge: "Dark Split Stage",
     image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=85",
+    samplePrompt: "I sell wireless noise-cancelling headphones and desk tech accessories.",
   },
   {
-    id: "harvest",
-    name: "Harvest & Artisan Home",
-    category: "Artisan Craft & Tableware",
-    summary: "Earth-toned tactile presentation built for stoneware, brass & copper vessels, and organics.",
-    specs: "Instrument Serif • Split Showcase • Craft Provenance Sections",
-    image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=85",
+    id: "pure_botanica",
+    label: "Clean Skincare",
+    title: "Cold-Pressed Botanicals",
+    category: "Beauty & Wellness",
+    badge: "Minimal Studio Grid",
+    image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=85",
+    samplePrompt: "I sell kumkumadi saffron facial oil and natural skincare serums globally.",
+  },
+  {
+    id: "harvest_market",
+    label: "Bakery & Home",
+    title: "Small-Batch Craft & Bakes",
+    category: "Gourmet & Living",
+    badge: "Warm Ceramic Accent",
+    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85",
+    samplePrompt: "I run an artisan brownie bakery and copper homeware studio.",
   },
 ];
 
-const LAUNCH_SOP = [
+const FEATURE_CARDS = [
   {
-    num: "01",
-    title: "Provision Store Sandbox",
-    time: "60 Seconds",
-    owner: "Brand Founder",
-    screen: "Instant Builder",
-    description:
-      "Enter your brand name and handle to provision an isolated storefront URL (/s/brand), dedicated API key, multi-currency price rules, and legal policy pages automatically.",
-    actions: [
-      "Reserve brand handle and generate isolated tenant credentials.",
-      "Upload SKU images and pricing or launch with sample multi-currency products.",
-      "Verify live Geo-IP pricing across INR, USD, AED, GBP, and EUR.",
-    ],
+    title: "Product & Variant Matrix",
+    body: "Organize sizes, finishes, custom images, stock levels, and instant SKUs cleanly without messy spreadsheets.",
+    gradient: "from-violet-50/90 via-purple-50/70 to-white",
+    border: "border-violet-100",
+    iconBg: "bg-violet-100 text-violet-700",
+    thumb: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=400&q=80",
   },
   {
-    num: "02",
-    title: "Configure Visual Storefront",
-    time: "10 Minutes",
-    owner: "Brand / Design Lead",
-    screen: "Merchant -> Appearance",
-    description:
-      "Pick from 10 industry themes, upload your logo and hero photography, then customize Lookbook banners, FAQ accordions, navigation links, and footer columns with live preview.",
-    actions: [
-      "Select theme architecture (Full Template or Visual Styling Only).",
-      "Upload brand logo and campaign imagery directly via the CMS uploader.",
-      "Preview desktop/mobile viewports cleanly before publishing Version 1 live.",
-    ],
+    title: "Manual Country Export Rates",
+    body: "Set exact custom rates for India (INR), USA (USD), UAE (AED), UK (GBP), and Europe (EUR) per variant—zero blind FX markups.",
+    gradient: "from-amber-50/90 via-orange-50/60 to-white",
+    border: "border-amber-100",
+    iconBg: "bg-amber-100 text-amber-700",
+    thumb: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=400&q=80",
   },
   {
-    num: "03",
-    title: "Connect Payments & Logistics",
-    time: "5 Minutes",
-    owner: "Finance & Ops",
-    screen: "Merchant -> Settings",
-    description:
-      "Connect your own Razorpay account, configure Cash on Delivery rules, enter Shiprocket or Delhivery tokens, and activate Resend email plus Meta WhatsApp alerts.",
-    actions: [
-      "Add Razorpay Key ID & Secret — funds settle straight to your bank account.",
-      "Connect Shiprocket / Delhivery credentials for automated AWB tracking.",
-      "Verify automated order confirmation email and WhatsApp message dispatch.",
-    ],
+    title: "Order & Courier Dispatch",
+    body: "Manage COD approvals, Razorpay payouts, Shiprocket & Delhivery AWBs, and live customer tracking inside one dashboard.",
+    gradient: "from-emerald-50/90 via-teal-50/60 to-white",
+    border: "border-emerald-100",
+    iconBg: "bg-emerald-100 text-emerald-700",
+    thumb: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80",
   },
   {
-    num: "04",
-    title: "Bind Domain & Monitor Sales",
-    time: "2 Minutes",
-    owner: "Technical Lead / Ops",
-    screen: "Merchant -> Billing & Analytics",
-    description:
-      "Point shop.yourbrand.com via a single CNAME record, run instant DNS verification, place a live test order, and track net revenue inside the analytics console.",
-    actions: [
-      "Add custom domain CNAME and click Verify DNS inside Billing & Domains.",
-      "Complete one test checkout to inspect live inventory deduction & order logs.",
-      "Export GST-ready currency-wise sales reports directly to CSV.",
-    ],
+    title: "100% Direct Customer Ownership",
+    body: "Never lose shopper emails or pricing authority to closed search-checkout gatekeepers. Every customer stays in your first-party list.",
+    gradient: "from-sky-50/90 via-blue-50/60 to-white",
+    border: "border-sky-100",
+    iconBg: "bg-sky-100 text-sky-700",
+    thumb: "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    title: "Discounts, Reviews & Instagram Links",
+    body: "Create flash coupon codes, collect moderated buyer reviews, and turn Instagram profile clicks directly into completed checkouts.",
+    gradient: "from-rose-50/90 via-pink-50/60 to-white",
+    border: "border-rose-100",
+    iconBg: "bg-rose-100 text-rose-700",
+    thumb: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    title: "SEO-Ready Architecture & SSL",
+    body: "Sub-second SSR storefronts with structured schema, custom domains, automated SSL, and clean open CSV data exports anytime.",
+    gradient: "from-lime-50/80 via-emerald-50/50 to-white",
+    border: "border-emerald-100",
+    iconBg: "bg-teal-100 text-teal-700",
+    thumb: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=400&q=80",
+  },
+];
+
+const COMPARISON_ROWS = [
+  {
+    feature: "Platform Fee / Commission",
+    other: "2%–5% per transaction + App Add-ons",
+    ours: "0% Commission (Direct Bank Payout)",
+  },
+  {
+    feature: "Manual Country Pricing",
+    other: "Locked to Expensive Tiers / Auto FX",
+    ours: "Exact INR, USD, AED, GBP, EUR Per SKU",
+  },
+  {
+    feature: "Zero-Code Prompt Builder",
+    other: "Manual Setup / Developer Needed",
+    ours: "1-Sentence Prompt Storefront Studio",
+  },
+  {
+    feature: "Checkout & Customer Data",
+    other: "Routed via Intermediary Gateways",
+    ours: "100% First-Party Customer Ownership",
+  },
+  {
+    feature: "Couriers, Email & WhatsApp",
+    other: "Requires Paid Monthly Plugins",
+    ours: "Built-In Shiprocket, Delhivery & WhatsApp",
+  },
+  {
+    feature: "Open Data Portability",
+    other: "Restricted Ecosystem Lock-In",
+    ours: "Full Open CSV Export Anytime",
   },
 ];
 
 const COMMON_QUESTIONS = [
   {
-    q: "Do I pay any percentage commission on my sales?",
-    a: "Never. Your platform subscription covers hosting, storefront themes, multi-currency Geo-IP, logistics sync, and messaging automation with a 0% transaction cut across all plans.",
+    q: "Do I need any coding or design skills to build my store?",
+    a: "None at all. Just type one sentence describing what you sell—like 'handmade silver jewellery sold on Instagram in Kochi'—and our Prompt Studio builds your storefront design, sample items, and international pricing automatically.",
   },
   {
-    q: "How quickly can I launch and test a real order?",
-    a: "Provisioning completes in under 60 seconds. Optionally pre-seed showcase products and 7 legal pages during signup so you can test multi-currency pricing and Cash on Delivery checkout right away.",
+    q: "Can I set completely different prices manually for USA, Dubai, UK & Europe?",
+    a: "Yes. Every product variant allows setting independent manual amounts in INR (India), USD (USA/Global), AED (UAE/GCC), GBP (UK), and EUR (Europe), with exact 2-decimal precision.",
   },
   {
-    q: "Can we connect our existing custom domain with SSL?",
-    a: "Yes. Growth and Scale plans allow connecting any domain (such as shop.yourbrand.com) directly from Merchant Console -> Billing & Domains via one CNAME record and automatic DNS verification.",
+    q: "How is this different from closed search & chat-checkout platforms?",
+    a: "Closed search-checkout programs keep shoppers inside intermediary layers and limit first-party telemetry. With The Ecom Buddy, visitors shop directly on your store URL, emails/WhatsApp opt-ins stay 100% yours, and you keep full pricing freedom.",
   },
   {
-    q: "What logistics and notification tools come built in?",
-    a: "Every workspace includes direct integration settings for Razorpay + COD, Shiprocket & Delhivery tracking, Resend transactional order emails, and Meta WhatsApp Cloud order updates.",
+    q: "Which payment gateways and shipping partners work out of the box?",
+    a: "Razorpay (UPI, Cards, NetBanking, International Cards) and Cash on Delivery (India) are ready natively alongside Shiprocket and Delhivery automated AWB tracking.",
+  },
+  {
+    q: "Can I connect my existing custom domain like shop.mybrand.com?",
+    a: "Yes. Start immediately on your hosted /s/<slug> URL and link any custom domain directly inside Merchant Console -> Billing & Domains via one CNAME record with automatic SSL.",
+  },
+  {
+    q: "Are there any per-order transaction fees or hidden charges?",
+    a: "Never. We charge 0% commission on your orders. Your Razorpay payouts settle straight to your linked bank account.",
   },
 ];
 
@@ -300,13 +359,13 @@ export function SaasPortalClient({
 }) {
   const plans = initialPlans && initialPlans.length > 0 ? initialPlans : FALLBACK_PLANS;
 
-  // Navigation / Interactive Showcase State
-  const [activeThemeIdx, setActiveThemeIdx] = useState(0);
-  const [activeSopIdx, setActiveSopIdx] = useState(0);
+  // Interactive Showcase & UI State
+  const [activeFamilyIdx, setActiveFamilyIdx] = useState(0);
+  const [workspaceTab, setWorkspaceTab] = useState<"preview" | "analytics" | "pricing">("analytics");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-  const [heroEmail, setHeroEmail] = useState("");
+  const [heroPromptInput, setHeroPromptInput] = useState("");
 
-  // Prompt-to-Store Studio State (Beginner / Instagram Seller Friendly)
+  // Prompt-to-Store Studio State
   const [promptInput, setPromptInput] = useState("");
   const [igHandleInput, setIgHandleInput] = useState("");
   const [exportBufferPct, setExportBufferPct] = useState<number>(20);
@@ -315,7 +374,7 @@ export function SaasPortalClient({
   const [generatedBlueprint, setGeneratedBlueprint] = useState<StoreBlueprint | null>(null);
   const [blueprintProducts, setBlueprintProducts] = useState<BlueprintProduct[]>([]);
 
-  // Store Builder State
+  // Store Builder Form State
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
   const [selectedPlan, setSelectedPlan] = useState<string>("growth");
   const [storeName, setStoreName] = useState("");
@@ -345,6 +404,8 @@ export function SaasPortalClient({
     return slugifyName(raw);
   }, [slugEdited, customSlug, storeName]);
 
+  const activeFamily = STOREFRONT_FAMILIES[activeFamilyIdx] || STOREFRONT_FAMILIES[0];
+
   const handleCopy = (label: string, val: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(val);
@@ -353,27 +414,33 @@ export function SaasPortalClient({
     }
   };
 
-  const scrollToBuilder = (planId?: string, prefillEmail?: string, targetId = "store-builder") => {
+  const scrollToSection = (targetId = "store-builder", planId?: string) => {
     if (planId) setSelectedPlan(planId);
-    if (prefillEmail && prefillEmail.includes("@")) {
-      setOwnerEmail(prefillEmail.trim());
-    }
     const el = document.getElementById(targetId);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleDraftBlueprint = async (opts?: { prompt?: string; ig?: string; buffer?: number }) => {
+  const handleDraftBlueprint = async (opts?: {
+    prompt?: string;
+    ig?: string;
+    buffer?: number;
+    presetId?: string;
+    scrollTarget?: string;
+  }) => {
     const activePrompt = (opts?.prompt ?? promptInput).trim();
     const activeIg = (opts?.ig ?? igHandleInput).trim();
     const activeBuffer = opts?.buffer ?? exportBufferPct;
 
-    if (opts?.prompt !== undefined) setPromptInput(opts.prompt);
+    if (opts?.prompt !== undefined) {
+      setPromptInput(opts.prompt);
+      setHeroPromptInput(opts.prompt);
+    }
     if (opts?.ig !== undefined) setIgHandleInput(opts.ig);
     if (opts?.buffer !== undefined) setExportBufferPct(opts.buffer);
 
     setPromptError(null);
-    if (activePrompt.length < 6) {
-      setPromptError("Describe what you sell in one sentence (e.g. handmade jewellery on Instagram).");
+    if (activePrompt.length < 4) {
+      setPromptError("Describe what you sell in plain words (for example: handmade jewellery in Kochi).");
       return;
     }
 
@@ -386,6 +453,7 @@ export function SaasPortalClient({
           prompt: activePrompt,
           instagramHandle: activeIg,
           internationalBufferPct: activeBuffer,
+          presetId: opts?.presetId,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -401,6 +469,11 @@ export function SaasPortalClient({
       setSlugEdited(false);
       setSeedSamples(true);
       setCreatedTenant(null);
+      setWorkspaceTab("preview");
+
+      if (opts?.scrollTarget) {
+        scrollToSection(opts.scrollTarget);
+      }
     } catch (err: any) {
       setPromptError(err?.message || "Network error while generating storefront blueprint.");
     } finally {
@@ -519,189 +592,815 @@ export function SaasPortalClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: contactName.trim(),
-          email: contactEmail.trim().toLowerCase(),
-          phone: contactPhone.trim() || undefined,
-          subject: `[Commerce Concierge] ${contactTopic}`,
+          email: contactEmail.trim(),
+          phone: contactPhone.trim(),
+          subject: `[SaaS Walkthrough] ${contactTopic}`,
           message: contactMessage.trim(),
         }),
       });
-      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setContactStatus({
-          ok: false,
-          text: data.error || "Unable to submit request right now. Please try again.",
-        });
+        const j = await res.json().catch(() => ({}));
+        setContactStatus({ ok: false, text: j.error || "Unable to submit request right now." });
         return;
       }
       setContactStatus({
         ok: true,
-        text: "Inquiry received. Our onboarding team will reply within 2 business hours.",
+        text: "Thank you. An onboarding specialist will reach out within 2 business hours.",
       });
       setContactName("");
       setContactEmail("");
       setContactPhone("");
       setContactMessage("");
-    } catch {
-      setContactStatus({ ok: false, text: "Network error sending inquiry. Please retry." });
+    } catch (err: any) {
+      setContactStatus({ ok: false, text: err?.message || "Connection error submitting form." });
     } finally {
       setContactSubmitting(false);
     }
   };
 
-  React.useEffect(() => {
-    if (initialSection === "pricing") {
-      document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
-    } else if (initialSection === "builder") {
-      document.getElementById("store-builder")?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [initialSection]);
-
-  const activeTheme = THEME_SHOWCASE[activeThemeIdx] || THEME_SHOWCASE[0];
-  const activeSop = LAUNCH_SOP[activeSopIdx] || LAUNCH_SOP[0];
+  // Dynamic values reflected in Hero Laptop + Mobile Mockup
+  const heroStoreTitle = generatedBlueprint?.storeName || "The Ecom Buddy Flagship";
+  const heroHeadingText = generatedBlueprint?.heroSlide.heading || "New Season Collection";
+  const heroImg =
+    generatedBlueprint?.heroSlide.desktopImageUrl ||
+    "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1000&q=85";
 
   return (
-    <div className="min-h-screen bg-white text-zinc-950 antialiased">
+    <div
+      className="min-h-screen bg-[#FAFAFC] text-slate-900 selection:bg-violet-600 selection:text-white antialiased"
+      data-initial-section={initialSection}
+    >
       {/* ================================================================== */}
-      {/* 1. CLEAN ARCHITECTURAL HEADER */}
+      {/* 1. CLEAN LIGHT NAVBAR WITH VIOLET SQUIRCLE MARK */}
       {/* ================================================================== */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+      <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/70">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
-          <Link href="/saas" className="font-bold tracking-tight text-lg text-zinc-950 shrink-0">
-            The Ecom Buddy
+          <Link href="/saas" className="flex items-center gap-2.5 shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shadow-xs">
+              <IconBagBrand className="w-4 h-4" />
+            </span>
+            <span className="font-bold tracking-tight text-lg text-slate-950">
+              The Ecom Buddy
+            </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-zinc-600">
-            <a href="#advantages" className="hover:text-zinc-950 transition-colors">
-              Why Independent
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
+            <a href="#prompt-studio" className="hover:text-slate-950 transition-colors">
+              Prompt Builder
             </a>
-            <a href="#themes" className="hover:text-zinc-950 transition-colors">
+            <a href="#features" className="hover:text-slate-950 transition-colors">
+              Features
+            </a>
+            <a href="#storefronts" className="hover:text-slate-950 transition-colors">
               Storefronts
             </a>
-            <a href="#prompt-studio" className="hover:text-zinc-950 transition-colors">
-              Prompt Setup
+            <a href="#ownership" className="hover:text-slate-950 transition-colors">
+              Ownership
             </a>
-            <a href="#sop" className="hover:text-zinc-950 transition-colors">
-              Launch SOP
+            <a href="#how-it-works" className="hover:text-slate-950 transition-colors">
+              How It Works
             </a>
-            <a href="#pricing" className="hover:text-zinc-950 transition-colors">
+            <a href="#pricing" className="hover:text-slate-950 transition-colors">
               Pricing
-            </a>
-            <a href="#contact" className="hover:text-zinc-950 transition-colors">
-              Contact
             </a>
           </nav>
 
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/"
-              className="hidden sm:inline-block text-sm font-medium text-zinc-600 hover:text-zinc-950 transition-colors"
+              className="hidden sm:inline-block text-sm font-medium text-slate-600 hover:text-slate-950 transition-colors"
             >
-              Live Demo
+              View Demo
             </Link>
             <a
               href={`${MERCHANT_CONSOLE_URL}/login`}
               target="_blank"
               rel="noreferrer"
-              className="hidden md:inline-block text-sm font-medium text-zinc-600 hover:text-zinc-950 transition-colors"
+              className="hidden md:inline-block text-sm font-medium text-slate-600 hover:text-slate-950 transition-colors"
             >
-              Merchant Login
+              Console
             </a>
             <button
               type="button"
-              onClick={() => scrollToBuilder()}
-              className="px-5 py-2 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-medium transition-colors"
+              onClick={() => scrollToSection("store-builder")}
+              className="px-5 py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs"
             >
-              Start free trial
+              Build Store Free
             </button>
           </div>
         </div>
       </header>
 
       {/* ================================================================== */}
-      {/* 2. EDITORIAL HERO WITH FULL STUDIO PHOTOGRAPHY & REAL ORDER SNAPSHOT */}
+      {/* 2. HERO WITH PASTEL WASH + BEGINNER PROMPT BAR + LAPTOP/PHONE MOCKUP */}
       {/* ================================================================== */}
-      <section className="pt-14 pb-20 sm:pt-20 sm:pb-24 px-5 sm:px-8 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          <div className="lg:col-span-6 space-y-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              Independent Global Storefront OS
-            </p>
+      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-20 px-5 sm:px-8 border-b border-slate-200/70 bg-gradient-to-b from-white via-[#FAF8FF] to-[#FAFAFC]">
+        {/* Soft Ambient Pastel Glows (matching reference composition) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 w-[560px] h-[560px] rounded-full bg-gradient-to-br from-violet-200/50 via-fuchsia-100/40 to-amber-100/45 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 w-[420px] h-[420px] rounded-full bg-gradient-to-tr from-sky-100/50 to-purple-100/40 blur-3xl"
+        />
 
-            <h1 className="text-4xl sm:text-5xl xl:text-[58px] font-semibold tracking-[-0.035em] leading-[1.05] text-zinc-950">
-              Own your traffic, international pricing, and direct checkout.
+        <div className="max-w-7xl mx-auto relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Hero Copy + No-Code Prompt Input Box */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-50 border border-violet-200/80 text-violet-700 text-xs font-semibold">
+              <IconSpark className="w-3.5 h-3.5" />
+              No-Code Prompt Storefront OS
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-[-0.03em] leading-[1.08] text-slate-950">
+              A Complete E-Commerce Store Built From{" "}
+              <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-500 bg-clip-text text-transparent">
+                Your Prompt.
+              </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl">
-              Launch an independent multi-country e-commerce storefront in under 60 seconds—built with
-              manual per-country export pricing (INR, USD, AED, GBP, EUR), Instagram-friendly prompt
-              setup, direct Razorpay &amp; COD settlement, courier tracking, and 0% commission.
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              Anyone can launch a complete store without coding—just describe what you sell or link
+              your Instagram. Get tailored design themes, manual foreign country pricing (INR, USD,
+              AED, GBP, EUR), Razorpay &amp; COD checkout, and full data ownership.
             </p>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                scrollToBuilder("growth", heroEmail);
-              }}
-              className="flex flex-col sm:flex-row gap-3 max-w-md pt-1"
-            >
-              <input
-                type="email"
-                value={heroEmail}
-                onChange={(e) => setHeroEmail(e.target.value)}
-                placeholder="Enter your work email"
-                className="flex-1 px-4 py-3.5 rounded-xl border border-zinc-300 bg-white text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
-              />
-              <button
-                type="submit"
-                className="px-6 py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 shrink-0"
+            {/* Elevated Instant Prompt Bar for Ordinary Users / Beginners */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg shadow-violet-950/5 p-3 space-y-3">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleDraftBlueprint({ prompt: heroPromptInput || PROMPT_STARTERS[0].prompt });
+                }}
+                className="flex flex-col sm:flex-row gap-2.5"
               >
-                Create Store <IconArrowRight className="w-4 h-4" />
-              </button>
-            </form>
+                <input
+                  type="text"
+                  value={heroPromptInput}
+                  onChange={(e) => setHeroPromptInput(e.target.value)}
+                  placeholder="Describe what you sell (e.g. Silver jewellery in Kochi shipped to India & Dubai)..."
+                  className="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-violet-500 transition-colors"
+                />
+                <button
+                  type="submit"
+                  disabled={promptLoading}
+                  className="px-6 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 shrink-0 disabled:opacity-60"
+                >
+                  {promptLoading ? (
+                    <>
+                      <IconLoader2 className="w-4 h-4 animate-spin" /> Building...
+                    </>
+                  ) : (
+                    <>
+                      Build Store Preview <IconArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
 
-            <div className="flex flex-wrap items-center gap-5 text-sm text-zinc-500 pt-1">
-              <button
-                type="button"
-                onClick={() => scrollToBuilder(undefined, undefined, "prompt-studio")}
-                className="font-semibold text-zinc-950 hover:underline inline-flex items-center gap-1.5"
-              >
-                Build via 1-sentence prompt <IconArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <span className="text-zinc-300">&bull;</span>
-              <Link href="/" className="font-semibold text-zinc-700 hover:text-zinc-950 hover:underline inline-flex items-center gap-1.5">
-                Explore live flagship store <IconExternalLink className="w-3.5 h-3.5" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[11px] font-medium text-slate-400 mr-1">Try 1-click prompt:</span>
+                {PROMPT_STARTERS.slice(0, 4).map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    disabled={promptLoading}
+                    onClick={() =>
+                      handleDraftBlueprint({ prompt: s.prompt, ig: s.ig, buffer: s.buffer })
+                    }
+                    className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-violet-600 hover:text-white text-[11px] font-medium text-slate-700 transition-colors"
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {generatedBlueprint ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900">
+                <span>
+                  Preview generated for <strong>{generatedBlueprint.storeName}</strong> ({generatedBlueprint.presetName})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("prompt-studio")}
+                  className="font-semibold underline underline-offset-4 text-emerald-950 hover:text-emerald-700"
+                >
+                  Customize prices &amp; launch &rarr;
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("prompt-studio")}
+                  className="px-6 py-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2"
+                >
+                  Open Full Prompt Studio <IconArrowRight className="w-4 h-4" />
+                </button>
+                <Link
+                  href="/"
+                  className="px-6 py-3 rounded-full bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-sm font-semibold transition-colors shadow-2xs"
+                >
+                  View Live Demo
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Right Hero Stage: Signature Laptop + Overlapping Mobile Phone Frame */}
+          <div className="lg:col-span-6 relative pb-8 sm:pb-6">
+            {/* Desktop Laptop Screen Frame */}
+            <div className="bg-slate-950 rounded-2xl p-2 sm:p-2.5 shadow-2xl shadow-slate-900/15 border border-slate-800">
+              {/* Browser top dots */}
+              <div className="flex items-center justify-between px-3 pb-2 text-[10px] text-slate-400">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-rose-400" />
+                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                </div>
+                <span className="font-mono text-[10px] text-slate-300 truncate max-w-[200px]">
+                  {generatedBlueprint ? `/s/${generatedBlueprint.slug}` : "shop.yourbrand.com"}
+                </span>
+                <span className="text-[10px] text-emerald-400 font-semibold">Live SSL</span>
+              </div>
+
+              {/* Storefront Screen Inner Canvas */}
+              <div className="bg-white rounded-xl overflow-hidden text-slate-900">
+                <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-slate-950 truncate">{heroStoreTitle}</span>
+                  <div className="flex items-center gap-3 text-slate-500">
+                    <span>Shop</span>
+                    <span>Collections</span>
+                    <span className="font-semibold text-violet-700">
+                      {generatedBlueprint?.targetsForeign ? "USD / AED" : "INR ₹"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Inner Storefront Hero */}
+                <div className="grid grid-cols-12 items-center bg-[#F9F8FC]">
+                  <div className="col-span-6 p-4 sm:p-5 space-y-2.5">
+                    <span className="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-violet-100 text-violet-700">
+                      {generatedBlueprint?.presetName || "Signature Atelier"}
+                    </span>
+                    <h3 className="text-base sm:text-xl font-bold leading-tight text-slate-950">
+                      {heroHeadingText}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 line-clamp-2">
+                      {generatedBlueprint?.tagline || "Multi-currency storefront ready for global buyers."}
+                    </p>
+                    <span className="inline-block px-3 py-1.5 rounded-md bg-slate-950 text-white text-[10px] font-semibold">
+                      Shop Now &rarr;
+                    </span>
+                  </div>
+                  <div className="col-span-6 aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img
+                      src={heroImg}
+                      alt={heroHeadingText}
+                      className="w-full h-full object-cover object-center transition-all duration-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Mini Product Strip inside Laptop */}
+                <div className="p-3 grid grid-cols-4 gap-2 bg-white border-t border-slate-100">
+                  {(generatedBlueprint?.customProducts || [
+                    {
+                      title: "Linen Shirt",
+                      thumbnail: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80",
+                      prices: { inr: 2499, usd: 34 },
+                    },
+                    {
+                      title: "Silver Jhumka",
+                      thumbnail: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=300&q=80",
+                      prices: { inr: 1899, usd: 28 },
+                    },
+                    {
+                      title: "Studio Audio",
+                      thumbnail: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=300&q=80",
+                      prices: { inr: 6999, usd: 89 },
+                    },
+                    {
+                      title: "Saffron Elixir",
+                      thumbnail: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=300&q=80",
+                      prices: { inr: 1499, usd: 22 },
+                    },
+                  ]).slice(0, 4).map((p: any, idx: number) => (
+                    <div key={idx} className="rounded-lg bg-slate-50 border border-slate-100 p-1.5">
+                      <img
+                        src={p.thumbnail}
+                        alt={p.title}
+                        className="w-full aspect-square object-cover rounded mb-1"
+                      />
+                      <div className="text-[9px] font-semibold text-slate-900 truncate">{p.title}</div>
+                      <div className="text-[9px] font-mono text-slate-500">
+                        ₹{p.prices?.inr} / ${p.prices?.usd}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Overlapping Mobile Console Widget Card (exact reference placement!) */}
+            <div className="hidden sm:block absolute -bottom-2 -right-2 w-48 bg-white rounded-3xl p-2 shadow-2xl border-4 border-slate-900">
+              <div className="bg-slate-50 rounded-2xl p-3 space-y-2.5">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="font-bold text-slate-900">Store Overview</span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Live</span>
+                </div>
+                <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 rounded-xl p-2.5">
+                  <div className="text-[9px] text-slate-500">Direct Payout</div>
+                  <div className="text-base font-bold text-slate-950 font-mono">₹84,250</div>
+                  <div className="text-[9px] font-semibold text-emerald-700">+12.4% &bull; 0% Fee</div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                  <div className="bg-white rounded-lg p-2 border border-slate-100">
+                    <div className="text-[9px] text-slate-400">Orders</div>
+                    <div className="font-bold text-slate-900">248</div>
+                  </div>
+                  <div className="bg-white rounded-lg p-2 border border-slate-100">
+                    <div className="text-[9px] text-slate-400">Countries</div>
+                    <div className="font-bold text-violet-700">5 Currencies</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3-Column Benefit Strip under Hero (matching exact mockup icons + copy layout) */}
+        <div className="max-w-6xl mx-auto mt-14 pt-8 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+              <IconSpark className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-950">Simple Prompt-to-Website</h3>
+              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                No coding or complex setup—describe what you sell and get a launch-ready store.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <IconBagBrand className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-950">100% Store &amp; Buyer Ownership</h3>
+              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                Zero closed gatekeeper interception—your domain, customers, and margins stay yours.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <IconCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-950">Manual Foreign Country Pricing</h3>
+              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                Control India (INR) and international (USD, AED, GBP, EUR) prices on every item.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* 3. ZERO-CODE PROMPT STUDIO & LIVE WORKSPACE CARD ("Meet your workspace") */}
+      {/* ================================================================== */}
+      <section id="prompt-studio" className="py-18 sm:py-24 px-5 sm:px-8 bg-white border-b border-slate-200/70">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Interactive Prompt Studio Controls */}
+          <div className="lg:col-span-5 space-y-5">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+              Zero-Code Prompt Storefront Studio
+            </span>
+
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 leading-[1.12]">
+              Meet your no-code storefront builder &amp; workspace.
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Even if you only sell on Instagram today, type one simple description below. We pair
+              a fitting storefront theme with tailored starter products and manual export prices you
+              can customize directly.
+            </p>
+
+            {/* Starter Quick Chips */}
+            <div className="flex flex-wrap gap-1.5">
+              {PROMPT_STARTERS.map((starter) => (
+                <button
+                  key={starter.label}
+                  type="button"
+                  disabled={promptLoading}
+                  onClick={() =>
+                    handleDraftBlueprint({
+                      prompt: starter.prompt,
+                      ig: starter.ig,
+                      buffer: starter.buffer,
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-violet-600 hover:text-white hover:border-violet-600 text-xs font-medium text-slate-700 transition-colors"
+                >
+                  {starter.label}
+                </button>
+              ))}
+            </div>
+
+            {promptError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                {promptError}
+              </div>
+            )}
+
+            <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  What do you sell &amp; where do you ship?
+                </label>
+                <textarea
+                  rows={2}
+                  value={promptInput}
+                  onChange={(e) => setPromptInput(e.target.value)}
+                  placeholder="e.g. I sell handmade silver jhumkas from Kochi across India, Dubai, and UK"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-950 focus:outline-none focus:border-violet-600"
+                />
+              </div>
+
+              <div className="grid grid-cols-12 gap-2.5 items-end">
+                <div className="col-span-7">
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Instagram Handle (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={igHandleInput}
+                    onChange={(e) => setIgHandleInput(e.target.value)}
+                    placeholder="@yourpage"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-violet-600"
+                  />
+                </div>
+                <div className="col-span-5">
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Export Shipping +%
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={exportBufferPct}
+                    onChange={(e) => setExportBufferPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-violet-600"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={promptLoading}
+                  onClick={() => handleDraftBlueprint()}
+                  className="px-5 py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold transition-colors inline-flex items-center gap-2 disabled:opacity-60"
+                >
+                  {promptLoading ? (
+                    <>
+                      <IconLoader2 className="w-3.5 h-3.5 animate-spin" /> Generating...
+                    </>
+                  ) : (
+                    <>
+                      Draft Storefront Blueprint <IconArrowRight className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </button>
+                {generatedBlueprint && (
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("store-builder")}
+                    className="px-4 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition-colors"
+                  >
+                    Launch This Store Now &rarr;
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Right: Editorial Lifestyle Retail Image + Minimalist Commerce Card */}
-          <div className="lg:col-span-6 relative">
-            <div className="rounded-2xl overflow-hidden bg-zinc-100 aspect-[4/3] shadow-lg">
-              <img
-                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=85"
-                alt="Boutique merchant fulfilling multi-currency customer order"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
+          {/* Right Workspace Mockup Card (exact dark sidebar + interactive dashboard tabs from mockup!) */}
+          <div className="lg:col-span-7">
+            <div className="rounded-2xl overflow-hidden border border-slate-200/90 shadow-2xl shadow-violet-950/10 bg-white">
+              {/* Top Interactive Switcher Chrome */}
+              <div className="px-4 py-2.5 bg-slate-100/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <span className="w-2.5 h-2.5 rounded-full bg-violet-600" />
+                  <span>{generatedBlueprint ? generatedBlueprint.storeName : "Merchant Console"}</span>
+                </div>
+                <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setWorkspaceTab("analytics")}
+                    className={`px-2.5 py-1 rounded-md transition-colors ${
+                      workspaceTab === "analytics"
+                        ? "bg-slate-950 text-white"
+                        : "text-slate-600 hover:text-slate-950"
+                    }`}
+                  >
+                    Store Overview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWorkspaceTab("preview")}
+                    className={`px-2.5 py-1 rounded-md transition-colors ${
+                      workspaceTab === "preview"
+                        ? "bg-violet-600 text-white"
+                        : "text-slate-600 hover:text-slate-950"
+                    }`}
+                  >
+                    Prompt Blueprint
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWorkspaceTab("pricing")}
+                    className={`px-2.5 py-1 rounded-md transition-colors ${
+                      workspaceTab === "pricing"
+                        ? "bg-slate-950 text-white"
+                        : "text-slate-600 hover:text-slate-950"
+                    }`}
+                  >
+                    Manual Country Rates
+                  </button>
+                </div>
+              </div>
 
-            {/* Clean Uncluttered Live Transaction Readout Card */}
-            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:left-6 sm:right-6 bg-white/95 backdrop-blur-md border border-zinc-200 rounded-xl p-4 sm:p-5 shadow-xl grid grid-cols-3 gap-4">
-              <div>
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500">Settlement</div>
-                <div className="text-sm sm:text-base font-semibold text-zinc-950 mt-0.5 font-price tabular-nums">
-                  0% Commission
+              <div className="grid grid-cols-12 min-h-[380px]">
+                {/* Dark Slate Sidebar matching reference mockup */}
+                <div className="hidden sm:flex sm:col-span-3 bg-[#151722] text-slate-400 p-4 flex-col justify-between text-xs">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 text-white font-semibold">
+                      <span className="w-5 h-5 rounded bg-violet-600 flex items-center justify-center">
+                        <IconBagBrand className="w-3 h-3 text-white" />
+                      </span>
+                      TheEcomBuddy
+                    </div>
+                    <div className="space-y-1">
+                      {[
+                        { label: "Overview", tab: "analytics" as const },
+                        { label: "Prompt Builder", tab: "preview" as const },
+                        { label: "Country Pricing", tab: "pricing" as const },
+                        { label: "Orders & AWB", tab: "analytics" as const },
+                        { label: "Customers", tab: "analytics" as const },
+                        { label: "Visual Themes", tab: "preview" as const },
+                      ].map((nav) => (
+                        <button
+                          key={nav.label}
+                          type="button"
+                          onClick={() => setWorkspaceTab(nav.tab)}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg transition-colors ${
+                            workspaceTab === nav.tab &&
+                            (nav.label === "Overview" ||
+                              nav.label === "Prompt Builder" ||
+                              nav.label === "Country Pricing")
+                              ? "bg-violet-600/20 text-violet-200 font-semibold"
+                              : "hover:text-white"
+                          }`}
+                        >
+                          {nav.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-slate-500 border-t border-slate-800 pt-3">
+                    Isolated PostgreSQL Tenant
+                  </div>
                 </div>
-              </div>
-              <div>
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500">Global Pricing</div>
-                <div className="text-sm sm:text-base font-semibold text-zinc-950 mt-0.5">
-                  5 Geo-IP Currencies
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500">Logistics</div>
-                <div className="text-sm sm:text-base font-semibold text-zinc-950 mt-0.5">
-                  Auto AWB + Alerts
+
+                {/* Inner Workspace Body */}
+                <div className="col-span-12 sm:col-span-9 p-5 sm:p-6 bg-[#FAFAFC]">
+                  {workspaceTab === "analytics" && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-bold text-slate-950">Store Overview</h3>
+                        <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600">
+                          Last 30 Days
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-100">
+                          <div className="text-[11px] text-slate-500">Total Revenue</div>
+                          <div className="text-lg sm:text-xl font-bold text-slate-950 mt-0.5 font-mono">
+                            ₹84,250
+                          </div>
+                          <div className="text-[11px] font-semibold text-emerald-700 mt-0.5">+12.4%</div>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                          <div className="text-[11px] text-slate-500">Total Orders</div>
+                          <div className="text-lg sm:text-xl font-bold text-slate-950 mt-0.5 font-mono">
+                            248
+                          </div>
+                          <div className="text-[11px] font-semibold text-emerald-600 mt-0.5">+6.2%</div>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                          <div className="text-[11px] text-slate-500">Customers</div>
+                          <div className="text-lg sm:text-xl font-bold text-slate-950 mt-0.5 font-mono">
+                            182
+                          </div>
+                          <div className="text-[11px] font-semibold text-violet-600 mt-0.5">Owned List</div>
+                        </div>
+                      </div>
+
+                      {/* Sales Performance Soft Curve (matching mockup UI chart) */}
+                      <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900">Sales Performance</span>
+                          <span className="text-[11px] font-mono text-slate-400">
+                            INR &bull; USD &bull; AED &bull; GBP &bull; EUR
+                          </span>
+                        </div>
+                        <svg viewBox="0 0 400 100" className="w-full h-28 overflow-visible">
+                          <defs>
+                            <linearGradient id="chartWash" x1="0" x2="0" y1="0" y2="1">
+                              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.28" />
+                              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            d="M 0 85 C 45 78, 70 40, 120 48 C 170 55, 200 72, 240 42 C 280 18, 330 22, 400 12 L 400 100 L 0 100 Z"
+                            fill="url(#chartWash)"
+                          />
+                          <path
+                            d="M 0 85 C 45 78, 70 40, 120 48 C 170 55, 200 72, 240 42 C 280 18, 330 22, 400 12"
+                            fill="none"
+                            stroke="#7c3aed"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                          />
+                          <circle cx="240" cy="42" r="4" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
+                          <circle cx="400" cy="12" r="4.5" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
+                        </svg>
+                        <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                          <span>Week 1</span>
+                          <span>Week 2</span>
+                          <span>Week 3</span>
+                          <span>Week 4</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {workspaceTab === "preview" && (
+                    <div className="space-y-4">
+                      {generatedBlueprint ? (
+                        <>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                              <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                                Matched Store Theme
+                              </div>
+                              <div className="text-sm font-bold text-slate-950 mt-0.5">
+                                {generatedBlueprint.presetName}
+                              </div>
+                              <div className="text-[11px] text-violet-700 mt-0.5">
+                                {generatedBlueprint.niche}
+                              </div>
+                            </div>
+                            <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                              <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                                Instant URL &amp; Social
+                              </div>
+                              <div className="text-sm font-bold text-slate-950 font-mono mt-0.5 truncate">
+                                /s/{effectiveSlug || generatedBlueprint.slug}
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-0.5">
+                                {generatedBlueprint.instagramHandle || "Direct Multi-Currency Store"}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-slate-900">
+                                Tailored Starter Catalog ({blueprintProducts.length} items)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setWorkspaceTab("pricing")}
+                                className="text-[11px] font-semibold text-violet-700 hover:underline"
+                              >
+                                Edit Country Prices &rarr;
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {blueprintProducts.map((item) => (
+                                <div
+                                  key={item.title}
+                                  className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100"
+                                >
+                                  <img
+                                    src={item.thumbnail}
+                                    alt={item.title}
+                                    className="w-12 h-12 rounded-lg object-cover shrink-0"
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-bold text-slate-950 truncate">
+                                      {item.title}
+                                    </div>
+                                    <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                                      ₹{item.prices.inr} &bull; ${item.prices.usd} &bull; AED {item.prices.aed}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="p-6 text-center bg-white rounded-xl border border-dashed border-slate-300 space-y-3">
+                          <div className="text-sm font-semibold text-slate-900">
+                            No Prompt Blueprint Generated Yet
+                          </div>
+                          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                            Click any starter example on the left or describe your store in plain words to preview your custom design &amp; country rates live.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleDraftBlueprint({
+                                prompt: PROMPT_STARTERS[0].prompt,
+                                ig: PROMPT_STARTERS[0].ig,
+                                buffer: PROMPT_STARTERS[0].buffer,
+                              })
+                            }
+                            className="px-4 py-2 rounded-full bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700"
+                          >
+                            Load Example Storefront Now
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {workspaceTab === "pricing" && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="text-xs font-bold text-slate-950 uppercase tracking-wider">
+                            Manual Per-Country Rates
+                          </h3>
+                          <p className="text-[11px] text-slate-500">
+                            Override India (INR) or foreign rates (USA USD, UAE AED, UK GBP, EU EUR) before publishing.
+                          </p>
+                        </div>
+                      </div>
+
+                      {blueprintProducts.length > 0 ? (
+                        <div className="overflow-x-auto bg-white rounded-xl border border-slate-200">
+                          <table className="w-full text-left text-xs border-collapse">
+                            <thead>
+                              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-[10px] uppercase">
+                                <th className="py-2 px-2.5">Product</th>
+                                <th className="py-2 px-2">IN (₹)</th>
+                                <th className="py-2 px-2">US ($)</th>
+                                <th className="py-2 px-2">AE (AED)</th>
+                                <th className="py-2 px-2">GB (£)</th>
+                                <th className="py-2 px-2">EU (€)</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {blueprintProducts.map((bpProd, pIdx) => (
+                                <tr key={bpProd.title}>
+                                  <td className="py-2 px-2.5 font-semibold text-slate-900 max-w-[140px] truncate">
+                                    {bpProd.title}
+                                  </td>
+                                  {(["inr", "usd", "aed", "gbp", "eur"] as const).map((curr) => (
+                                    <td key={curr} className="py-2 px-1.5">
+                                      <input
+                                        type="number"
+                                        step="any"
+                                        min="0"
+                                        value={bpProd.prices[curr]}
+                                        onChange={(e) =>
+                                          updateBlueprintProductPrice(pIdx, curr, e.target.value)
+                                        }
+                                        className="w-16 px-1.5 py-1 text-xs font-mono border border-slate-200 rounded focus:outline-none focus:border-violet-600"
+                                      />
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="p-5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600">
+                          Generate a Prompt Blueprint first (via the prompt box on the left) to customize manual per-country rates before launch, or edit all catalog pricing inside Merchant Console &rarr; Global Selling anytime.
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -710,73 +1409,43 @@ export function SaasPortalClient({
       </section>
 
       {/* ================================================================== */}
-      {/* 3. CORE PLATFORM ADVANTAGES & MERCHANT BENEFITS (EDITORIAL HAIRLINES) */}
+      {/* 4. PASTEL-TINTED FEATURE SHOWCASE ("Everything You Need. Nothing You Don't.") */}
       {/* ================================================================== */}
-      <section id="advantages" className="py-20 sm:py-28 px-5 sm:px-8 bg-[#F6F5F1]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              Direct Commerce Sovereignty
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950 leading-[1.12]">
-              Built so growing brands never surrender customer data or export margins.
-            </h2>
-            <p className="text-base text-zinc-600 leading-relaxed">
-              Modern closed search-checkout partnerships intercept direct store clicks inside in-app
-              protocol layers while pulling margin and customer identity into pooled feeds. Here you
-              own your URLs, set country prices manually, and accept payments directly.
-            </p>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => scrollToBuilder()}
-                className="text-sm font-semibold text-zinc-950 underline underline-offset-4 hover:text-zinc-600 transition-colors"
-              >
-                Launch your independent storefront &rarr;
-              </button>
+      <section id="features" className="py-18 sm:py-24 px-5 sm:px-8 bg-[#FAFAFC] border-b border-slate-200/70">
+        <div className="max-w-7xl mx-auto space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-xl">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+                Features
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+                Everything You Need. Nothing You Don&apos;t.
+              </h2>
             </div>
+            <p className="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
+              Every essential tool to design, price, ship, and grow an independent global storefront—pre-wired without plugin bloat.
+            </p>
           </div>
 
-          <div className="lg:col-span-7 divide-y divide-zinc-300 border-y border-zinc-300">
-            {[
-              {
-                num: "01",
-                title: "Zero Walled-Garden Checkout Interception",
-                body: "Closed search and chat-checkout alliances route orders through intermediary flows that obscure buyer contact telemetry. Visitors land on your isolated URL where every email, WhatsApp opt-in, and repeat purchase relationship remains yours.",
-              },
-              {
-                num: "02",
-                title: "Manual Per-Country Rates Beyond Blind FX Math",
-                body: "Set exact custom rates per export market—India (INR), United States (USD), United Arab Emirates (AED), United Kingdom (GBP), and Europe (EUR)—on every single product variant to absorb international couriers and customs cleanly.",
-              },
-              {
-                num: "03",
-                title: "Describe-to-Launch For Instagram Sellers & Beginners",
-                body: "Turn a simple sentence and Instagram handle into a full storefront blueprint with matched theme architecture, sample SKUs, and country pricing—ready to edit and launch live without hiring developers.",
-              },
-              {
-                num: "04",
-                title: "Direct Payment Settlement With 0% Platform Commission",
-                body: "Connect your own Razorpay keys alongside region-aware Cash on Delivery rules. Revenue settles directly into your bank account with zero platform surcharges.",
-              },
-              {
-                num: "05",
-                title: "Automated Shiprocket, Delhivery & WhatsApp Dispatches",
-                body: "Generate shipping waybills, sync live tracking inside customer portals, and trigger Resend email plus Meta WhatsApp Cloud delivery notifications from one console.",
-              },
-              {
-                num: "06",
-                title: "Open Data Portability & Custom Domain SSL",
-                body: "In alignment with global digital portability mandates, export your complete catalog, customer roster, and GST order ledgers in CSV anytime—running on custom domains (shop.yourbrand.com) with instant SSL.",
-              },
-            ].map((adv) => (
-              <div key={adv.num} className="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
-                <span className="sm:col-span-2 text-xs font-mono font-semibold text-zinc-400">
-                  {adv.num}
-                </span>
-                <div className="sm:col-span-10 space-y-2">
-                  <h3 className="text-lg sm:text-xl font-semibold text-zinc-950">{adv.title}</h3>
-                  <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">{adv.body}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {FEATURE_CARDS.map((card) => (
+              <div
+                key={card.title}
+                className={`relative overflow-hidden rounded-2xl border ${card.border} bg-gradient-to-br ${card.gradient} p-6 sm:p-7 min-h-[210px] flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow`}
+              >
+                <div className="space-y-3 relative z-10 pr-20">
+                  <div className={`w-9 h-9 rounded-xl ${card.iconBg} flex items-center justify-center`}>
+                    <IconCheck className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-950">{card.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{card.body}</p>
+                </div>
+                <div className="absolute -bottom-3 -right-3 w-24 h-24 rounded-2xl overflow-hidden shadow-md rotate-6 border-2 border-white/90 opacity-95">
+                  <img
+                    src={card.thumb}
+                    alt={card.title}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
             ))}
@@ -785,264 +1454,356 @@ export function SaasPortalClient({
       </section>
 
       {/* ================================================================== */}
-      {/* 4. INTERACTIVE EDITORIAL THEME STAGE (ONE STAGE, NOT CARD GRID SOUP) */}
+      {/* 5. STOREFRONT ARCHITECTURES ("Different Businesses. One Powerful Platform.") */}
       {/* ================================================================== */}
-      <section id="themes" className="py-20 sm:py-28 px-5 sm:px-8 bg-white border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                Visual Storefront CMS
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950">
-                Design architecture tailored to what you actually sell.
-              </h2>
-            </div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-zinc-950 underline underline-offset-4 hover:text-zinc-600 shrink-0"
-            >
-              Inspect live flagship storefront &rarr;
-            </Link>
-          </div>
+      <section id="storefronts" className="relative overflow-hidden py-18 sm:py-24 px-5 sm:px-8 bg-white border-b border-slate-200/70">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+              Storefronts
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 leading-[1.12]">
+              Different Businesses. One Powerful Platform.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Flexible, conversion-ready theme families tailored to fashion, jewellery, electronics,
+              botanical skincare, and gourmet food—every layout is editable visually or via prompts.
+            </p>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Vertical Style Switcher */}
-            <div className="lg:col-span-4 divide-y divide-zinc-200 border-y border-zinc-200">
-              {THEME_SHOWCASE.map((item, idx) => {
-                const isSelected = idx === activeThemeIdx;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveThemeIdx(idx)}
-                    className={`w-full text-left py-5 px-2 transition-colors flex items-center justify-between gap-4 ${
-                      isSelected ? "text-zinc-950" : "text-zinc-400 hover:text-zinc-700"
-                    }`}
-                  >
-                    <div>
-                      <div className="text-[11px] font-mono uppercase tracking-wider mb-1">
-                        {item.category}
-                      </div>
-                      <div className="text-lg font-semibold">{item.name}</div>
-                    </div>
-                    <span className={`text-sm transition-transform ${isSelected ? "translate-x-1 font-bold" : ""}`}>
-                      &rarr;
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Full-Scale Photography & Caption Stage */}
-            <div className="lg:col-span-8">
-              <div className="rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200 grid grid-cols-1 md:grid-cols-12">
-                <div className="md:col-span-7 aspect-[4/3] md:aspect-auto md:h-[400px] overflow-hidden">
-                  <img
-                    src={activeTheme.image}
-                    alt={activeTheme.name}
-                    className="w-full h-full object-cover object-center transition-all duration-500"
-                  />
-                </div>
-                <div className="md:col-span-5 p-7 sm:p-9 bg-[#F6F5F1] flex flex-col justify-between gap-6">
-                  <div className="space-y-3">
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-500">
-                      {activeTheme.category}
-                    </span>
-                    <h3 className="text-2xl font-semibold text-zinc-950">{activeTheme.name}</h3>
-                    <p className="text-sm text-zinc-600 leading-relaxed">{activeTheme.summary}</p>
-                    <p className="text-xs font-mono text-zinc-500 pt-2 border-t border-zinc-300">
-                      {activeTheme.specs}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => scrollToBuilder()}
-                      className="px-5 py-2.5 rounded-full bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition-colors"
-                    >
-                      Launch with this style
-                    </button>
-                    <Link
-                      href="/"
-                      className="px-4 py-2.5 rounded-full border border-zinc-300 text-xs font-semibold text-zinc-900 hover:bg-white transition-colors"
-                    >
-                      View Demo
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================== */}
-      {/* 5. STANDARD OPERATING PROCEDURE (SOP) — CLEAN CARBON WORKFLOW */}
-      {/* ================================================================== */}
-      <section id="sop" className="py-20 sm:py-28 px-5 sm:px-8 bg-[#0F1115] text-white">
-        <div className="max-w-7xl mx-auto space-y-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                Standard Operating Procedure (SOP)
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                From signup to your first dispatched order in four documented steps.
-              </h2>
-            </div>
-            <div className="lg:col-span-5 lg:text-right">
-              <button
-                type="button"
-                onClick={() => scrollToBuilder()}
-                className="px-6 py-3 rounded-full bg-white text-zinc-950 text-xs font-semibold uppercase tracking-wider hover:bg-zinc-200 transition-colors"
-              >
-                Begin Step 01 &rarr;
-              </button>
-            </div>
-          </div>
-
-          {/* 4 Interactive Architectural Step Columns */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {LAUNCH_SOP.map((item, idx) => {
-              const isSelected = idx === activeSopIdx;
-              return (
+            {/* Theme Selector Pills */}
+            <div className="flex flex-wrap gap-2">
+              {STOREFRONT_FAMILIES.map((fam, idx) => (
                 <button
-                  key={item.num}
+                  key={fam.id}
                   type="button"
-                  onClick={() => setActiveSopIdx(idx)}
-                  className={`text-left pt-6 pb-4 border-t-2 transition-all ${
-                    isSelected
-                      ? "border-white text-white"
-                      : "border-zinc-800 text-zinc-500 hover:border-zinc-600 hover:text-zinc-300"
+                  onClick={() => setActiveFamilyIdx(idx)}
+                  className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all border ${
+                    idx === activeFamilyIdx
+                      ? "bg-slate-950 text-white border-slate-950 shadow-xs"
+                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300"
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-mono mb-3">
-                    <span>SOP {item.num}</span>
-                    <span>{item.time}</span>
-                  </div>
-                  <div className="text-lg font-semibold leading-snug">{item.title}</div>
+                  {fam.label}
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Active SOP Operational Detail Panel */}
-          <div className="border-t border-zinc-800 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <div className="text-xs font-mono text-zinc-400">
-                OWNER: {activeSop.owner.toUpperCase()} &bull; CONSOLE: {activeSop.screen}
-              </div>
-              <h3 className="text-2xl font-semibold text-white">
-                {activeSop.num}. {activeSop.title}
-              </h3>
-              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-                {activeSop.description}
-              </p>
+              ))}
             </div>
 
-            <div className="lg:col-span-7 divide-y divide-zinc-800 border-y border-zinc-800">
-              {activeSop.actions.map((stepText, idx) => (
-                <div key={idx} className="py-4 flex items-start gap-4">
-                  <span className="text-xs font-mono text-zinc-400 pt-0.5">0{idx + 1}</span>
-                  <span className="text-sm sm:text-base text-zinc-100 leading-relaxed">
-                    {stepText}
+            <div className="pt-1 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  handleDraftBlueprint({
+                    prompt: activeFamily.samplePrompt,
+                    presetId: activeFamily.id,
+                    scrollTarget: "prompt-studio",
+                  })
+                }
+                className="px-5 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition-colors inline-flex items-center gap-2"
+              >
+                Use {activeFamily.label} For My Store <IconArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <Link
+                href="/"
+                className="px-5 py-2.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Live Demo
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Fanned Overlapping Storefront Browser Cards */}
+          <div className="lg:col-span-7 relative py-4">
+            <div className="relative flex items-center justify-center">
+              {/* Left Angled Preview Card */}
+              <div className="hidden sm:block w-52 -mr-10 -rotate-3 scale-90 bg-slate-900 rounded-2xl overflow-hidden shadow-xl border border-slate-800 opacity-85">
+                <div className="px-3 py-1.5 text-[10px] text-slate-400 border-b border-slate-800">
+                  Audio &amp; Gear
+                </div>
+                <img
+                  src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=500&q=80"
+                  alt="Acoustic Gear Storefront"
+                  className="w-full h-44 object-cover"
+                />
+              </div>
+
+              {/* Center Featured Active Storefront Browser Card */}
+              <div className="relative z-10 w-full max-w-md bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
+                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-slate-900">{activeFamily.label}</span>
+                  <span className="px-2 py-0.5 rounded bg-violet-100 text-violet-700 font-semibold text-[10px]">
+                    {activeFamily.badge}
                   </span>
                 </div>
-              ))}
+                <div className="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                  <img
+                    src={activeFamily.image}
+                    alt={activeFamily.title}
+                    className="w-full h-full object-cover object-center transition-all duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent flex flex-col justify-end p-5 text-white">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-violet-200">
+                      {activeFamily.category}
+                    </div>
+                    <div className="text-xl font-bold mt-0.5">{activeFamily.title}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Angled Preview Card */}
+              <div className="hidden sm:block w-52 -ml-10 rotate-3 scale-90 bg-white rounded-2xl overflow-hidden shadow-xl border border-slate-200 opacity-90">
+                <div className="px-3 py-1.5 text-[10px] text-slate-500 border-b border-slate-100">
+                  Skincare Atelier
+                </div>
+                <img
+                  src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=500&q=80"
+                  alt="Skincare Storefront"
+                  className="w-full h-44 object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ================================================================== */}
-      {/* 6. PRICING PLANS (CLEAN ARCHITECTURAL TIERS) */}
+      {/* 6. OWNERSHIP & ADVANTAGES COMPARISON ("Stop Renting. Start Owning.") */}
       {/* ================================================================== */}
-      <section id="pricing" className="py-20 sm:py-28 px-5 sm:px-8 bg-white border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                Transparent Plans
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950">
-                Simple monthly pricing. Zero sales commission.
-              </h2>
-            </div>
-
-            <div className="inline-flex p-1 rounded-full bg-zinc-100 border border-zinc-200 self-start">
+      <section id="ownership" className="py-18 sm:py-24 px-5 sm:px-8 bg-[#FAFAFC] border-b border-slate-200/70">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5 space-y-5">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+              Direct Commerce Sovereignty
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 leading-[1.12]">
+              Stop Surrendering Margin. Start Owning Every Buyer.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Closed search-checkout alliances route buyer telemetry inside walled intermediaries and
+              strip manual country margin control. Build an independent business with 0% commission,
+              custom export rates, and full open data portability.
+            </p>
+            <div className="pt-1">
               <button
                 type="button"
-                onClick={() => setCurrency("INR")}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  currency === "INR" ? "bg-zinc-950 text-white" : "text-zinc-600"
-                }`}
+                onClick={() => scrollToSection("store-builder")}
+                className="px-5 py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold transition-colors inline-flex items-center gap-2"
               >
-                INR (₹)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency("USD")}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  currency === "USD" ? "bg-zinc-950 text-white" : "text-zinc-600"
-                }`}
-              >
-                USD ($)
+                Launch Independent Store <IconArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
+          <div className="lg:col-span-7">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-lg shadow-slate-900/5">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200">
+                      <th className="py-4 px-4 sm:px-5 font-semibold text-slate-500">Capability</th>
+                      <th className="py-4 px-4 sm:px-5 font-semibold text-slate-500">
+                        Closed Gatekeeper Platforms
+                      </th>
+                      <th className="py-4 px-4 sm:px-5 font-bold text-violet-950 bg-violet-50/90 border-l border-violet-100">
+                        The Ecom Buddy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {COMPARISON_ROWS.map((row) => (
+                      <tr key={row.feature} className="hover:bg-slate-50/50">
+                        <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-900">
+                          {row.feature}
+                        </td>
+                        <td className="py-3.5 px-4 sm:px-5 text-slate-500">{row.other}</td>
+                        <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-950 bg-violet-50/60 border-l border-violet-100">
+                          <span className="inline-flex items-center gap-2">
+                            <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                              <IconCheck className="w-2.5 h-2.5" />
+                            </span>
+                            {row.ours}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* 7. HOW IT WORKS — 3 CONNECTED BEGINNER STEPS */}
+      {/* ================================================================== */}
+      <section id="how-it-works" className="py-18 sm:py-24 px-5 sm:px-8 bg-white border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto space-y-12">
+          <div className="text-center space-y-3">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+              How It Works
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+              Get started in 3 simple steps.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {[
+              {
+                num: "01",
+                bg: "bg-violet-50 text-violet-700",
+                badge: "bg-violet-100 text-violet-700",
+                title: "Describe your store in plain words",
+                desc: "Type one sentence or click an Instagram starter example—no coding, HTML, or plugins required.",
+              },
+              {
+                num: "02",
+                bg: "bg-amber-50 text-amber-700",
+                badge: "bg-amber-100 text-amber-800",
+                title: "Adjust country rates & theme",
+                desc: "Customize India (INR) or US/Dubai/UK/EU selling rates manually and pick a curated design style.",
+              },
+              {
+                num: "03",
+                bg: "bg-sky-50 text-sky-700",
+                badge: "bg-sky-100 text-sky-800",
+                title: "Launch & sell globally in 60s",
+                desc: "Go live on /s/<your-brand> or your custom domain with Razorpay, COD, WhatsApp & AWB tracking.",
+              },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="relative rounded-2xl bg-[#FAFAFC] border border-slate-200 p-7 flex flex-col justify-between gap-5 shadow-2xs"
+              >
+                <div className="flex items-center justify-between">
+                  <div className={`w-11 h-11 rounded-2xl ${step.bg} flex items-center justify-center`}>
+                    <IconCheck className="w-5 h-5" />
+                  </div>
+                  <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-md ${step.badge}`}>
+                    {step.num}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-950">{step.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* 8. PRICING BANNER + TRANSPARENT PLANS + 60-SECOND LAUNCH STUDIO */}
+      {/* ================================================================== */}
+      <section id="pricing" className="relative overflow-hidden py-18 sm:py-24 px-5 sm:px-8 bg-[#FAFAFC]">
+        <div className="max-w-7xl mx-auto space-y-14">
+          {/* Top Highlight Banner (matching reference lavender boxed card) */}
+          <div className="rounded-3xl bg-gradient-to-br from-[#F4EEFF] via-[#FBF7FF] to-[#FFF5ED] border border-violet-200/70 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm">
+            <div className="lg:col-span-7 space-y-4">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-violet-700 border border-violet-200">
+                Pricing &amp; Ownership
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 leading-tight">
+                Transparent Plans. Zero Per-Order Commission.
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+                Start with a 14-day free trial without credit cards. Pay flat predictable software
+                pricing while keeping 100% of your revenue across India and international exports.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("store-builder")}
+                  className="px-6 py-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2"
+                >
+                  Start 14-Day Free Trial <IconArrowRight className="w-4 h-4" />
+                </button>
+                <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 text-xs font-semibold">
+                  {(["INR", "USD"] as const).map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCurrency(c)}
+                      className={`px-4 py-1.5 rounded-full transition-colors ${
+                        currency === c ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-950"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Clean Visual Package Card (replacing stock/generic with crisp product badge) */}
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="w-64 rounded-2xl bg-gradient-to-br from-slate-950 via-violet-950 to-indigo-950 text-white p-6 shadow-2xl space-y-5 border border-violet-700/40">
+                <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center">
+                  <IconBagBrand className="w-6 h-6 text-violet-200" />
+                </div>
+                <div>
+                  <div className="text-lg font-bold tracking-tight">The Ecom Buddy</div>
+                  <div className="text-xs text-violet-200/80 mt-0.5">All-in-One Commerce Kit</div>
+                </div>
+                <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs font-mono text-violet-200">
+                  <span>0% Commission</span>
+                  <span>5 Currencies</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Tier Plan Cards (live DB backed Starter / Growth / Scale) */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {plans.map((plan) => {
-              const isFeatured = plan.id === "growth";
+              const price = currency === "INR" ? plan.monthly_price_inr : plan.monthly_price_usd;
               const isSelected = selectedPlan === plan.id;
-              const price =
-                currency === "INR"
-                  ? `₹${Number(plan.monthly_price_inr).toLocaleString("en-IN")}`
-                  : `$${Number(plan.monthly_price_usd)}`;
+              const isFeatured = plan.id === "growth";
               return (
                 <div
                   key={plan.id}
                   className={`rounded-2xl p-8 flex flex-col justify-between transition-all ${
                     isFeatured
-                      ? "bg-[#0F1115] text-white border border-zinc-800 shadow-xl"
-                      : "bg-[#F6F5F1] text-zinc-950 border border-zinc-200/80"
+                      ? "bg-[#141320] text-white border border-violet-500/40 shadow-xl"
+                      : "bg-white text-slate-900 border border-slate-200 shadow-2xs"
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <h3 className="text-xl font-semibold">{plan.name}</h3>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <h3 className="text-xl font-bold">{plan.name}</h3>
                       {isFeatured && (
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full">
+                        <span className="px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold uppercase tracking-wider">
                           Recommended
                         </span>
                       )}
                     </div>
                     <p
-                      className={`text-sm min-h-[42px] mb-6 ${
-                        isFeatured ? "text-zinc-400" : "text-zinc-600"
+                      className={`text-sm leading-relaxed min-h-[42px] mb-6 ${
+                        isFeatured ? "text-slate-300" : "text-slate-600"
                       }`}
                     >
                       {plan.tagline}
                     </p>
-
-                    <div className="flex items-baseline gap-1.5 pb-7 mb-7 border-b border-current/10 font-price tabular-nums">
-                      <span className="text-4xl font-bold">{price}</span>
-                      <span className={`text-sm ${isFeatured ? "text-zinc-400" : "text-zinc-500"}`}>
-                        / month
+                    <div className="pb-6 mb-6 border-b border-slate-200/20 flex items-baseline gap-1.5">
+                      <span className="text-4xl font-bold tracking-tight font-mono">
+                        {currency === "INR"
+                          ? `₹${price.toLocaleString("en-IN")}`
+                          : `$${price}`}
+                      </span>
+                      <span className={`text-sm ${isFeatured ? "text-slate-400" : "text-slate-500"}`}>
+                        /month
                       </span>
                     </div>
-
-                    <ul className="space-y-3.5 mb-8">
-                      {(plan.features || []).map((f) => (
-                        <li
-                          key={f}
-                          className={`flex items-start gap-2.5 text-sm ${
-                            isFeatured ? "text-zinc-200" : "text-zinc-700"
-                          }`}
-                        >
-                          <IconCheck className="w-4 h-4 mt-0.5 shrink-0" />
-                          <span>{f}</span>
+                    <ul className="space-y-3 mb-8 text-sm">
+                      {plan.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2.5">
+                          <IconCheck
+                            className={`w-4 h-4 mt-0.5 shrink-0 ${
+                              isFeatured ? "text-emerald-400" : "text-violet-600"
+                            }`}
+                          />
+                          <span className={isFeatured ? "text-slate-200" : "text-slate-700"}>{f}</span>
                         </li>
                       ))}
                     </ul>
@@ -1050,19 +1811,317 @@ export function SaasPortalClient({
 
                   <button
                     type="button"
-                    onClick={() => scrollToBuilder(plan.id)}
+                    onClick={() => scrollToSection("store-builder", plan.id)}
                     className={`w-full py-3.5 rounded-full text-sm font-semibold transition-colors ${
                       isFeatured
                         ? isSelected
-                          ? "bg-white text-zinc-950"
-                          : "bg-white/90 text-zinc-950 hover:bg-white"
+                          ? "bg-violet-500 text-white"
+                          : "bg-white text-slate-950 hover:bg-slate-100"
                         : isSelected
-                          ? "bg-zinc-950 text-white"
-                          : "bg-white text-zinc-950 border border-zinc-300 hover:bg-zinc-100"
+                          ? "bg-slate-950 text-white"
+                          : "bg-slate-100 text-slate-900 hover:bg-slate-200"
                     }`}
                   >
-                    {isSelected ? `Selected: ${plan.name}` : `Start ${plan.name} Trial`}
+                    {isSelected ? `Selected: ${plan.name}` : `Choose ${plan.name}`}
                   </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 60-Second Store Launch Studio Form */}
+          <div
+            id="store-builder"
+            className="bg-white rounded-3xl border border-slate-200 p-7 sm:p-10 shadow-lg shadow-slate-900/5 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+          >
+            <div className="lg:col-span-5 space-y-5">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+                Publish Live in 60 Seconds
+              </span>
+              <h2 className="text-3xl font-bold tracking-tight text-slate-950">
+                {generatedBlueprint
+                  ? `Launch "${generatedBlueprint.storeName}" Now`
+                  : "Create Your Live Storefront"}
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {generatedBlueprint
+                  ? `Your prompt already configured "${generatedBlueprint.presetName}" theme, starter products, and country pricing. Just enter your email and password below to publish live.`
+                  : "Reserve your store handle, initialize 5-currency checkout and legal policy pages, and enter your Merchant Console immediately."}
+              </p>
+              <div className="rounded-2xl overflow-hidden aspect-[16/9] border border-slate-200 bg-slate-100">
+                <img
+                  src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=85"
+                  alt="Retail store inventory workspace"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              {createdTenant ? (
+                <div className="space-y-6 p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-mono uppercase tracking-wider text-emerald-700 font-bold">
+                      Provisioning Complete
+                    </span>
+                    <h3 className="text-2xl font-bold text-slate-950">
+                      {createdTenant.store_name} is live.
+                    </h3>
+                    <p className="text-sm text-slate-600">
+                      Your independent storefront and Merchant Console are ready to accept test orders.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl bg-white border border-slate-200">
+                      <div className="text-[11px] uppercase tracking-wider text-slate-400">
+                        Storefront URL
+                      </div>
+                      <div className="text-sm font-bold text-slate-950 font-mono break-all mt-1 mb-2">
+                        {createdTenant.storefront_path}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopy("url", `${window.location.origin}${createdTenant.storefront_path}`)
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:underline"
+                      >
+                        <IconCopy className="w-3.5 h-3.5" />
+                        {copiedField === "url" ? "Copied URL" : "Copy Storefront URL"}
+                      </button>
+                    </div>
+                    <div className="p-4 rounded-xl bg-white border border-slate-200">
+                      <div className="text-[11px] uppercase tracking-wider text-slate-400">
+                        Merchant Login Email
+                      </div>
+                      <div className="text-sm font-bold text-slate-950 break-all mt-1 mb-2">
+                        {createdTenant.owner_email}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy("email", createdTenant.owner_email)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:underline"
+                      >
+                        <IconCopy className="w-3.5 h-3.5" />
+                        {copiedField === "email" ? "Copied Email" : "Copy Login Email"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href={createdTenant.storefront_path}
+                      className="px-6 py-3 rounded-full bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800 inline-flex items-center gap-2"
+                    >
+                      Open Live Website <IconArrowRight className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={`${MERCHANT_CONSOLE_URL}/login`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-6 py-3 rounded-full bg-white border border-slate-200 text-slate-900 text-sm font-semibold hover:bg-slate-50 inline-flex items-center gap-2"
+                    >
+                      Open Merchant Console <IconExternalLink className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleCreateStore} className="space-y-4">
+                  {errorMsg && (
+                    <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+                      {errorMsg}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Brand / Store Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={storeName}
+                        onChange={(e) => setStoreName(e.target.value)}
+                        placeholder="e.g. Kochi Silver Studio"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600 transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Store URL Handle
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={slugEdited ? customSlug : effectiveSlug}
+                        onChange={(e) => {
+                          setSlugEdited(true);
+                          setCustomSlug(e.target.value);
+                        }}
+                        placeholder="kochi-silver-studio"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-mono focus:outline-none focus:border-violet-600 transition-colors"
+                      />
+                      <p className="mt-1 text-[11px] text-slate-400 font-mono">
+                        Live at /s/{effectiveSlug || "your-store"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Your Full Name
+                      </label>
+                      <input
+                        type="text"
+                        value={ownerName}
+                        onChange={(e) => setOwnerName(e.target.value)}
+                        placeholder="Founder Name"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600 transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Merchant Login Email
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={ownerEmail}
+                        onChange={(e) => setOwnerEmail(e.target.value)}
+                        placeholder="founder@yourbrand.com"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600 transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Admin Password
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          required
+                          minLength={8}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Minimum 8 characters"
+                          className="w-full px-4 py-3 pr-16 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600 transition-colors"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((s) => !s)}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-950"
+                        >
+                          {showPassword ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        14-Day Trial Plan
+                      </label>
+                      <select
+                        value={selectedPlan}
+                        onChange={(e) => setSelectedPlan(e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600 transition-colors"
+                      >
+                        {plans.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} — ₹{p.monthly_price_inr}/mo
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <label className="flex items-start gap-3 p-3.5 rounded-xl bg-violet-50/70 border border-violet-100 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={seedSamples}
+                      onChange={(e) => setSeedSamples(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 rounded border-slate-300 text-violet-600"
+                    />
+                    <span className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {generatedBlueprint
+                        ? `Apply "${generatedBlueprint.presetName}" theme & pre-seed ${blueprintProducts.length} drafted products with manual country rates + 7 legal policy pages`
+                        : "Pre-seed my store with starter multi-currency items and 7 legal policy pages"}
+                    </span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full py-4 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60 transition-colors flex items-center justify-center gap-2 shadow-md"
+                  >
+                    {submitting ? (
+                      <>
+                        <IconLoader2 className="w-4 h-4 animate-spin" />
+                        Provisioning Your Website...
+                      </>
+                    ) : generatedBlueprint ? (
+                      <>
+                        Publish Drafted Website Live <IconArrowRight className="w-4 h-4" />
+                      </>
+                    ) : (
+                      <>
+                        Launch My Store Now <IconArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================== */}
+      {/* 9. 2-COLUMN FAQ SECTION + PERSONAL DEMO / CONTACT FORM */}
+      {/* ================================================================== */}
+      <section className="py-18 sm:py-20 px-5 sm:px-8 bg-white border-t border-slate-200/70">
+        <div className="max-w-6xl mx-auto space-y-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100 mb-2">
+                FAQ
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-950">
+                Frequently Asked Questions
+              </h2>
+            </div>
+            <a href="#contact" className="text-xs font-semibold text-violet-700 hover:underline">
+              Ask onboarding team &rarr;
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {COMMON_QUESTIONS.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={faq.q}
+                  className="rounded-2xl border border-slate-200 bg-[#FAFAFC] px-5 py-4 transition-colors"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full flex items-center justify-between gap-4 text-left font-semibold text-sm text-slate-950"
+                  >
+                    <span>{faq.q}</span>
+                    <span className="text-slate-400 font-mono text-lg leading-none shrink-0">
+                      {isOpen ? "−" : "+"}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed pr-4">
+                      {faq.a}
+                    </p>
+                  )}
                 </div>
               );
             })}
@@ -1070,557 +2129,48 @@ export function SaasPortalClient({
         </div>
       </section>
 
-      {/* ================================================================== */}
-      {/* 7. PROMPT-TO-STORE STUDIO & INSTANT PROVISIONING (60-SEC BUILDER) */}
-      {/* ================================================================== */}
-      <section id="store-builder" className="py-20 sm:py-24 px-5 sm:px-8 bg-[#F6F5F1]">
-        <div className="max-w-6xl mx-auto space-y-12">
-          {/* PROMPT-TO-STORE FOR BEGINNERS & INSTAGRAM SELLERS */}
-          <div
-            id="prompt-studio"
-            className="bg-white rounded-2xl border border-zinc-200 p-7 sm:p-10 shadow-xs space-y-7"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-zinc-200 pb-6">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                  Zero-Code Prompt Storefront Studio
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-950">
-                  Sell on Instagram or starting from scratch? Describe what you sell.
-                </h2>
-                <p className="text-sm text-zinc-600 leading-relaxed">
-                  Type a plain description and optionally paste your Instagram handle. We assemble
-                  a matching storefront theme, tailored starter products, and country rates you can
-                  fine-tune before launching live.
-                </p>
-              </div>
-              {generatedBlueprint && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGeneratedBlueprint(null);
-                    setBlueprintProducts([]);
-                  }}
-                  className="text-xs font-semibold text-zinc-500 hover:text-zinc-950 underline underline-offset-4 shrink-0 self-start lg:self-end"
-                >
-                  Clear blueprint &amp; set up manually
-                </button>
-              )}
-            </div>
-
-            {/* 1-Click IG & Beginner Starters */}
-            <div className="space-y-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                Try a Real Seller Starter Example
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {PROMPT_STARTERS.map((starter) => (
-                  <button
-                    key={starter.label}
-                    type="button"
-                    disabled={promptLoading}
-                    onClick={() =>
-                      handleDraftBlueprint({
-                        prompt: starter.prompt,
-                        ig: starter.ig,
-                        buffer: starter.buffer,
-                      })
-                    }
-                    className="px-3.5 py-2 rounded-full border border-zinc-300 bg-[#F6F5F1] hover:bg-zinc-950 hover:text-white hover:border-zinc-950 text-xs font-medium text-zinc-800 transition-colors"
-                  >
-                    {starter.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {promptError && (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-                {promptError}
-              </div>
-            )}
-
-            {/* Prompt Input Controls */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-              <div className="lg:col-span-6">
-                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                  Describe your products, origin city &amp; target countries
-                </label>
-                <textarea
-                  rows={2}
-                  value={promptInput}
-                  onChange={(e) => setPromptInput(e.target.value)}
-                  placeholder="e.g. I sell handmade 925 silver jewellery on Instagram from Kochi, shipping across India and Dubai"
-                  className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm text-zinc-950 focus:outline-none focus:border-zinc-950 transition-colors"
-                />
-              </div>
-
-              <div className="lg:col-span-3">
-                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                  Instagram Handle (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={igHandleInput}
-                  onChange={(e) => setIgHandleInput(e.target.value)}
-                  placeholder="@yourpage"
-                  className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm font-mono focus:outline-none focus:border-zinc-950 transition-colors"
-                />
-              </div>
-
-              <div className="lg:col-span-3 flex items-center gap-2">
-                <div className="w-24 shrink-0">
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Export +%
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={exportBufferPct}
-                    onChange={(e) => setExportBufferPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-                    className="w-full px-3 py-3 rounded-xl border border-zinc-300 bg-white text-sm font-mono focus:outline-none focus:border-zinc-950"
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={promptLoading}
-                  onClick={() => handleDraftBlueprint()}
-                  className="flex-1 py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2"
-                >
-                  {promptLoading ? (
-                    <>
-                      <IconLoader2 className="w-4 h-4 animate-spin" /> Drafting...
-                    </>
-                  ) : (
-                    <>Draft Blueprint</>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Live Blueprint Preview + Manual Foreign Country Rate Editor */}
-            {generatedBlueprint && (
-              <div className="pt-6 border-t border-zinc-200 space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#F6F5F1] rounded-xl p-5 border border-zinc-200">
-                  <div>
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                      Matched Theme Architecture
-                    </div>
-                    <div className="text-base font-semibold text-zinc-950 mt-1">
-                      {generatedBlueprint.presetName}
-                    </div>
-                    <div className="text-xs text-zinc-600 mt-0.5">{generatedBlueprint.niche}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                      Store Headline Preview
-                    </div>
-                    <div className="text-sm font-semibold text-zinc-950 mt-1">
-                      {generatedBlueprint.heroSlide.heading}
-                    </div>
-                    <div className="text-xs text-zinc-600 mt-0.5 line-clamp-1">
-                      {generatedBlueprint.tagline}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                      Channel Identity
-                    </div>
-                    <div className="text-sm font-semibold text-zinc-950 mt-1">
-                      /s/{effectiveSlug || generatedBlueprint.slug}
-                    </div>
-                    <div className="text-xs text-zinc-600 mt-0.5">
-                      {generatedBlueprint.instagramHandle
-                        ? `Linked Instagram: ${generatedBlueprint.instagramHandle}`
-                        : "Direct multi-currency storefront ready"}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Editable Pre-Launch Foreign Country Pricing Table */}
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-zinc-950">
-                        Review &amp; Manually Override Country Rates Before Launch
-                      </h3>
-                      <p className="text-xs text-zinc-500">
-                        Adjust exact selling prices for India (INR) or international buyers (USA USD, UAE AED, UK GBP, EU EUR).
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="overflow-x-auto rounded-xl border border-zinc-200">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-[#F6F5F1] border-b border-zinc-200 text-zinc-600 font-semibold uppercase tracking-wider text-[11px]">
-                          <th className="py-2.5 px-3">Generated Product</th>
-                          <th className="py-2.5 px-3 font-mono">IN (₹ INR)</th>
-                          <th className="py-2.5 px-3 font-mono">US ($ USD)</th>
-                          <th className="py-2.5 px-3 font-mono">AE (AED)</th>
-                          <th className="py-2.5 px-3 font-mono">GB (£ GBP)</th>
-                          <th className="py-2.5 px-3 font-mono">EU (€ EUR)</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-200 bg-white">
-                        {blueprintProducts.map((bpProd, pIdx) => (
-                          <tr key={bpProd.title}>
-                            <td className="py-2.5 px-3">
-                              <div className="font-semibold text-zinc-950">{bpProd.title}</div>
-                              <div className="text-[11px] text-zinc-500">
-                                {bpProd.optionTitle}: {bpProd.optionValues.join(", ")}
-                              </div>
-                            </td>
-                            {(["inr", "usd", "aed", "gbp", "eur"] as const).map((curr) => (
-                              <td key={curr} className="py-2.5 px-3">
-                                <input
-                                  type="number"
-                                  step="any"
-                                  min="0"
-                                  value={bpProd.prices[curr]}
-                                  onChange={(e) =>
-                                    updateBlueprintProductPrice(pIdx, curr, e.target.value)
-                                  }
-                                  className="w-20 px-2 py-1.5 text-xs font-mono border border-zinc-300 rounded-md focus:outline-none focus:border-zinc-950"
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Narrative + Retail Workshop Visual */}
-          <div className="lg:col-span-5 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              Instant Store Setup
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950">
-              Create Your Store in 60 Seconds
+      {/* Direct Onboarding / Concierge Contact Section */}
+      <section id="contact" className="py-18 sm:py-20 px-5 sm:px-8 bg-[#FAFAFC] border-t border-slate-200/70">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">
+              Concierge Onboarding
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-950">
+              Need a live walkthrough or catalog setup help?
             </h2>
-            <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-              Reserve your storefront URL, initialize multi-currency checkout and legal policies, and
-              sign straight into your Merchant Console—no card required during your 14-day trial.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Speak directly with our onboarding specialists for migration, multi-country export
+              tax setup, or agency white-label accounts.
             </p>
-
-            <div className="rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-200 border border-zinc-300">
-              <img
-                src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85"
-                alt="Curated boutique showroom and inventory"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 pt-2 text-xs text-zinc-600">
-              <div className="border-t border-zinc-300 pt-3">
-                <div className="font-semibold text-zinc-950">Isolated Environment</div>
-                <p className="mt-1">Dedicated database records &amp; API credentials per brand.</p>
-              </div>
-              <div className="border-t border-zinc-300 pt-3">
-                <div className="font-semibold text-zinc-950">7 Ready Legal Pages</div>
-                <p className="mt-1">Terms, privacy, shipping, refunds &amp; FAQ auto-provisioned.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Spacious Provisioning Form */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-zinc-200 p-7 sm:p-10 shadow-xs">
-            {createdTenant ? (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <span className="text-xs font-mono uppercase tracking-wider text-emerald-700 font-semibold">
-                    Provisioning Complete
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-semibold text-zinc-950">
-                    {createdTenant.store_name} is ready.
-                  </h3>
-                  <p className="text-sm text-zinc-600">
-                    Your hosted storefront and Merchant Admin Console have been created and isolated.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl bg-[#F6F5F1] border border-zinc-200">
-                    <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">
-                      Storefront Path
-                    </div>
-                    <div className="text-sm font-semibold text-zinc-950 break-all mb-2">
-                      {createdTenant.storefront_path}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopy("url", `${window.location.origin}${createdTenant.storefront_path}`)
-                      }
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 underline"
-                    >
-                      <IconCopy className="w-3.5 h-3.5" />
-                      {copiedField === "url" ? "Copied URL" : "Copy Storefront URL"}
-                    </button>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-[#F6F5F1] border border-zinc-200">
-                    <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">
-                      Admin Email
-                    </div>
-                    <div className="text-sm font-semibold text-zinc-950 break-all mb-2">
-                      {createdTenant.owner_email}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("email", createdTenant.owner_email)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 underline"
-                    >
-                      <IconCopy className="w-3.5 h-3.5" />
-                      {copiedField === "email" ? "Copied Email" : "Copy Login Email"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <a
-                    href={createdTenant.storefront_path}
-                    className="px-7 py-3.5 rounded-full bg-zinc-950 text-white text-sm font-semibold hover:bg-zinc-800 transition-colors inline-flex items-center justify-center gap-2"
-                  >
-                    Open Live Storefront <IconArrowRight className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={`${MERCHANT_CONSOLE_URL}/login`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-7 py-3.5 rounded-full border border-zinc-300 bg-white text-zinc-950 text-sm font-semibold hover:bg-zinc-50 transition-colors inline-flex items-center justify-center gap-2"
-                  >
-                    Open Merchant Console <IconExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleCreateStore} className="space-y-5">
-                {errorMsg && (
-                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-                    {errorMsg}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Brand or Store Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={storeName}
-                      onChange={(e) => setStoreName(e.target.value)}
-                      placeholder="e.g. Malabar Botanicals"
-                      className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950 transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Store URL Handle
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={slugEdited ? customSlug : effectiveSlug}
-                      onChange={(e) => {
-                        setSlugEdited(true);
-                        setCustomSlug(e.target.value);
-                      }}
-                      placeholder="malabar-botanicals"
-                      className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm font-mono focus:outline-none focus:border-zinc-950 transition-colors"
-                    />
-                    <p className="mt-1 text-[11px] text-zinc-500 font-mono">
-                      Hosted at /s/{effectiveSlug || "your-store"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Founder Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={ownerName}
-                      onChange={(e) => setOwnerName(e.target.value)}
-                      placeholder="Your name"
-                      className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950 transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Merchant Login Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={ownerEmail}
-                      onChange={(e) => setOwnerEmail(e.target.value)}
-                      placeholder="founder@yourbrand.com"
-                      className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Admin Password
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        required
-                        minLength={8}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Minimum 8 characters"
-                        className="w-full px-4 py-3 pr-16 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950 transition-colors"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((s) => !s)}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-500 hover:text-zinc-950"
-                      >
-                        {showPassword ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Starting Plan (14-Day Trial)
-                    </label>
-                    <select
-                      value={selectedPlan}
-                      onChange={(e) => setSelectedPlan(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950 transition-colors"
-                    >
-                      {plans.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} — ₹{p.monthly_price_inr}/mo
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F6F5F1] border border-zinc-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={seedSamples}
-                    onChange={(e) => setSeedSamples(e.target.checked)}
-                    className="w-4 h-4 mt-0.5 rounded border-zinc-400 text-zinc-950 focus:ring-0"
-                  />
-                  <span className="text-xs sm:text-sm text-zinc-700 leading-relaxed">
-                    {generatedBlueprint
-                      ? `Apply "${generatedBlueprint.presetName}" theme & pre-seed your ${blueprintProducts.length} drafted products with manual country rates + 7 legal policy pages`
-                      : "Pre-seed my store with 2 multi-currency sample products and 7 legal policy pages for immediate testing"}
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-4 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
-                >
-                  {submitting ? (
-                    <>
-                      <IconLoader2 className="w-4 h-4 animate-spin" />
-                      Provisioning Store Environment...
-                    </>
-                  ) : generatedBlueprint ? (
-                    <>
-                      Launch Drafted Storefront Now <IconArrowRight className="w-4 h-4" />
-                    </>
-                  ) : (
-                    <>
-                      Launch My Store Now <IconArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {/* ================================================================== */}
-      {/* 8. HUMAN CONCIERGE & DIRECT CONTACT SECTION */}
-      {/* ================================================================== */}
-      <section id="contact" className="py-20 sm:py-24 px-5 sm:px-8 bg-white border-t border-zinc-200">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              Speak With Onboarding
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950">
-              Book a personal walkthrough or agency consultation.
-            </h2>
-            <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-              Need catalog import assistance, multi-store white-label setup for your agency clients,
-              or tailored courier routing? Talk directly with a human specialist.
-            </p>
-
-            <div className="rounded-2xl overflow-hidden aspect-[16/9] bg-zinc-100 border border-zinc-200">
-              <img
-                src="https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=1400&q=85"
-                alt="Onboarding consultant reviewing live store metrics"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm border-t border-zinc-200">
+            <div className="grid grid-cols-2 gap-4 pt-2 text-xs sm:text-sm border-t border-slate-200">
               <div>
-                <div className="text-xs uppercase tracking-wider text-zinc-400">Direct Email</div>
-                <div className="font-semibold text-zinc-950 mt-0.5">care@theecombuddy.in</div>
+                <div className="text-[11px] uppercase tracking-wider text-slate-400">Direct Email</div>
+                <div className="font-semibold text-slate-950 mt-0.5">care@theecombuddy.in</div>
               </div>
               <div>
-                <div className="text-xs uppercase tracking-wider text-zinc-400">Phone / WhatsApp</div>
-                <div className="font-semibold text-zinc-950 mt-0.5">+91 98765 12345</div>
-              </div>
-              <div className="sm:col-span-2">
-                <div className="text-xs uppercase tracking-wider text-zinc-400">Studio Office</div>
-                <div className="text-zinc-700 mt-0.5">
-                  Maker Maxity, BKC, Mumbai, MH 400051 &bull; Mon–Sat, 9 AM – 7 PM IST
-                </div>
+                <div className="text-[11px] uppercase tracking-wider text-slate-400">Phone / WhatsApp</div>
+                <div className="font-semibold text-slate-950 mt-0.5">+91 98765 12345</div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-[#F6F5F1] rounded-2xl border border-zinc-200 p-7 sm:p-10 space-y-6">
-            <div>
-              <h3 className="text-xl font-semibold text-zinc-950">Send a Message</h3>
-              <p className="text-xs text-zinc-500 mt-1">
-                Typical response time under 2 business hours.
-              </p>
-            </div>
-
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-7 shadow-sm space-y-5">
             <div className="flex flex-wrap gap-2">
               {[
                 "Product Walkthrough",
-                "Catalog Migration",
-                "White-Label Agency Account",
-                "Custom Domain & Logistics",
+                "Instagram Store Migration",
+                "White-Label Agency Setup",
+                "Global Export Pricing",
               ].map((topic) => (
                 <button
                   key={topic}
                   type="button"
                   onClick={() => setContactTopic(topic)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors border ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
                     contactTopic === topic
-                      ? "bg-zinc-950 text-white border-zinc-950"
-                      : "bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500"
+                      ? "bg-slate-950 text-white border-slate-950"
+                      : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   {topic}
@@ -1630,10 +2180,10 @@ export function SaasPortalClient({
 
             {contactStatus && (
               <div
-                className={`p-4 rounded-xl text-sm border ${
+                className={`p-3.5 rounded-xl text-sm border ${
                   contactStatus.ok
                     ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                    : "bg-red-50 border-red-200 text-red-700"
+                    : "bg-rose-50 border-rose-200 text-rose-700"
                 }`}
               >
                 {contactStatus.text}
@@ -1642,65 +2192,42 @@ export function SaasPortalClient({
 
             <form onSubmit={handleContactSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    placeholder="Arjun Nair"
-                    className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Work Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="arjun@brand.com"
-                    className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                  Phone or WhatsApp (Optional)
-                </label>
                 <input
                   type="text"
-                  value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                  How can we help?
-                </label>
-                <textarea
-                  rows={3}
                   required
-                  value={contactMessage}
-                  onChange={(e) => setContactMessage(e.target.value)}
-                  placeholder="Share your brand category, SKU count, or preferred time for a live walkthrough..."
-                  className="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-950"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  placeholder="Your full name"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600"
+                />
+                <input
+                  type="email"
+                  required
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="Work email address"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600"
                 />
               </div>
-
+              <input
+                type="text"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                placeholder="WhatsApp / Phone number (Optional)"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600"
+              />
+              <textarea
+                rows={3}
+                required
+                value={contactMessage}
+                onChange={(e) => setContactMessage(e.target.value)}
+                placeholder="Share what products you sell or preferred demo time..."
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-violet-600"
+              />
               <button
                 type="submit"
                 disabled={contactSubmitting}
-                className="px-8 py-3.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 disabled:opacity-60"
+                className="px-7 py-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 disabled:opacity-60"
               >
                 {contactSubmitting ? (
                   <>
@@ -1708,7 +2235,7 @@ export function SaasPortalClient({
                   </>
                 ) : (
                   <>
-                    Request Walkthrough <IconArrowRight className="w-4 h-4" />
+                    Request Personal Demo <IconArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
@@ -1718,64 +2245,61 @@ export function SaasPortalClient({
       </section>
 
       {/* ================================================================== */}
-      {/* 9. CLEAN FAQ & FOOTER */}
+      {/* 10. GRADIENT FINAL CTA BANNER + DEEP OBSIDIAN FOOTER */}
       {/* ================================================================== */}
-      <section className="py-16 px-5 sm:px-8 bg-[#F6F5F1] border-t border-zinc-200">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-zinc-950 mb-8">
-            Common Questions
-          </h2>
-          <div className="divide-y divide-zinc-300 border-y border-zinc-300">
-            {COMMON_QUESTIONS.map((faq, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div key={faq.q} className="py-5">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between gap-4 text-left font-semibold text-sm sm:text-base text-zinc-950"
-                  >
-                    <span>{faq.q}</span>
-                    <span className="text-zinc-500 font-mono text-lg leading-none">
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <p className="mt-2.5 text-sm text-zinc-600 leading-relaxed pr-6">{faq.a}</p>
-                  )}
-                </div>
-              );
-            })}
+      <section className="px-5 sm:px-8 pb-16 pt-4 bg-[#FAFAFC]">
+        <div className="max-w-7xl mx-auto rounded-3xl overflow-hidden bg-gradient-to-r from-[#231F3D] via-[#4C3575] to-[#D97757] px-7 sm:px-12 py-9 sm:py-11 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
+          <div className="space-y-1.5 text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Build it. Own it. Grow it.
+            </h2>
+            <p className="text-sm text-white/80">
+              Launch your storefront with one simple prompt—no code and 0% transaction fees.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollToSection("prompt-studio")}
+              className="px-6 py-3 rounded-full bg-white text-slate-950 hover:bg-slate-100 text-sm font-bold transition-colors inline-flex items-center gap-2 shadow-md"
+            >
+              Build Store With Prompt <IconArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </section>
 
-      <footer className="bg-[#0F1115] text-zinc-400 py-14 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-10 pb-10 border-b border-zinc-800">
-          <div className="space-y-3 max-w-md">
-            <div className="text-white font-bold text-lg">The Ecom Buddy</div>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Multi-tenant white-label commerce platform with built-in regional pricing, direct
-              payments, logistics dispatch, and visual store management.
+      <footer className="bg-[#0F1118] text-slate-400 py-14 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-800">
+          <div className="md:col-span-5 space-y-3">
+            <div className="flex items-center gap-2.5 text-white font-bold text-lg">
+              <span className="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center">
+                <IconBagBrand className="w-4 h-4 text-white" />
+              </span>
+              The Ecom Buddy
+            </div>
+            <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
+              Independent multi-currency e-commerce operating system built for beginners, creators,
+              and global D2C brands with 0% commission.
             </p>
           </div>
-          <div className="flex flex-wrap gap-12 text-sm">
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-200">
                 Platform
               </div>
-              <div><a href="#advantages" className="hover:text-white">Advantages</a></div>
-              <div><a href="#themes" className="hover:text-white">Storefronts</a></div>
-              <div><a href="#sop" className="hover:text-white">Launch SOP</a></div>
+              <div><a href="#prompt-studio" className="hover:text-white">Prompt Studio</a></div>
+              <div><a href="#features" className="hover:text-white">Features</a></div>
+              <div><a href="#storefronts" className="hover:text-white">Storefronts</a></div>
               <div><a href="#pricing" className="hover:text-white">Pricing</a></div>
             </div>
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                Access
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Ownership
               </div>
-              <div><Link href="/" className="hover:text-white">Live Storefront Demo</Link></div>
-              <div><a href="#store-builder" className="hover:text-white">Create Store</a></div>
-              <div><a href="#contact" className="hover:text-white">Contact Onboarding</a></div>
+              <div><a href="#ownership" className="hover:text-white">Compare Platforms</a></div>
+              <div><a href="#how-it-works" className="hover:text-white">How It Works</a></div>
+              <div><Link href="/" className="hover:text-white">Live Store Demo</Link></div>
               <div>
                 <a
                   href={`${MERCHANT_CONSOLE_URL}/login`}
@@ -1787,9 +2311,17 @@ export function SaasPortalClient({
                 </a>
               </div>
             </div>
+            <div className="space-y-2.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Get In Touch
+              </div>
+              <div className="text-slate-300">care@theecombuddy.in</div>
+              <div className="text-slate-300">+91 98765 12345</div>
+              <div><a href="#contact" className="hover:text-white">Request Demo</a></div>
+            </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>&copy; 2026 The Ecom Buddy. All rights reserved.</span>
           <span>INR &bull; USD &bull; AED &bull; GBP &bull; EUR</span>
         </div>

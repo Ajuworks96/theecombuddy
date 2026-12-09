@@ -845,29 +845,39 @@ export async function POST(req: NextRequest) {
     const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
 
     if (geminiKey && !importedProducts?.length) {
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: AbortSignal.timeout(7000),
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `${llmSystemPrompt}\n\n${llmUserPrompt}` }] }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.6 },
-            }),
+      const geminiModels = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+      for (const modelName of geminiModels) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: AbortSignal.timeout(9000),
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `${llmSystemPrompt}\n\n${llmUserPrompt}` }] }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.6 },
+              }),
+            }
+          );
+          if (res.ok) {
+            const j: any = await res.json();
+            const parts: any[] = j?.candidates?.[0]?.content?.parts || [];
+            const rawTxt = (parts.find((p) => !p?.thought && typeof p?.text === "string") || parts[parts.length - 1])?.text;
+            if (rawTxt) {
+              const cleanedJson = String(rawTxt)
+                .trim()
+                .replace(/^```json\s*/i, "")
+                .replace(/```$/i, "")
+                .trim();
+              llmDraft = JSON.parse(cleanedJson);
+              aiMode = "llm_gemini";
+              break;
+            }
           }
-        );
-        if (res.ok) {
-          const j: any = await res.json();
-          const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (txt) {
-            llmDraft = JSON.parse(txt);
-            aiMode = "llm_gemini";
-          }
+        } catch {
+          // Try next Gemini model or cleanly fall back to deterministic_studio
         }
-      } catch {
-        // Clean fallback
       }
     }
 
@@ -907,8 +917,8 @@ export async function POST(req: NextRequest) {
     const renameMatch = refineInstruction.match(/(?:rename|call it|name it)\s+(?:store\s+)?(?:to\s+)?["']?([A-Za-z0-9 &'-]{2,34})["']?/i);
     const storeName =
       String(body.storeNameOverride || "").trim() ||
-      (llmDraft?.storeName && String(llmDraft.storeName).trim()) ||
       (renameMatch && renameMatch[1] ? renameMatch[1].trim() : null) ||
+      (llmDraft?.storeName && String(llmDraft.storeName).trim()) ||
       deriveBrandName(
         currentBlueprint?.storeName && refineInstruction ? `store ${currentBlueprint.storeName}` : rawPrompt,
         igHandle || currentBlueprint?.instagramHandle || "",
@@ -1041,7 +1051,8 @@ export async function POST(req: NextRequest) {
       };
     }
 
-    // Source product list priority: explicit imported IG catalog -> LLM draft -> existing blueprint (if refining) -> base niche catalog
+    // Source product list priority: explicit imported IG catalog -> existing blueprint during refinement -> LLM draft -> base niche catalog
+    const wantsNewCatalog = /regenerate\s+products|replace\s+products|new\s+catalog/i.test(refLower);
     let sourceProducts: any[] = [];
     if (importedProducts && importedProducts.length > 0) {
       sourceProducts = importedProducts.slice(0, 50).map((ip: any, i: number) => ({
@@ -1054,17 +1065,7 @@ export async function POST(req: NextRequest) {
         baseInr: Math.max(99, Number(ip.prices?.inr || ip.baseInr || 1499)),
         prevPrices: ip.prices,
       }));
-    } else if (Array.isArray(llmDraft?.products) && llmDraft.products.length > 0) {
-      sourceProducts = llmDraft.products.slice(0, 6).map((lp: any, i: number) => ({
-        title: String(lp.title || baseBlueprint.products[i % baseBlueprint.products.length].title),
-        subtitle: String(lp.subtitle || "Curated Edition"),
-        description: String(lp.description || baseBlueprint.products[i % baseBlueprint.products.length].description),
-        thumbnail: baseBlueprint.products[i % baseBlueprint.products.length].thumbnail,
-        optionTitle: String(lp.optionTitle || "Edition"),
-        optionValues: Array.isArray(lp.optionValues) && lp.optionValues.length > 0 ? lp.optionValues.map(String).slice(0, 4) : ["Standard", "Deluxe"],
-        baseInr: Math.max(199, Math.round(Number(lp.baseInr) || 1499)),
-      }));
-    } else if (currentBlueprint?.customProducts?.length && refineInstruction) {
+    } else if (currentBlueprint?.customProducts?.length && refineInstruction && !wantsNewCatalog) {
       sourceProducts = currentBlueprint.customProducts.map((cp: any, i: number) => ({
         title: String(cp.title),
         subtitle: String(cp.subtitle),
@@ -1074,6 +1075,16 @@ export async function POST(req: NextRequest) {
         optionValues: cp.optionValues || ["Standard"],
         baseInr: Math.round(Number(cp.prices?.inr || 1499) * inrScale),
         prevPrices: cp.prices,
+      }));
+    } else if (Array.isArray(llmDraft?.products) && llmDraft.products.length > 0) {
+      sourceProducts = llmDraft.products.slice(0, 6).map((lp: any, i: number) => ({
+        title: String(lp.title || baseBlueprint.products[i % baseBlueprint.products.length].title),
+        subtitle: String(lp.subtitle || "Curated Edition"),
+        description: String(lp.description || baseBlueprint.products[i % baseBlueprint.products.length].description),
+        thumbnail: baseBlueprint.products[i % baseBlueprint.products.length].thumbnail,
+        optionTitle: String(lp.optionTitle || "Edition"),
+        optionValues: Array.isArray(lp.optionValues) && lp.optionValues.length > 0 ? lp.optionValues.map(String).slice(0, 4) : ["Standard", "Deluxe"],
+        baseInr: Math.max(199, Math.round(Number(lp.baseInr) || 1499)),
       }));
     } else {
       sourceProducts = baseBlueprint.products;

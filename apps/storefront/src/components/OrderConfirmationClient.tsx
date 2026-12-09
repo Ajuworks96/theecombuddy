@@ -179,19 +179,19 @@ export const OrderConfirmationClient: React.FC<OrderConfirmationClientProps> = (
 
             {/* Live Courier Auto-Tracking Panel (Shiprocket / Delhivery / AWB) */}
             <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 -mt-4">
-              <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] shadow-sm p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#1F4B2C]">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
                       Live Courier Tracking
                     </span>
-                    <h3 className="text-base font-bold text-[#15251B] mt-0.5">
+                    <h3 className="text-base font-bold text-[var(--text-primary)] mt-0.5">
                       {trackingData?.live_status || "Order Confirmed — Preparing for Dispatch"}
                     </h3>
                   </div>
                   {trackingData?.shipment?.awb_code ? (
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full bg-[#ECF7EE] text-[#1F4B2C] border border-[#C6E8CE] text-xs font-mono font-semibold">
+                      <span className="px-3 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--brand-primary)] border border-[var(--border-subtle)] text-xs font-mono font-semibold">
                         AWB: {trackingData.shipment.awb_code}
                       </span>
                       {trackingData.shipment.tracking_url && (
@@ -199,36 +199,37 @@ export const OrderConfirmationClient: React.FC<OrderConfirmationClientProps> = (
                           href={trackingData.shipment.tracking_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-4 py-1.5 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white text-xs font-semibold transition-colors"
+                          className="px-4 py-1.5 rounded-full bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] [color:var(--brand-on-primary)] text-xs font-semibold transition-colors"
+                          style={{ color: "var(--brand-on-primary)" }}
                         >
                           Track Live →
                         </a>
                       )}
                     </div>
                   ) : (
-                    <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-xs font-medium">
+                    <span className="px-3 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--text-secondary)] text-xs font-medium">
                       Awaiting Courier Pickup
                     </span>
                   )}
                 </div>
 
                 {trackingData?.shipment && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[#F6F7F4] rounded-xl p-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[var(--surface-subtle)] rounded-xl p-3.5">
                     <div>
-                      <span className="text-stone-400 block">Courier Partner</span>
-                      <span className="font-semibold text-[#15251B]">
+                      <span className="text-[var(--text-muted)] block">Courier Partner</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {trackingData.shipment.courier_name || trackingData.shipment.provider}
                       </span>
                     </div>
                     <div>
-                      <span className="text-stone-400 block">Current Location</span>
-                      <span className="font-semibold text-[#15251B]">
+                      <span className="text-[var(--text-muted)] block">Current Location</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {trackingData.current_location || "Fulfillment Hub"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-stone-400 block">Estimated Delivery</span>
-                      <span className="font-semibold text-[#15251B]">
+                      <span className="text-[var(--text-muted)] block">Estimated Delivery</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {trackingData.etd || "3–5 Business Days"}
                       </span>
                     </div>
@@ -236,17 +237,17 @@ export const OrderConfirmationClient: React.FC<OrderConfirmationClientProps> = (
                 )}
 
                 {Array.isArray(trackingData?.checkpoints) && trackingData.checkpoints.length > 0 && (
-                  <ol className="relative border-l-2 border-[#1F4B2C]/30 ml-2 space-y-4 pt-1">
+                  <ol className="relative border-l-2 border-[var(--brand-primary)]/30 ml-2 space-y-4 pt-1">
                     {trackingData.checkpoints.map((cp: any, idx: number) => (
                       <li key={idx} className="ml-5">
-                        <span className="absolute -left-[7px] w-3 h-3 rounded-full bg-[#1F4B2C] ring-4 ring-white" />
-                        <div className="text-xs font-bold text-[#15251B]">
+                        <span className="absolute -left-[7px] w-3 h-3 rounded-full bg-[var(--brand-primary)] ring-4 ring-[var(--surface-raised)]" />
+                        <div className="text-xs font-bold text-[var(--text-primary)]">
                           {cp.status || cp.activity}
                         </div>
                         {cp.activity && cp.activity !== cp.status && (
-                          <div className="text-xs text-stone-600 mt-0.5">{cp.activity}</div>
+                          <div className="text-xs text-[var(--text-secondary)] mt-0.5">{cp.activity}</div>
                         )}
-                        <div className="text-[11px] text-stone-400 mt-0.5">
+                        <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                           {cp.location} {cp.time ? `• ${new Date(cp.time).toLocaleString()}` : ""}
                         </div>
                       </li>

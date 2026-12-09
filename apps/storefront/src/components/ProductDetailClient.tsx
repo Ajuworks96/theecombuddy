@@ -266,7 +266,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
 
   return (
     <ThemeRoot theme={theme}>
-      <div className="min-h-screen flex flex-col bg-white text-[#15251B]">
+      <div className="min-h-screen flex flex-col bg-[var(--surface-base)] text-[var(--text-primary)]">
         {/* Header */}
         <Header
           theme={theme}
@@ -278,7 +278,10 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
         />
 
         {isUpdatingRegion && (
-          <div className="fixed top-20 right-4 z-50 px-3.5 py-1.5 rounded-full bg-[#1F4B2C] text-white text-xs font-semibold shadow-lg flex items-center gap-2 animate-pulse">
+          <div
+            className="fixed top-20 right-4 z-50 px-3.5 py-1.5 rounded-full bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs font-semibold shadow-lg flex items-center gap-2 animate-pulse"
+            style={{ color: "var(--brand-on-primary)" }}
+          >
             <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
@@ -288,39 +291,39 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
         )}
 
         {/* Boutique Centered Page Banner */}
-        <section className="relative w-full bg-[#F6F7F4] border-b border-stone-200/70 py-8 sm:py-11 px-4 overflow-hidden">
+        <section className="relative w-full bg-[var(--surface-subtle)] border-b border-[var(--border-subtle)] py-8 sm:py-11 px-4 overflow-hidden">
           <div
-            className="hidden sm:block absolute top-3 left-[15%] w-24 h-12 opacity-25 pointer-events-none"
+            className="hidden sm:block absolute top-3 left-[15%] w-24 h-12 opacity-20 pointer-events-none"
             style={{
-              backgroundImage: "radial-gradient(#1F4B2C 1.5px, transparent 1.5px)",
+              backgroundImage: "radial-gradient(var(--brand-primary) 1.5px, transparent 1.5px)",
               backgroundSize: "10px 10px",
             }}
           />
           <div
-            className="hidden sm:block absolute bottom-3 right-[15%] w-24 h-12 opacity-25 pointer-events-none"
+            className="hidden sm:block absolute bottom-3 right-[15%] w-24 h-12 opacity-20 pointer-events-none"
             style={{
-              backgroundImage: "radial-gradient(#1F4B2C 1.5px, transparent 1.5px)",
+              backgroundImage: "radial-gradient(var(--brand-primary) 1.5px, transparent 1.5px)",
               backgroundSize: "10px 10px",
             }}
           />
 
           <div className="max-w-7xl mx-auto text-center relative z-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#15251B] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold font-[var(--font-display)] text-[var(--text-primary)] tracking-tight">
               {primaryCategory?.name || "Shop"}
             </h2>
             <nav
               aria-label="Breadcrumb"
-              className="mt-2 flex items-center justify-center gap-2 text-xs sm:text-sm text-stone-500"
+              className="mt-2 flex items-center justify-center gap-2 text-xs sm:text-sm text-[var(--text-muted)]"
             >
-              <a href="/" className="hover:text-[#1F4B2C] transition-colors">
+              <a href="/" className="hover:text-[var(--text-primary)] transition-colors">
                 Home
               </a>
               <span>/</span>
-              <a href="/products" className="hover:text-[#1F4B2C] transition-colors">
+              <a href="/products" className="hover:text-[var(--text-primary)] transition-colors">
                 Shop
               </a>
               <span>/</span>
-              <span className="text-[#15251B] font-medium truncate max-w-[220px]">
+              <span className="text-[var(--text-primary)] font-medium truncate max-w-[220px]">
                 Product Details
               </span>
             </nav>
@@ -359,7 +362,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
 
           {/* 2. Centered Editorial Tabs (Description | Additional Information | Review) */}
           <div ref={tabsRef} className="mt-16 sm:mt-20 pt-2">
-            <div className="border-b border-stone-200 flex items-center justify-center gap-6 sm:gap-12 overflow-x-auto no-scrollbar">
+            <div className="border-b border-[var(--border-subtle)] flex items-center justify-center gap-6 sm:gap-12 overflow-x-auto no-scrollbar">
               {[
                 { id: "description" as const, label: "Description" },
                 { id: "additional" as const, label: "Additional Information" },
@@ -379,8 +382,8 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                     onClick={() => setActiveTab(tab.id)}
                     className={`pb-3.5 text-sm sm:text-base font-medium whitespace-nowrap transition-all border-b-2 cursor-pointer focus:outline-none ${
                       isActive
-                        ? "border-[#1F4B2C] text-[#15251B] font-semibold"
-                        : "border-transparent text-stone-500 hover:text-[#15251B]"
+                        ? "border-[var(--brand-primary)] text-[var(--text-primary)] font-semibold"
+                        : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {tab.label}
@@ -393,33 +396,33 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
             <div className="py-8 sm:py-10">
               {/* TAB 1: Description */}
               {activeTab === "description" && (
-                <div className="max-w-3xl mx-auto space-y-5 text-sm sm:text-base text-stone-600 leading-relaxed">
+                <div className="max-w-3xl mx-auto space-y-5 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
                   <p>
                     {product.description ||
                       "Crafted in small batches with ethically sourced ingredients and enduring attention to detail."}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
-                    <div className="p-4 rounded-xl bg-[#F6F7F4] border border-stone-200/70">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#1F4B2C] mb-1">
+                    <div className="p-4 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)]">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] mb-1">
                         Small-Batch Quality
                       </div>
-                      <p className="text-xs text-stone-600">
+                      <p className="text-xs text-[var(--text-secondary)]">
                         Individually inspected and packed directly from our studio warehouse.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[#F6F7F4] border border-stone-200/70">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#1F4B2C] mb-1">
+                    <div className="p-4 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)]">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] mb-1">
                         Global Express Delivery
                       </div>
-                      <p className="text-xs text-stone-600">
+                      <p className="text-xs text-[var(--text-secondary)]">
                         Complimentary standard shipping and priority air delivery across 5 regions.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[#F6F7F4] border border-stone-200/70">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#1F4B2C] mb-1">
+                    <div className="p-4 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)]">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)] mb-1">
                         7-Day Easy Returns
                       </div>
-                      <p className="text-xs text-stone-600">
+                      <p className="text-xs text-[var(--text-secondary)]">
                         Hassle-free doorstep pickup and instant replacement guarantee.
                       </p>
                     </div>
@@ -429,34 +432,34 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
 
               {/* TAB 2: Additional Information */}
               {activeTab === "additional" && (
-                <div className="max-w-3xl mx-auto overflow-hidden rounded-2xl border border-stone-200">
+                <div className="max-w-3xl mx-auto overflow-hidden rounded-2xl border border-[var(--border-subtle)]">
                   <table className="w-full text-sm text-left">
-                    <tbody className="divide-y divide-stone-200">
-                      <tr className="bg-[#FAFBF9]">
-                        <th className="py-3.5 px-5 font-semibold text-[#15251B] w-1/3">Product SKU</th>
-                        <td className="py-3.5 px-5 text-stone-600 font-mono">
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      <tr className="bg-[var(--surface-subtle)]">
+                        <th className="py-3.5 px-5 font-semibold text-[var(--text-primary)] w-1/3">Product SKU</th>
+                        <td className="py-3.5 px-5 text-[var(--text-secondary)] font-mono">
                           {product.variants?.[0]?.sku || product.handle.toUpperCase()}
                         </td>
                       </tr>
                       <tr>
-                        <th className="py-3.5 px-5 font-semibold text-[#15251B]">Category</th>
-                        <td className="py-3.5 px-5 text-stone-600">
+                        <th className="py-3.5 px-5 font-semibold text-[var(--text-primary)]">Category</th>
+                        <td className="py-3.5 px-5 text-[var(--text-secondary)]">
                           {primaryCategory?.name || "Curated Lifestyle"}
                         </td>
                       </tr>
-                      <tr className="bg-[#FAFBF9]">
-                        <th className="py-3.5 px-5 font-semibold text-[#15251B]">Available Variants</th>
-                        <td className="py-3.5 px-5 text-stone-600">
+                      <tr className="bg-[var(--surface-subtle)]">
+                        <th className="py-3.5 px-5 font-semibold text-[var(--text-primary)]">Available Variants</th>
+                        <td className="py-3.5 px-5 text-[var(--text-secondary)]">
                           {(product.variants || []).map((v) => v.title).join(", ") || "Standard Edition"}
                         </td>
                       </tr>
                       <tr>
-                        <th className="py-3.5 px-5 font-semibold text-[#15251B]">Dispatch Time</th>
-                        <td className="py-3.5 px-5 text-stone-600">Within 24 Hours (Mon–Sat)</td>
+                        <th className="py-3.5 px-5 font-semibold text-[var(--text-primary)]">Dispatch Time</th>
+                        <td className="py-3.5 px-5 text-[var(--text-secondary)]">Within 24 Hours (Mon–Sat)</td>
                       </tr>
-                      <tr className="bg-[#FAFBF9]">
-                        <th className="py-3.5 px-5 font-semibold text-[#15251B]">Authenticity</th>
-                        <td className="py-3.5 px-5 text-stone-600">100% Genuine Direct-to-Consumer Studio Craft</td>
+                      <tr className="bg-[var(--surface-subtle)]">
+                        <th className="py-3.5 px-5 font-semibold text-[var(--text-primary)]">Authenticity</th>
+                        <td className="py-3.5 px-5 text-[var(--text-secondary)]">100% Genuine Direct-to-Consumer Studio Craft</td>
                       </tr>
                     </tbody>
                   </table>
@@ -467,13 +470,13 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
               {activeTab === "review" && (
                 <div className="space-y-10">
                   {/* Rating Summary Row */}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-8 border-b border-stone-200">
-                    <div className="md:col-span-4 flex flex-col items-center justify-center text-center md:border-r md:border-stone-200 md:pr-8">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-8 border-b border-[var(--border-subtle)]">
+                    <div className="md:col-span-4 flex flex-col items-center justify-center text-center md:border-r md:border-[var(--border-subtle)] md:pr-8">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-4xl sm:text-5xl font-bold text-[#15251B]">
+                        <span className="text-4xl sm:text-5xl font-bold text-[var(--text-primary)]">
                           {reviewSummary.average_rating.toFixed(1)}
                         </span>
-                        <span className="text-sm text-stone-500 font-medium">out of 5</span>
+                        <span className="text-sm text-[var(--text-muted)] font-medium">out of 5</span>
                       </div>
                       <div className="mt-2 flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((s) => (
@@ -483,7 +486,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                               reviewSummary.total_count > 0 &&
                               s <= Math.round(reviewSummary.average_rating)
                                 ? "text-[#F5B400]"
-                                : "text-stone-200"
+                                : "text-[var(--surface-muted)]"
                             }`}
                             viewBox="0 0 20 20"
                           >
@@ -491,7 +494,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                           </svg>
                         ))}
                       </div>
-                      <span className="mt-1.5 text-xs text-stone-500">
+                      <span className="mt-1.5 text-xs text-[var(--text-muted)]">
                         ({reviewSummary.total_count}{" "}
                         {reviewSummary.total_count === 1 ? "Review" : "Reviews"})
                       </span>
@@ -501,14 +504,14 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                     <div className="md:col-span-8 space-y-2.5 max-w-xl w-full mx-auto">
                       {ratingBars.map((bar) => (
                         <div key={bar.label} className="flex items-center gap-4 text-xs sm:text-sm">
-                          <span className="w-14 text-stone-600 font-medium shrink-0">{bar.label}</span>
-                          <div className="flex-1 h-2 rounded-full bg-stone-200/80 overflow-hidden">
+                          <span className="w-14 text-[var(--text-secondary)] font-medium shrink-0">{bar.label}</span>
+                          <div className="flex-1 h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                             <div
                               className="h-full rounded-full bg-[#F5B400] transition-all duration-500"
                               style={{ width: `${bar.pct}%` }}
                             />
                           </div>
-                          <span className="w-8 text-right text-xs text-stone-400 font-mono">
+                          <span className="w-8 text-right text-xs text-[var(--text-muted)] font-mono">
                             {bar.count}
                           </span>
                         </div>
@@ -519,8 +522,8 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                   {/* Review List Header */}
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-bold text-[#15251B]">Review List</h3>
-                      <p className="text-xs text-stone-500 mt-0.5">
+                      <h3 className="text-lg font-bold text-[var(--text-primary)]">Review List</h3>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
                         {sortedReviews.length === 0
                           ? "No published reviews yet for this product."
                           : `Showing 1–${sortedReviews.length} of ${reviewSummary.total_count} genuine reviews`}
@@ -530,17 +533,17 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowReviewForm((s) => !s)}
-                        className="px-4 py-2 rounded-full border border-[#1F4B2C] text-[#1F4B2C] hover:bg-[#1F4B2C] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+                        className="px-4 py-2 rounded-full border border-[var(--brand-primary)] text-[var(--brand-primary)] hover:opacity-85 text-xs font-semibold transition-colors cursor-pointer"
                       >
                         {showReviewForm ? "Cancel" : "Write a Review"}
                       </button>
                       {sortedReviews.length > 1 && (
-                        <div className="flex items-center gap-2 text-xs text-stone-500">
+                        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                           <span>Sort by :</span>
                           <select
                             value={reviewSort}
                             onChange={(e) => setReviewSort(e.target.value as any)}
-                            className="rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#15251B] focus:outline-none focus:border-[#1F4B2C]"
+                            className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]"
                           >
                             <option value="newest">Newest</option>
                             <option value="highest">Highest Rated</option>
@@ -567,9 +570,9 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                   {showReviewForm && (
                     <form
                       onSubmit={handleSubmitReview}
-                      className="p-6 rounded-2xl bg-[#F6F7F4] border border-stone-200 space-y-4"
+                      className="p-6 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-4"
                     >
-                      <div className="text-sm font-bold text-[#15251B]">Write a Review</div>
+                      <div className="text-sm font-bold text-[var(--text-primary)]">Write a Review</div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <input
                           type="text"
@@ -577,19 +580,19 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                           value={newReviewName}
                           onChange={(e) => setNewReviewName(e.target.value)}
                           placeholder="Your Name *"
-                          className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand-primary)]"
                         />
                         <input
                           type="email"
                           value={newReviewEmail}
                           onChange={(e) => setNewReviewEmail(e.target.value)}
                           placeholder="Your Email (optional)"
-                          className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand-primary)]"
                         />
                         <select
                           value={newReviewRating}
                           onChange={(e) => setNewReviewRating(Number(e.target.value))}
-                          className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-primary)] px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand-primary)]"
                         >
                           <option value={5}>5 Stars — Loved it</option>
                           <option value={4}>4 Stars — Great</option>
@@ -604,7 +607,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                         value={newReviewHeadline}
                         onChange={(e) => setNewReviewHeadline(e.target.value)}
                         placeholder="Review headline *"
-                        className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
+                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand-primary)]"
                       />
                       <textarea
                         rows={3}
@@ -612,12 +615,13 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                         value={newReviewBody}
                         onChange={(e) => setNewReviewBody(e.target.value)}
                         placeholder="Share your honest experience with this product... *"
-                        className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#1F4B2C]"
+                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-base)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--brand-primary)]"
                       />
                       <button
                         type="submit"
                         disabled={submittingReview}
-                        className="px-6 py-2.5 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="px-6 py-2.5 rounded-full bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] [color:var(--brand-on-primary)] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        style={{ color: "var(--brand-on-primary)" }}
                       >
                         {submittingReview ? "Publishing..." : "Submit Review"}
                       </button>
@@ -626,53 +630,57 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
 
                   {/* Genuine Reviews List or Clean Empty State */}
                   {sortedReviews.length === 0 ? (
-                    <div className="py-12 px-6 text-center rounded-2xl border border-dashed border-stone-200 bg-[#FAFBF9] space-y-2.5">
-                      <p className="text-sm font-semibold text-[#15251B]">
+                    <div className="py-12 px-6 text-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-subtle)] space-y-2.5">
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
                         No customer reviews yet
                       </p>
-                      <p className="text-xs text-stone-500 max-w-md mx-auto">
+                      <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
                         Be the first to share your experience with {product.title}, or publish verified reviews directly from your Merchant Dashboard.
                       </p>
                       {!showReviewForm && (
                         <button
                           type="button"
                           onClick={() => setShowReviewForm(true)}
-                          className="mt-2 px-5 py-2 rounded-full bg-[#1F4B2C] hover:bg-[#163820] text-white text-xs font-semibold cursor-pointer"
+                          className="mt-2 px-5 py-2 rounded-full bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] [color:var(--brand-on-primary)] text-xs font-semibold cursor-pointer"
+                          style={{ color: "var(--brand-on-primary)" }}
                         >
                           Write the First Review
                         </button>
                       )}
                     </div>
                   ) : (
-                    <div className="divide-y divide-stone-200">
+                    <div className="divide-y divide-[var(--border-subtle)]">
                       {sortedReviews.map((rev) => (
                         <article key={rev.id} className="py-6 first:pt-2 space-y-3">
                           <div className="flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-11 h-11 rounded-full bg-[#1F4B2C] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                              <div
+                                className="w-11 h-11 rounded-full bg-[var(--brand-primary)] [color:var(--brand-on-primary)] font-bold text-sm flex items-center justify-center shrink-0"
+                                style={{ color: "var(--brand-on-primary)" }}
+                              >
                                 {rev.author_name.charAt(0).toUpperCase()}
                               </div>
                               <div>
-                                <div className="text-sm font-bold text-[#15251B]">
+                                <div className="text-sm font-bold text-[var(--text-primary)]">
                                   {rev.author_name}
                                 </div>
                                 {rev.is_verified && (
-                                  <div className="text-xs text-emerald-700 font-medium">
+                                  <div className="text-xs text-[var(--brand-primary)] font-medium">
                                     (Verified Buyer)
                                   </div>
                                 )}
                               </div>
                             </div>
-                            <span className="text-xs text-stone-400">
+                            <span className="text-xs text-[var(--text-muted)]">
                               {formatRelativeDate(rev.created_at)}
                             </span>
                           </div>
 
-                          <h4 className="text-sm sm:text-base font-bold text-[#15251B]">
+                          <h4 className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
                             {rev.headline}
                           </h4>
 
-                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-3xl whitespace-pre-line">
+                          <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-3xl whitespace-pre-line">
                             {rev.body}
                           </p>
 
@@ -682,7 +690,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                                 <svg
                                   key={s}
                                   className={`w-4 h-4 fill-current ${
-                                    s <= rev.rating ? "text-[#F5B400]" : "text-stone-200"
+                                    s <= rev.rating ? "text-[#F5B400]" : "text-[var(--surface-muted)]"
                                   }`}
                                   viewBox="0 0 20 20"
                                 >
@@ -690,7 +698,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                                 </svg>
                               ))}
                             </div>
-                            <span className="text-xs font-semibold text-[#15251B]">
+                            <span className="text-xs font-semibold text-[var(--text-primary)]">
                               {Number(rev.rating).toFixed(1)}
                             </span>
                           </div>
@@ -700,7 +708,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                               {rev.photos.map((photo, pIdx) => (
                                 <div
                                   key={pIdx}
-                                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#F4F5F2] border border-stone-200"
+                                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[var(--surface-subtle)] border border-[var(--border-subtle)]"
                                 >
                                   <img
                                     src={photo}
@@ -723,12 +731,12 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
 
           {/* 3. Related Products Section */}
           {relatedProducts.length > 0 && (
-            <div className="mt-14 pt-12 border-t border-stone-200">
+            <div className="mt-14 pt-12 border-t border-[var(--border-subtle)]">
               <div className="mb-8 text-center">
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#1F4B2C]">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
                   Complementary Selection
                 </span>
-                <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[#15251B]">
+                <h2 className="mt-1 text-2xl sm:text-3xl font-bold font-[var(--font-display)] text-[var(--text-primary)]">
                   You May Also Like
                 </h2>
               </div>
@@ -741,9 +749,9 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                     <a
                       key={rel.id}
                       href={`/products/${rel.handle}`}
-                      className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-2xs hover:shadow-md hover:border-[#1F4B2C]/40 transition-all duration-300"
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] shadow-2xs hover:shadow-md hover:border-[var(--brand-primary)] transition-all duration-300"
                     >
-                      <div className="relative aspect-square w-full overflow-hidden bg-[#F4F5F2]">
+                      <div className="relative aspect-square w-full overflow-hidden bg-[var(--surface-subtle)]">
                         {rel.thumbnail ? (
                           <img
                             src={rel.thumbnail}
@@ -752,7 +760,7 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                             loading="lazy"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-stone-400">
+                          <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
                             <svg className="w-8 h-8 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
@@ -760,14 +768,14 @@ const ProductDetailContent: React.FC<ProductDetailClientProps> = ({
                         )}
                       </div>
                       <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 gap-2">
-                        <h4 className="text-xs sm:text-sm font-semibold text-[#15251B] group-hover:text-[#1F4B2C] transition-colors line-clamp-2">
+                        <h4 className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--brand-primary)] transition-colors line-clamp-2">
                           {rel.title}
                         </h4>
-                        <div className="pt-2 border-t border-stone-100 flex items-baseline justify-between">
-                          <span className="text-xs sm:text-sm font-bold font-price tabular-nums tracking-tight text-[#B88B4A]">
+                        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-baseline justify-between">
+                          <span className="text-xs sm:text-sm font-bold font-price tabular-nums tracking-tight text-[var(--text-primary)]">
                             {formatPrice(relPrice, currencyCode)}
                           </span>
-                          <span className="text-[11px] font-semibold text-[#1F4B2C] group-hover:underline">
+                          <span className="text-[11px] font-semibold text-[var(--brand-primary)] group-hover:underline">
                             View →
                           </span>
                         </div>

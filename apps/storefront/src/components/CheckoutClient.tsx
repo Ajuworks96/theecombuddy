@@ -212,7 +212,7 @@ const CheckoutClientContent: React.FC<CheckoutClientProps> = ({
               contact: cart.shipping_address?.phone || undefined,
             },
             theme: {
-              color: "#1F4B2C",
+              color: theme.colors?.brandPrimary || "#18181B",
             },
             handler: (response: any) => {
               resolve({

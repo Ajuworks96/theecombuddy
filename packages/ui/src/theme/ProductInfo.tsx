@@ -291,7 +291,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
                         onClick={() => handleSelectOption(optTitle, val.value)}
                         className={`px-5 py-2 rounded-[var(--button-radius)] text-xs sm:text-sm font-medium transition-all cursor-pointer focus:outline-none ${
                           isSelected
-                            ? "bg-[var(--brand-primary)] text-white shadow-sm"
+                            ? "bg-[var(--brand-primary)] [color:var(--brand-on-primary)] shadow-sm"
                             : "bg-[var(--surface-base)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
@@ -346,7 +346,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
               ? "bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-not-allowed"
               : showAddSuccess
               ? "bg-emerald-700 text-white"
-              : "bg-[var(--brand-primary)] hover:opacity-90 text-white"
+              : "bg-[var(--brand-primary)] hover:opacity-90 [color:var(--brand-on-primary)]"
           }`}
         >
           {isAddingToCart ? (
@@ -435,7 +435,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("facebook")}
-              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 [color:var(--brand-on-primary)] flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Share on Facebook"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -445,7 +445,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("x")}
-              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 [color:var(--brand-on-primary)] flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Share on X"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -455,7 +455,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("pinterest")}
-              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 [color:var(--brand-on-primary)] flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Share on Pinterest"
             >
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -465,7 +465,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
             <button
               type="button"
               onClick={() => handleShare("copy")}
-              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[var(--brand-primary)] hover:opacity-90 [color:var(--brand-on-primary)] flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               aria-label="Copy product link"
               title="Copy link"
             >
@@ -497,7 +497,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({
           type="button"
           onClick={handleAddToCart}
           disabled={!isInStock || isAddingToCart}
-          className="py-2.5 px-4 rounded-[var(--button-radius)] bg-[var(--brand-primary)] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+          className="py-2.5 px-4 rounded-[var(--button-radius)] bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs font-semibold shrink-0 disabled:opacity-50"
         >
           {showAddSuccess ? "Added!" : "Add To Cart"}
         </button>

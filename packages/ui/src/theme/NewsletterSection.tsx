@@ -125,8 +125,12 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({ section })
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-3.5 text-white transition-all text-xs font-semibold uppercase tracking-[0.14em] shadow-sm disabled:opacity-60 shrink-0 hover:opacity-90"
-              style={{ backgroundColor: "var(--brand-primary)", borderRadius: "var(--button-radius)" }}
+              className="px-6 py-3.5 transition-all text-xs font-semibold uppercase tracking-[0.14em] shadow-sm disabled:opacity-60 shrink-0 hover:opacity-90"
+              style={{
+                backgroundColor: "var(--brand-primary)",
+                color: "var(--brand-on-primary)",
+                borderRadius: "var(--button-radius)",
+              }}
             >
               {isSubmitting ? "Subscribing..." : "Subscribe"}
             </button>

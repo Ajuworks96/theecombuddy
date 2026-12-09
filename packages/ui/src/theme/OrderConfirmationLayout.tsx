@@ -209,7 +209,7 @@ export const OrderConfirmationLayout: React.FC<OrderConfirmationLayoutProps> = (
           </p>
           <a
             href="/"
-            className={`py-3 px-8 text-xs font-bold text-white text-center transition-all shadow-md ${
+            className={`py-3 px-8 text-xs font-bold [color:var(--brand-on-primary)] text-center transition-all shadow-md ${
               presetId === "crescendo" ? "rounded-none uppercase tracking-wider" : "rounded-[var(--theme-radius)]"
             } bg-[var(--brand-primary)] hover:opacity-95`}
           >

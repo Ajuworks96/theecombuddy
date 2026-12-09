@@ -199,7 +199,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                       <span
                         style={{
                           backgroundColor: "var(--brand-primary)",
-                          color: "#FFFFFF",
+                          color: "var(--brand-on-primary)",
                         }}
                         className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-semibold uppercase tracking-[0.14em] shadow-xs"
                       >
@@ -264,7 +264,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                         href={`/products/${prod.handle}`}
                         style={{
                           backgroundColor: "var(--brand-primary)",
-                          color: "#FFFFFF",
+                          color: "var(--brand-on-primary)",
                           borderRadius: "var(--button-radius)",
                         }}
                         className="px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity shrink-0"

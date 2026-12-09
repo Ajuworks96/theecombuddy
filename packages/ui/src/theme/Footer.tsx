@@ -70,10 +70,10 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
         {footer?.showNewsletter && (
           <div className="pb-12 mb-12 border-b border-[var(--border-subtle)] flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
-              <h3 className="font-[var(--font-display)] text-lg sm:text-xl font-bold text-white">
+              <h3 className="font-[var(--font-display)] text-lg sm:text-xl font-bold" style={{ color: "var(--footer-heading)" }}>
                 {footer.newsletterTitle || "Join Store Updates"}
               </h3>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+              <p className="text-xs sm:text-sm mt-1 opacity-85" style={{ color: "var(--footer-text)" }}>
                 {footer.newsletterSubtitle || "Get updates on newly listed products and verified store announcements."}
               </p>
             </div>
@@ -97,17 +97,23 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email"
-                    className="px-3.5 py-2.5 rounded-[var(--theme-radius)] bg-white/5 border border-white/10 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-[var(--brand-primary)] flex-1 min-w-[220px]"
+                    style={{
+                      backgroundColor: "var(--footer-input-bg)",
+                      color: "var(--footer-heading)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                    className="px-3.5 py-2.5 rounded-[var(--theme-radius)] border text-xs placeholder:opacity-60 focus:outline-none focus:border-[var(--brand-primary)] flex-1 min-w-[220px]"
                   />
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-4 py-2.5 rounded-[var(--theme-radius)] bg-[var(--brand-primary)] text-white text-xs font-semibold hover:bg-[var(--brand-primary-hover)] transition-all shrink-0 disabled:opacity-50"
+                    style={{ color: "var(--brand-on-primary)" }}
+                    className="px-4 py-2.5 rounded-[var(--theme-radius)] bg-[var(--brand-primary)] text-xs font-semibold hover:bg-[var(--brand-primary-hover)] transition-all shrink-0 disabled:opacity-50"
                   >
                     {isSubmitting ? "..." : "Subscribe"}
                   </button>
                 </div>
-                <label className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] cursor-pointer">
+                <label className="flex items-center gap-2 text-[11px] opacity-80 cursor-pointer" style={{ color: "var(--footer-text)" }}>
                   <input
                     type="checkbox"
                     checked={consent}
@@ -137,7 +143,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                   />
                 </div>
               )}
-              <span className="font-[var(--font-display)] text-xl font-bold tracking-tight text-white">
+              <span className="font-[var(--font-display)] text-xl font-bold tracking-tight" style={{ color: "var(--footer-heading)" }}>
                 {identity.storeName}
               </span>
             </a>
@@ -190,7 +196,8 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                     href={identity.socialLinks.twitter}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                    style={{ backgroundColor: "var(--footer-input-bg)", color: "var(--footer-heading)" }}
+                    className="p-2 rounded-full hover:opacity-80 transition-opacity"
                     aria-label="Twitter / X"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -203,7 +210,8 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                     href={identity.socialLinks.instagram}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                    style={{ backgroundColor: "var(--footer-input-bg)", color: "var(--footer-heading)" }}
+                    className="p-2 rounded-full hover:opacity-80 transition-opacity"
                     aria-label="Instagram"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -216,7 +224,8 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                     href={identity.socialLinks.facebook}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                    style={{ backgroundColor: "var(--footer-input-bg)", color: "var(--footer-heading)" }}
+                    className="p-2 rounded-full hover:opacity-80 transition-opacity"
                     aria-label="Facebook"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -231,7 +240,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
           {/* Navigation Columns (3 cols on lg) */}
           {(footer?.columns || []).map((col) => (
             <div key={col.id} className="flex flex-col gap-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+              <h4 className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--footer-heading)" }}>
                 {col.title}
               </h4>
               <ul className="space-y-2 text-xs">
@@ -239,7 +248,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                   <li key={link.id}>
                     <a
                       href={link.href}
-                      className="hover:text-white hover:underline transition-colors"
+                      className="hover:opacity-100 hover:underline transition-opacity opacity-85"
                     >
                       {link.label}
                     </a>
@@ -259,7 +268,10 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
           {/* Verified Active Payment Providers Only */}
           {footer?.showPaymentIcons && (
             <div className="flex flex-wrap items-center gap-2 opacity-85">
-              <span className="px-2.5 py-1 rounded bg-white/10 text-white font-mono text-[10px] font-bold tracking-wider">
+              <span
+                style={{ backgroundColor: "var(--footer-input-bg)", color: "var(--footer-heading)" }}
+                className="px-2.5 py-1 rounded font-mono text-[10px] font-bold tracking-wider"
+              >
                 Razorpay (UPI / NetBanking / Cards)
               </span>
               <span className="px-2.5 py-1 rounded bg-[var(--brand-primary)]/20 text-[var(--brand-primary)] border border-[var(--brand-primary)]/30 font-semibold text-[10px]">

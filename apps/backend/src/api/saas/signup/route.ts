@@ -43,6 +43,17 @@ const RESERVED_SLUGS = new Set([
   "media",
 ]);
 
+function getContrastInkHex(hex?: string): string {
+  const m = String(hex || "").trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return "#FFFFFF";
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.26 ? "#09090B" : "#FFFFFF";
+}
+
 function resolveHeroTextColor(heroStyle: string, override?: Record<string, any>): string {
   if (override?.heroSlide?.textColor) return String(override.heroSlide.textColor);
   if (heroStyle === "split_showcase" || heroStyle === "botanical_arch" || heroStyle === "bento_fanned") {
@@ -207,7 +218,7 @@ function buildTenantTheme(
           `WELCOME TO ${storeName.toUpperCase()} • COMPLIMENTARY SHIPPING & EASY RETURNS`
       ),
       bgColor: override?.colors?.brandPrimary || "#C28E5C",
-      textColor: "#FFFFFF",
+      textColor: getContrastInkHex(override?.colors?.brandPrimary || "#C28E5C"),
       closeable: true,
       linkUrl: "/products",
     },
@@ -249,7 +260,7 @@ function buildTenantTheme(
           overlayOpacity: heroStyle === "editorial_fullbleed" ? 48 : 22,
           textColor: heroTextColor,
           buttonBgColor: override?.colors?.brandPrimary || "#C28E5C",
-          buttonTextColor: "#FFFFFF",
+          buttonTextColor: getContrastInkHex(override?.colors?.brandPrimary || "#C28E5C"),
           badge: String(override?.heroSlide?.badge || "Official Storefront"),
         },
         {
@@ -268,7 +279,7 @@ function buildTenantTheme(
           overlayOpacity: heroStyle === "editorial_fullbleed" ? 46 : 20,
           textColor: heroTextColor,
           buttonBgColor: override?.colors?.brandPrimary || "#C28E5C",
-          buttonTextColor: "#FFFFFF",
+          buttonTextColor: getContrastInkHex(override?.colors?.brandPrimary || "#C28E5C"),
           badge: "Featured Release",
         },
       ],

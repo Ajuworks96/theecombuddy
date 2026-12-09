@@ -82,13 +82,13 @@ export const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
 
                 {/* Content */}
                 <div className="relative z-10 flex flex-col">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--brand-accent)] font-medium mb-1">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-white/80 font-medium mb-1">
                     Department 0{idx + 1}
                   </span>
-                  <h3 className="font-[var(--font-display)] text-lg sm:text-xl font-normal text-white group-hover:text-[var(--brand-accent)] transition-colors leading-snug">
+                  <h3 className="font-[var(--font-display)] text-lg sm:text-xl font-normal text-white group-hover:text-white/90 transition-colors leading-snug">
                     {cat.name}
                   </h3>
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-stone-300 group-hover:text-white transition-colors">
+                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-white/80 group-hover:text-white transition-colors">
                     <span>Discover Edit</span>
                     <svg className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M14 5l7 7m0 0l-7 7m7-7H3" />

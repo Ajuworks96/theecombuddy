@@ -197,8 +197,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
           <div className={`max-w-2xl flex flex-col gap-4 sm:gap-5 ${alignClass}`}>
             {currentSlide.badge && (
               <span
-                style={{ backgroundColor: "var(--brand-primary)" }}
-                className="inline-block px-3.5 py-1 rounded text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
+                style={{ backgroundColor: "var(--brand-primary)", color: "var(--brand-on-primary)" }}
+                className="inline-block px-3.5 py-1 rounded text-[10px] font-semibold uppercase tracking-[0.2em]"
               >
                 {currentSlide.badge}
               </span>
@@ -227,7 +227,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
                 href={currentSlide.ctaDestination || "/products"}
                 style={{
                   backgroundColor: currentSlide.buttonBgColor || "var(--brand-primary)",
-                  color: currentSlide.buttonTextColor || "#FFFFFF",
+                  color: currentSlide.buttonTextColor || "var(--brand-on-primary)",
                   borderRadius: "var(--button-radius)",
                 }}
                 className="px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] shadow-lg hover:opacity-90 transition-all inline-flex items-center gap-2"
@@ -316,7 +316,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
                 href={currentSlide.ctaDestination || "/products"}
                 style={{
                   backgroundColor: "var(--brand-primary)",
-                  color: "#FFFFFF",
+                  color: "var(--brand-on-primary)",
                   borderRadius: "var(--button-radius)",
                 }}
                 className="px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] shadow-md hover:opacity-90 transition-all inline-flex items-center gap-2"
@@ -395,8 +395,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
           <div className="relative z-20 p-8 sm:p-14 lg:p-16 max-w-2xl space-y-5">
             {currentSlide.badge && (
               <span
-                style={{ backgroundColor: "var(--brand-primary)" }}
-                className="inline-block px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] text-white shadow-sm"
+                style={{ backgroundColor: "var(--brand-primary)", color: "var(--brand-on-primary)" }}
+                className="inline-block px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] shadow-sm"
               >
                 {currentSlide.badge}
               </span>
@@ -417,7 +417,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
                 href={currentSlide.ctaDestination || "/products"}
                 style={{
                   backgroundColor: currentSlide.buttonBgColor || "var(--brand-primary)",
-                  color: currentSlide.buttonTextColor || "#FFFFFF",
+                  color: currentSlide.buttonTextColor || "var(--brand-on-primary)",
                   borderRadius: "var(--button-radius)",
                 }}
                 className="px-8 py-4 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] shadow-xl hover:scale-[1.02] transition-transform inline-flex items-center gap-2"
@@ -508,7 +508,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
                   href={activeDeckSlide.ctaDestination || "/products"}
                   style={{
                     backgroundColor: "var(--brand-primary)",
-                    color: "#FFFFFF",
+                    color: "var(--brand-on-primary)",
                     borderRadius: "var(--button-radius)",
                   }}
                   className="px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-md hover:opacity-90 transition-all inline-flex items-center gap-2"
@@ -691,7 +691,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
               href={currentSlide.ctaDestination || "/products"}
               style={{
                 backgroundColor: "var(--brand-primary)",
-                color: "#FFFFFF",
+                color: "var(--brand-on-primary)",
                 borderRadius: "var(--button-radius)",
               }}
               className="inline-flex items-center gap-3 px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider shadow-lg hover:opacity-90 transition-all"

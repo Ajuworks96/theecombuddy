@@ -53,7 +53,7 @@ export default async function OffersPage() {
 
   return (
     <ThemeRoot theme={activeTheme}>
-      <div className="min-h-screen flex flex-col bg-[#FAF9F5] text-stone-900">
+      <div className="min-h-screen flex flex-col bg-[var(--surface-base)] text-[var(--text-primary)]">
         <Header
           theme={activeTheme}
           regions={regions}
@@ -63,25 +63,25 @@ export default async function OffersPage() {
 
         <main className="flex-1">
           {/* Editorial Header */}
-          <section className="border-b border-stone-200/80 bg-white py-12 sm:py-16">
+          <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] py-12 sm:py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               {/* Breadcrumb */}
-              <nav className="flex items-center gap-2 text-xs text-stone-400 mb-6 uppercase tracking-[0.16em]">
-                <Link href="/" className="hover:text-stone-900 transition-colors">
+              <nav className="flex items-center gap-2 text-xs text-[var(--text-muted)] mb-6 uppercase tracking-[0.16em]">
+                <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
                   Home
                 </Link>
                 <span>/</span>
-                <span className="text-stone-900 font-medium">Offers</span>
+                <span className="text-[var(--text-primary)] font-medium">Offers</span>
               </nav>
 
               <div className="max-w-3xl">
-                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#C28E5C] mb-2 block">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[var(--brand-primary)] mb-2 block">
                   Patron Privileges
                 </span>
-                <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-stone-950 mb-4">
-                  Offers & Seasonal Benefits
+                <h1 className="font-[var(--font-display)] text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-[var(--text-primary)] mb-4">
+                  Offers &amp; Seasonal Benefits
                 </h1>
-                <p className="text-sm sm:text-base text-stone-600 leading-relaxed font-light">
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed font-light">
                   Enjoy curated patron privileges and seasonal rewards on exceptional, everyday pieces designed to stand the test of time.
                 </p>
               </div>
@@ -92,81 +92,81 @@ export default async function OffersPage() {
           <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Offer 1 */}
-              <div className="p-6 bg-white border border-stone-200/80 rounded-xl flex flex-col justify-between shadow-sm">
+              <div className="p-6 bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-xl flex flex-col justify-between shadow-sm">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[#C28E5C]/15 text-[#9E6E3E]">
+                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[var(--brand-primary)]/15 text-[var(--brand-primary)]">
                       LIMITED CODE
                     </span>
-                    <span className="text-xs font-price font-bold tabular-nums text-stone-500">15% OFF</span>
+                    <span className="text-xs font-price font-bold tabular-nums text-[var(--text-secondary)]">15% OFF</span>
                   </div>
-                  <h3 className="font-serif text-lg text-stone-900 mb-2">Private Archive Privilege</h3>
-                  <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">
+                  <h3 className="font-[var(--font-display)] text-lg text-[var(--text-primary)] mb-2">Private Archive Privilege</h3>
+                  <p className="text-xs text-[var(--text-secondary)] font-light leading-relaxed mb-4">
                     Enjoy an exclusive 15% concession across all catalog items with cart values exceeding ₹1,999.
                   </p>
                 </div>
-                <div className="p-3 bg-stone-50 border border-stone-200/60 rounded-md flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-stone-800 tracking-wider">ARCHIVE15</span>
-                  <span className="text-[10px] uppercase tracking-wider text-stone-400 font-medium">Apply at Checkout</span>
+                <div className="p-3 bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded-md flex items-center justify-between">
+                  <span className="font-mono text-xs font-semibold text-[var(--text-primary)] tracking-wider">ARCHIVE15</span>
+                  <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-medium">Apply at Checkout</span>
                 </div>
               </div>
 
               {/* Offer 2 */}
-              <div className="p-6 bg-white border border-stone-200/80 rounded-xl flex flex-col justify-between shadow-sm">
+              <div className="p-6 bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-xl flex flex-col justify-between shadow-sm">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-stone-100 text-stone-700">
+                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[var(--surface-muted)] text-[var(--text-primary)]">
                       FIRST ORDER
                     </span>
-                    <span className="text-xs font-price font-bold tabular-nums text-stone-500">10% OFF</span>
+                    <span className="text-xs font-price font-bold tabular-nums text-[var(--text-secondary)]">10% OFF</span>
                   </div>
-                  <h3 className="font-serif text-lg text-stone-900 mb-2">Welcome Patron Invitation</h3>
-                  <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">
+                  <h3 className="font-[var(--font-display)] text-lg text-[var(--text-primary)] mb-2">Welcome Patron Invitation</h3>
+                  <p className="text-xs text-[var(--text-secondary)] font-light leading-relaxed mb-4">
                     Receive 10% complimentary savings on your debut acquisition across the entire storefront collection.
                   </p>
                 </div>
-                <div className="p-3 bg-stone-50 border border-stone-200/60 rounded-md flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-stone-800 tracking-wider">WELCOME10</span>
-                  <span className="text-[10px] uppercase tracking-wider text-stone-400 font-medium">Auto Available</span>
+                <div className="p-3 bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded-md flex items-center justify-between">
+                  <span className="font-mono text-xs font-semibold text-[var(--text-primary)] tracking-wider">WELCOME10</span>
+                  <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-medium">Auto Available</span>
                 </div>
               </div>
 
               {/* Offer 3 */}
-              <div className="p-6 bg-white border border-stone-200/80 rounded-xl flex flex-col justify-between shadow-sm">
+              <div className="p-6 bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-xl flex flex-col justify-between shadow-sm">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-emerald-50 text-emerald-700">
+                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-500">
                       ALL ORDERS
                     </span>
-                    <span className="text-xs font-price font-bold tabular-nums text-stone-500">₹0 FEE</span>
+                    <span className="text-xs font-price font-bold tabular-nums text-[var(--text-secondary)]">₹0 FEE</span>
                   </div>
-                  <h3 className="font-serif text-lg text-stone-900 mb-2">Complimentary Express Transit</h3>
-                  <p className="text-xs text-stone-600 font-light leading-relaxed mb-4">
+                  <h3 className="font-[var(--font-display)] text-lg text-[var(--text-primary)] mb-2">Complimentary Express Transit</h3>
+                  <p className="text-xs text-[var(--text-secondary)] font-light leading-relaxed mb-4">
                     Doorstep white-glove express transit and 7-day hassle-free doorstep returns across India with zero delivery surcharge.
                   </p>
                 </div>
-                <div className="p-3 bg-stone-50 border border-stone-200/60 rounded-md flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-stone-800 tracking-wider">FREESHIP</span>
-                  <span className="text-[10px] uppercase tracking-wider text-emerald-600 font-medium">Automatic</span>
+                <div className="p-3 bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded-md flex items-center justify-between">
+                  <span className="font-mono text-xs font-semibold text-[var(--text-primary)] tracking-wider">FREESHIP</span>
+                  <span className="text-[10px] uppercase tracking-wider text-emerald-500 font-medium">Automatic</span>
                 </div>
               </div>
             </div>
           </section>
 
           {/* Curated Products Section */}
-          <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-stone-200/60">
+          <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[var(--border-subtle)]">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-stone-400 block mb-1">
+                <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[var(--text-muted)] block mb-1">
                   Catalog
                 </span>
-                <h2 className="font-serif text-2xl text-stone-900">
+                <h2 className="font-[var(--font-display)] text-2xl text-[var(--text-primary)]">
                   Featured Eligible Editions
                 </h2>
               </div>
               <Link
                 href="/products"
-                className="text-xs uppercase tracking-[0.16em] font-medium text-stone-600 hover:text-stone-950 transition-colors"
+                className="text-xs uppercase tracking-[0.16em] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
                 View Complete Directory →
               </Link>

@@ -126,7 +126,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               >
                 <span>{item.label}</span>
                 {item.badge && (
-                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[var(--brand-accent)] text-white">
+                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[var(--brand-accent)] [color:var(--accent-on-brand)]">
                     {item.badge}
                   </span>
                 )}

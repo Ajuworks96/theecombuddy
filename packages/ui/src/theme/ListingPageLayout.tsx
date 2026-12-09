@@ -211,7 +211,7 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
                     href={pill.href}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                       pill.isActive
-                        ? "bg-[var(--brand-primary)] text-white shadow-sm"
+                        ? "bg-[var(--brand-primary)] [color:var(--brand-on-primary)] shadow-sm"
                         : "bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -315,7 +315,7 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-4 px-4 py-2 text-xs font-semibold rounded-[var(--theme-radius)] bg-[var(--brand-primary)] text-white hover:opacity-90 transition-opacity"
+                className="mt-4 px-4 py-2 text-xs font-semibold rounded-[var(--theme-radius)] bg-[var(--brand-primary)] [color:var(--brand-on-primary)] hover:opacity-90 transition-opacity"
               >
                 Clear All Filters
               </button>
@@ -332,14 +332,14 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
                   <a
                     key={prod.id}
                     href={`/products/${prod.handle}`}
-                    className={`group flex flex-col overflow-hidden transition-all duration-300 ${
-                      cardStyle === "bordered" || presetId === "crescendo"
-                        ? "rounded-none border border-[var(--border-strong)] bg-[#0B0F19] hover:border-[var(--brand-primary)]"
-                        : cardStyle === "tactile" || presetId === "velora"
-                        ? "rounded-2xl border border-[var(--border-subtle)] bg-[#FAFAF9] shadow-sm hover:shadow-md hover:border-[var(--brand-accent)]"
-                        : cardStyle === "elevated" || presetId === "aero_step"
-                        ? "rounded-xl border border-[var(--border-subtle)] bg-[#18181B] shadow-md hover:-translate-y-1 hover:shadow-xl hover:border-red-500"
-                        : "rounded-lg border border-[var(--border-subtle)] bg-white shadow-sm hover:shadow-md"
+                    className={`group flex flex-col overflow-hidden transition-all duration-300 bg-[var(--surface-subtle)] text-[var(--text-primary)] ${
+                      cardStyle === "bordered"
+                        ? "rounded-none border border-[var(--border-strong)] hover:border-[var(--brand-primary)]"
+                        : cardStyle === "tactile"
+                        ? "rounded-2xl border border-[var(--border-subtle)] shadow-sm hover:shadow-md hover:border-[var(--brand-primary)]"
+                        : cardStyle === "elevated"
+                        ? "rounded-xl border border-[var(--border-subtle)] shadow-md hover:-translate-y-1 hover:shadow-xl hover:border-[var(--brand-primary)]"
+                        : "rounded-lg border border-[var(--border-subtle)] shadow-sm hover:shadow-md hover:border-[var(--brand-primary)]"
                     }`}
                   >
                     {/* Thumbnail Frame */}
@@ -427,7 +427,7 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
                   onClick={() => setCurrentPage(pageNum)}
                   className={`w-8 h-8 text-xs font-semibold rounded-[var(--theme-radius)] transition-all ${
                     currentPage === pageNum
-                      ? "bg-[var(--brand-primary)] text-white shadow-sm"
+                      ? "bg-[var(--brand-primary)] [color:var(--brand-on-primary)] shadow-sm"
                       : "border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -527,7 +527,7 @@ export const ListingPageLayout: React.FC<ListingPageLayoutProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsMobileFiltersOpen(false)}
-                  className="flex-1 py-2.5 text-xs font-semibold rounded bg-[var(--brand-primary)] text-white"
+                  className="flex-1 py-2.5 text-xs font-semibold rounded bg-[var(--brand-primary)] [color:var(--brand-on-primary)]"
                 >
                   Apply
                 </button>

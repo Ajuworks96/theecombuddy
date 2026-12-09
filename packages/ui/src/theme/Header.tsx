@@ -231,7 +231,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span
               style={{
                 backgroundColor: "var(--brand-primary)",
-                color: "var(--text-inverted)",
+                color: "var(--brand-on-primary)",
               }}
               className="px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] rounded"
             >
@@ -261,7 +261,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           style={{
             backgroundColor: announcement.bgColor || "var(--brand-primary)",
-            color: announcement.textColor || "#FFFFFF",
+            color: announcement.textColor || "var(--brand-on-primary)",
           }}
           className="relative px-4 py-2 text-[10px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-center flex items-center justify-center"
         >

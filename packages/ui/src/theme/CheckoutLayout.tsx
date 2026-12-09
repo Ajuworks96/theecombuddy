@@ -308,7 +308,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
             <div className="p-6 rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] text-white text-xs flex items-center justify-center font-mono">1</span>
+                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs flex items-center justify-center font-mono">1</span>
                   <span>Contact Information</span>
                 </h2>
                 <span className="text-[11px] text-[var(--text-muted)]">Guest Order</span>
@@ -338,7 +338,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
             <div className="p-6 rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] text-white text-xs flex items-center justify-center font-mono">2</span>
+                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs flex items-center justify-center font-mono">2</span>
                   <span>Delivery Destination</span>
                 </h2>
                 <span className="text-[11px] font-mono uppercase text-[var(--text-muted)]">
@@ -497,7 +497,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
             <div className="p-6 rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] text-white text-xs flex items-center justify-center font-mono">3</span>
+                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs flex items-center justify-center font-mono">3</span>
                   <span>Delivery Method</span>
                 </h2>
                 {isUpdatingShipping && (
@@ -558,7 +558,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
             <div className="p-6 rounded-[var(--theme-radius)] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] text-white text-xs flex items-center justify-center font-mono">4</span>
+                  <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs flex items-center justify-center font-mono">4</span>
                   <span>Payment Method</span>
                 </h2>
                 <span className="text-[11px] font-mono uppercase text-emerald-600 font-bold">Secure Checkout</span>
@@ -789,12 +789,12 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting || items.length === 0}
-                  className={`w-full py-4 px-6 text-sm font-bold text-white text-center transition-all shadow-lg flex items-center justify-center gap-2 ${
+                  className={`w-full py-4 px-6 text-sm font-bold text-center transition-all shadow-lg flex items-center justify-center gap-2 ${
                     presetId === "crescendo" ? "rounded-none uppercase tracking-wider" : "rounded-[var(--theme-radius)]"
                   } ${
                     isSubmitting || items.length === 0
                       ? "bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-not-allowed shadow-none"
-                      : "bg-[var(--brand-primary)] hover:opacity-95"
+                      : "bg-[var(--brand-primary)] [color:var(--brand-on-primary)] hover:opacity-95"
                   }`}
                 >
                   {isSubmitting ? (

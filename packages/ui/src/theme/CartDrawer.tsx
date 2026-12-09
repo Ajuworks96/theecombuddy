@@ -128,7 +128,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-2 px-5 py-2 text-xs font-semibold rounded-[var(--theme-radius)] bg-[var(--brand-primary)] text-white hover:opacity-95 transition-opacity"
+                className="mt-2 px-5 py-2 text-xs font-semibold rounded-[var(--theme-radius)] bg-[var(--brand-primary)] [color:var(--brand-on-primary)] hover:opacity-95 transition-opacity"
               >
                 Start Shopping
               </button>
@@ -245,7 +245,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <a
                 href="/checkout"
                 onClick={onClose}
-                className={`py-2.5 px-4 text-xs font-bold text-white text-center transition-all ${
+                className={`py-2.5 px-4 text-xs font-bold [color:var(--brand-on-primary)] text-center transition-all ${
                   presetId === "crescendo" ? "rounded-none uppercase tracking-wider" : "rounded-[var(--theme-radius)]"
                 } bg-[var(--brand-primary)] hover:opacity-95 shadow-md`}
               >

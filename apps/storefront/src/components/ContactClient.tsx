@@ -253,7 +253,7 @@ export const ContactClient: React.FC<ContactClientProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:w-auto px-8 py-3 bg-[var(--brand-primary)] text-white text-xs font-bold uppercase tracking-wider rounded-[var(--theme-radius)] hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-8 py-3 bg-[var(--brand-primary)] [color:var(--brand-on-primary)] text-xs font-bold uppercase tracking-wider rounded-[var(--theme-radius)] hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {isSubmitting ? (
                       <>
@@ -281,10 +281,10 @@ export const ContactClient: React.FC<ContactClientProps> = ({
                       Customer Service
                     </span>
                     <a
-                      href={`mailto:support@theecombuddy.local`}
+                      href={`mailto:${theme.identity?.contactEmail || "care@theecombuddy.in"}`}
                       className="text-sm font-semibold text-[var(--brand-primary)] hover:underline"
                     >
-                      support@theecombuddy.local
+                      {theme.identity?.contactEmail || "care@theecombuddy.in"}
                     </a>
                   </div>
 
@@ -293,19 +293,17 @@ export const ContactClient: React.FC<ContactClientProps> = ({
                       Business Hours
                     </span>
                     <p className="text-[var(--text-primary)] leading-relaxed">
-                      Monday &ndash; Saturday<br />
-                      9:00 AM &ndash; 6:00 PM IST
+                      {theme.identity?.businessHours || "Monday – Saturday, 9:00 AM – 7:00 PM IST"}
                     </p>
                   </div>
 
                   <div>
                     <span className="font-bold text-[var(--text-secondary)] uppercase text-[10px] tracking-wider block mb-1">
-                      Fulfillment Hub
+                      Fulfillment &amp; Studio
                     </span>
                     <p className="text-[var(--text-primary)] leading-relaxed">
-                      {storeName} Logistics Hub<br />
-                      DLF CyberCity, Phase 2<br />
-                      Gurugram, Haryana 122002, India
+                      {storeName}<br />
+                      {theme.identity?.contactAddress || "India • Worldwide Tracked Dispatch"}
                     </p>
                   </div>
                 </div>

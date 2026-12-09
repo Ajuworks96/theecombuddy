@@ -110,7 +110,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
             <div className="pt-2">
               <a
                 href="/"
-                className={`inline-block py-3 px-8 text-xs font-bold text-white transition-all shadow-md ${
+                className={`inline-block py-3 px-8 text-xs font-bold [color:var(--brand-on-primary)] transition-all shadow-md ${
                   presetId === "crescendo" ? "rounded-none uppercase tracking-wider" : "rounded-[var(--theme-radius)]"
                 } bg-[var(--brand-primary)] hover:opacity-95`}
               >
@@ -329,7 +329,7 @@ export const CartPageLayout: React.FC<CartPageLayoutProps> = ({
                 <div className="pt-4">
                   <a
                     href="/checkout"
-                    className={`block w-full py-3.5 px-6 text-sm font-bold text-white text-center transition-all shadow-md ${
+                    className={`block w-full py-3.5 px-6 text-sm font-bold [color:var(--brand-on-primary)] text-center transition-all shadow-md ${
                       presetId === "crescendo"
                         ? "rounded-none uppercase tracking-wider"
                         : "rounded-[var(--theme-radius)]"

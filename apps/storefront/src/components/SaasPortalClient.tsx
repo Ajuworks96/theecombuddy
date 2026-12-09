@@ -362,7 +362,7 @@ const HERO_SWATCH_STORES = [
   {
     id: "audio",
     label: "Studio Gear",
-    hex: "#E3314B",
+    hex: "#C81E3A",
     textDark: false,
     price: "₹8,999 / $119",
     image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=600&q=80",
@@ -1403,7 +1403,7 @@ export function SaasPortalClient({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-xs text-neutral-400 font-medium mr-1">Try instant:</span>
+                <span className="text-xs text-neutral-600 font-medium mr-1">Try instant:</span>
                 {PROMPT_STARTERS.slice(0, 4).map((s) => (
                   <button
                     key={s.label}
@@ -1457,7 +1457,7 @@ export function SaasPortalClient({
                     <span className="font-bold text-xs text-neutral-950 ml-1">
                       {generatedBlueprint.storeName}
                     </span>
-                    <span className="text-[11px] font-mono text-neutral-400">
+                    <span className="text-[11px] font-mono text-neutral-600">
                       /s/{effectiveSlug || generatedBlueprint.slug}
                     </span>
                   </div>
@@ -1596,7 +1596,7 @@ export function SaasPortalClient({
       {/* 3. CONTINUOUS CAPABILITY MARQUEE + EDITORIAL & "STYLE OF THE DAY" */}
       {/* ================================================================== */}
       <div className="border-y border-neutral-200 bg-white py-5 overflow-hidden">
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-400 text-center mb-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-600 text-center mb-4">
           BUILT FOR INDEPENDENT D2C BRANDS &amp; CREATORS WORLDWIDE
         </p>
         <div className="overflow-hidden">
@@ -1680,7 +1680,7 @@ export function SaasPortalClient({
       {/* ================================================================== */}
       <section id="tools" className="py-12 sm:py-16 px-5 sm:px-8 bg-white">
         <div className="max-w-7xl mx-auto space-y-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-400 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-600 text-center">
             OUR TOOLS, CRAFTED TO HELP YOU SELL
           </p>
 
@@ -2748,7 +2748,7 @@ export function SaasPortalClient({
       {/* ================================================================== */}
       <section className="py-16 sm:py-20 px-5 sm:px-8 bg-white border-b border-neutral-200/80">
         <div className="max-w-7xl mx-auto space-y-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-400 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-600 text-center">
             MORE BUILT-IN COMMERCE TOOLS
           </p>
 
@@ -2768,7 +2768,7 @@ export function SaasPortalClient({
 
           {/* Coolors-style Minimal Platform Pill Row (5 Target Export Markets) */}
           <div className="pt-4 space-y-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-400 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-600 text-center">
               NATIVE MULTI-CURRENCY MARKETS READY OUT OF THE BOX
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-5xl mx-auto">
@@ -2800,7 +2800,7 @@ export function SaasPortalClient({
       <section id="storefronts" className="py-16 sm:py-20 px-5 sm:px-8 bg-[#FAFAFA] border-b border-neutral-200/80">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-5">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-400">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-600">
               Visual Storefronts
             </span>
             <h2 className="text-3xl sm:text-4xl font-swiss-display font-black text-neutral-950 leading-[1.05]">
@@ -3055,7 +3055,7 @@ export function SaasPortalClient({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl bg-white border border-neutral-200">
-                      <div className="text-[11px] uppercase tracking-wider text-neutral-400">
+                      <div className="text-[11px] uppercase tracking-wider text-neutral-600">
                         Storefront URL
                       </div>
                       <div className="text-sm font-bold font-mono text-neutral-950 break-all mt-1 mb-2">
@@ -3073,7 +3073,7 @@ export function SaasPortalClient({
                       </button>
                     </div>
                     <div className="p-4 rounded-xl bg-white border border-neutral-200">
-                      <div className="text-[11px] uppercase tracking-wider text-neutral-400">
+                      <div className="text-[11px] uppercase tracking-wider text-neutral-600">
                         Merchant Login Email
                       </div>
                       <div className="text-sm font-bold text-neutral-950 break-all mt-1 mb-2">
@@ -3144,7 +3144,7 @@ export function SaasPortalClient({
                         placeholder="kochi-silver-studio"
                         className="w-full px-4 py-2.5 rounded-lg border border-neutral-200 bg-neutral-50 focus:bg-white text-sm font-mono focus:outline-none focus:border-[#0066FF]"
                       />
-                      <p className="mt-1 text-[11px] text-neutral-400 font-mono">
+                      <p className="mt-1 text-[11px] text-neutral-600 font-mono">
                         Live at /s/{effectiveSlug || "your-store"}
                       </p>
                     </div>
@@ -3263,7 +3263,7 @@ export function SaasPortalClient({
           {/* Left 2-col FAQ Stack */}
           <div className="lg:col-span-6 space-y-6">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-400">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-600">
                 Frequently Asked Questions
               </span>
               <h2 className="text-2xl sm:text-3xl font-swiss-display font-black text-neutral-950 mt-1">
@@ -3282,7 +3282,7 @@ export function SaasPortalClient({
                       className="w-full flex items-center justify-between gap-4 text-left font-semibold text-sm text-neutral-950"
                     >
                       <span>{faq.q}</span>
-                      <span className="text-neutral-400 font-mono text-lg leading-none shrink-0">
+                      <span className="text-neutral-600 font-mono text-lg leading-none shrink-0">
                         {isOpen ? "−" : "+"}
                       </span>
                     </button>
@@ -3303,7 +3303,7 @@ export function SaasPortalClient({
               <h3 className="text-xl font-swiss-display font-black text-neutral-950">
                 Book a Personal Onboarding Call
               </h3>
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className="text-xs text-neutral-600 mt-1">
                 Questions about migration, agency white-labeling, or export shipping?
               </p>
             </div>

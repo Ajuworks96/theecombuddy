@@ -13,7 +13,7 @@ const LUXURY_CATEGORY_IMAGES: Record<string, string> = {
   "home-kitchen-living": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80",
   "apparel-ethnic-wear": "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80",
   "electronics-audio": "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
-  "health-ayurvedic-wellness": "https://images.unsplash.com/photo-1608248597359-5776c5b6b107?auto=format&fit=crop&w=800&q=80",
+  "health-ayurvedic-wellness": "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80",
   "beauty-personal-care": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80",
   "gourmet-foods-spices": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80",
   "artisanal-crafts-decor": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80",

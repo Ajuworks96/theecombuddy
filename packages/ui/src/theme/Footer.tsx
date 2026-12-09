@@ -131,14 +131,24 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
           {/* Brand Info (Spans 2 columns on lg) */}
           <div className="lg:col-span-2 flex flex-col gap-4">
             <a href="/" className="flex items-center gap-3">
-              {identity.logoUrl && (
-                <div className="w-8 h-8 rounded bg-white/10 flex items-center justify-center p-1 border border-white/20">
+              {identity.logoUrl &&
+                identity.logoUrl !== "/images/logo.svg" &&
+                !identity.logoUrl.endsWith("/logo.svg") && (
+                <div
+                  className="w-8 h-8 rounded flex items-center justify-center p-1 border"
+                  style={{
+                    backgroundColor: "var(--footer-input-bg)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                >
                   <img
                     src={identity.logoUrl}
                     alt={identity.storeName}
                     className="w-full h-full object-contain"
                     onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = "none";
+                      const parent = e.currentTarget.parentElement;
+                      if (parent) parent.style.display = "none";
+                      e.currentTarget.style.display = "none";
                     }}
                   />
                 </div>

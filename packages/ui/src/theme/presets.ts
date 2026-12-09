@@ -436,7 +436,7 @@ export const THEME_PRESET_SPECS: Record<ThemePresetId, ThemePresetSpec> = {
         "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=85",
       leftSplitTitle: "Atelier Essentials",
       leftSplitImg:
-        "https://images.unsplash.com/photo-1483985988655-e63ca9e1e888?auto=format&fit=crop&w=1000&q=85",
+        "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1000&q=85",
       rightSplitTitle: "Artisanal Living",
       rightSplitImg:
         "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=85",
@@ -523,9 +523,9 @@ export const THEME_PRESET_SPECS: Record<ThemePresetId, ThemePresetSpec> = {
         ctaLabel: "View Lookbook",
         ctaDestination: "/collections",
         desktopImageUrl:
-          "https://images.unsplash.com/photo-1483985988655-e63ca9e1e888?auto=format&fit=crop&w=1600&q=85",
+          "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=85",
         mobileImageUrl:
-          "https://images.unsplash.com/photo-1483985988655-e63ca9e1e888?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80",
         textAlignment: "left",
         overlayColor: "#0A0A0A",
         overlayOpacity: 40,
@@ -1005,7 +1005,7 @@ export const THEME_PRESET_SPECS: Record<ThemePresetId, ThemePresetSpec> = {
       storyImg:
         "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&q=85",
       storyDetailImg:
-        "https://images.unsplash.com/photo-1608248597359-5776c5b6b107?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",
       leftSplitTitle: "Daily Glow Serums",
       leftSplitImg:
         "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=1000&q=85",

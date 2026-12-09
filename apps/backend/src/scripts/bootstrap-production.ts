@@ -62,6 +62,25 @@ export default async function bootstrapProduction({ container }: { container: Me
   if (existingUsers.length > 0) {
     adminUser = existingUsers[0];
     logger.info(`[bootstrap] Admin user already exists: ${adminUser.email} (${adminUser.id})`);
+    try {
+      const authVerify = await authService.authenticate("emailpass", {
+        body: { email: adminEmail, password: adminPassword },
+      });
+      if (!authVerify?.success) {
+        const { authIdentity, error } = await authService.register("emailpass", {
+          body: { email: adminEmail, password: adminPassword },
+        });
+        if (!error && authIdentity) {
+          await authService.updateAuthIdentities({
+            id: authIdentity.id,
+            app_metadata: { user_id: adminUser.id },
+          });
+          logger.info(`[bootstrap] Restored missing emailpass credential for: ${adminEmail}`);
+        }
+      }
+    } catch (authHealErr: any) {
+      logger.warn(`[bootstrap] Auth verification notice: ${authHealErr?.message}`);
+    }
   } else {
     logger.info(`[bootstrap] Creating admin user: ${adminEmail}...`);
     const { result: users } = await workflowEngine.run("create-users-workflow", {

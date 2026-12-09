@@ -6,7 +6,7 @@ import * as path from "path";
 
 export default async function rotatePasswordScript({ container }: { container: MedusaContainer }) {
   const newPassword = process.env.NEW_ADMIN_PASSWORD || crypto.randomBytes(24).toString("base64url");
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@theecombuddy.local";
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@theecombuddy.com";
 
   const authService = container.resolve(Modules.AUTH);
   console.log(`[security] Invoking Medusa AuthModuleService.updateProvider for '${adminEmail}'...`);

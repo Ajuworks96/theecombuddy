@@ -945,7 +945,12 @@ export function SaasPortalClient({
       setPromptInput(opts.prompt);
       setHeroPromptInput(opts.prompt);
     }
-    if (opts?.ig !== undefined || inlineHandleMatch) setIgHandleInput(activeIg);
+    if (opts?.ig !== undefined || inlineHandleMatch) {
+      setIgHandleInput(activeIg);
+      if (!activeIg) {
+        setIgImportReport(null);
+      }
+    }
     if (opts?.buffer !== undefined) setExportBufferPct(opts.buffer);
 
     setPromptError(null);
@@ -1307,7 +1312,12 @@ export function SaasPortalClient({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                handleDraftBlueprint({ prompt: heroPromptInput || promptInput });
+                const heroText = (heroPromptInput || promptInput).trim();
+                const heroHandleMatch = heroText.match(/@([a-z0-9._]{2,30})/i);
+                handleDraftBlueprint({
+                  prompt: heroText,
+                  ig: heroHandleMatch ? `@${heroHandleMatch[1]}` : "",
+                });
               }}
               className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_12px_36px_rgba(15,23,42,0.06)] focus-within:border-[#6D28D9] transition-colors max-w-xl"
             >
@@ -1319,7 +1329,7 @@ export function SaasPortalClient({
                     setHeroPromptInput(e.target.value);
                     setPromptInput(e.target.value);
                   }}
-                  placeholder="Describe what you sell (e.g. Create a menswear boutique and import from @kochilinenshop)"
+                  placeholder="Describe what you sell (e.g. silk sarees or @handle)"
                   className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
                 />
                 <button
@@ -1446,7 +1456,7 @@ export function SaasPortalClient({
                   <img
                     src={activePreviewBlueprint.heroSlide.desktopImageUrl}
                     alt={activePreviewBlueprint.heroSlide.heading}
-                    className="w-full h-full object-cover object-center transition-all duration-500"
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-500"
                   />
                   <div
                     className="absolute inset-0"
@@ -1524,7 +1534,7 @@ export function SaasPortalClient({
                 <img
                   src={activePreviewBlueprint.heroSlide.mobileImageUrl}
                   alt={activePreviewBlueprint.storeName}
-                  className="w-full h-full object-cover"
+                  className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div
                   className="absolute inset-0"
@@ -1853,6 +1863,7 @@ export function SaasPortalClient({
                     setActiveTemplateId(tpl.id);
                     handleDraftBlueprint({
                       prompt: tpl.samplePrompt,
+                      ig: "",
                       presetId: tpl.id,
                       scrollTarget: "prompt-studio",
                     });
@@ -1876,7 +1887,7 @@ export function SaasPortalClient({
                     <img
                       src={tpl.image}
                       alt={tpl.headline}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div
                       className="absolute inset-0"
@@ -2443,8 +2454,8 @@ export function SaasPortalClient({
                         className="absolute inset-0"
                         style={{
                           background: isHeroLightHero
-                            ? "linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.2) 100%)"
-                            : "linear-gradient(180deg, rgba(15,23,42,0.28) 0%, rgba(15,23,42,0.88) 100%)",
+                            ? "linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.78) 55%, rgba(255,255,255,0.22) 100%)"
+                            : "linear-gradient(180deg, rgba(15,23,42,0.34) 0%, rgba(15,23,42,0.72) 55%, rgba(15,23,42,0.92) 100%)",
                         }}
                       />
                       <div className={`relative z-10 max-w-md space-y-2 ${isHeroLightHero ? "text-slate-950" : "text-white"}`}>

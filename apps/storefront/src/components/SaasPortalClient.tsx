@@ -1150,7 +1150,11 @@ export function SaasPortalClient({
         setErrorMsg(json.message || "Could not provision store. Please verify your details.");
         return;
       }
-      setCreatedTenant(json.tenant);
+      setCreatedTenant({
+        ...json.tenant,
+        sso_token: json.sso_token || null,
+        admin_path: json.admin_path || `/s/${json.tenant?.slug}/admin`,
+      });
     } catch (err: any) {
       setErrorMsg(err?.message || "Network error while provisioning store.");
     } finally {
@@ -2780,12 +2784,12 @@ export function SaasPortalClient({
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div className="p-4 rounded-xl bg-white border border-slate-200">
                       <div className="text-[11px] uppercase tracking-wider text-slate-600">
-                        Storefront URL
+                        Live Storefront URL
                       </div>
-                      <div className="text-sm font-bold font-mono text-slate-950 break-all mt-1 mb-2">
+                      <div className="text-xs font-bold font-mono text-slate-950 break-all mt-1 mb-2">
                         {createdTenant.storefront_path}
                       </div>
                       <button
@@ -2796,14 +2800,35 @@ export function SaasPortalClient({
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] hover:underline"
                       >
                         <IconCopy className="w-3.5 h-3.5" />
-                        {copiedField === "url" ? "Copied URL" : "Copy Storefront URL"}
+                        {copiedField === "url" ? "Copied URL" : "Copy Storefront"}
+                      </button>
+                    </div>
+                    <div className="p-4 rounded-xl bg-white border border-violet-200">
+                      <div className="text-[11px] uppercase tracking-wider text-[#6D28D9] font-semibold">
+                        Your Store Admin URL
+                      </div>
+                      <div className="text-xs font-bold font-mono text-slate-950 break-all mt-1 mb-2">
+                        {createdTenant.admin_path || `/s/${createdTenant.slug}/admin`}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopy(
+                            "admin_url",
+                            `${window.location.origin}${createdTenant.admin_path || `/s/${createdTenant.slug}/admin`}`
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] hover:underline"
+                      >
+                        <IconCopy className="w-3.5 h-3.5" />
+                        {copiedField === "admin_url" ? "Copied Admin URL" : "Copy Admin Link"}
                       </button>
                     </div>
                     <div className="p-4 rounded-xl bg-white border border-slate-200">
                       <div className="text-[11px] uppercase tracking-wider text-slate-600">
-                        Merchant Login Email
+                        Store Owner Email
                       </div>
-                      <div className="text-sm font-bold text-slate-950 break-all mt-1 mb-2">
+                      <div className="text-xs font-bold text-slate-950 break-all mt-1 mb-2">
                         {createdTenant.owner_email}
                       </div>
                       <button
@@ -2824,14 +2849,32 @@ export function SaasPortalClient({
                     >
                       Open Live Website <IconArrowRight className="w-4 h-4" />
                     </a>
-                    <a
-                      href={`${MERCHANT_CONSOLE_URL}/login`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-6 py-3 rounded-xl bg-white border border-slate-300 text-slate-950 text-sm font-semibold hover:border-slate-950 inline-flex items-center gap-2"
-                    >
-                      Open Merchant Console <IconExternalLink className="w-4 h-4" />
-                    </a>
+                    {createdTenant.sso_token ? (
+                      <form
+                        method="POST"
+                        action={`${MERCHANT_CONSOLE_URL}/api/auth/sso`}
+                        target="_blank"
+                        className="inline-block"
+                      >
+                        <input type="hidden" name="sso_token" value={createdTenant.sso_token} />
+                        <input type="hidden" name="redirect_to" value="/" />
+                        <button
+                          type="submit"
+                          className="px-6 py-3 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm"
+                        >
+                          Enter {createdTenant.store_name} Admin <IconExternalLink className="w-4 h-4" />
+                        </button>
+                      </form>
+                    ) : (
+                      <a
+                        href={createdTenant.admin_path || `${MERCHANT_CONSOLE_URL}/login?store=${encodeURIComponent(createdTenant.slug || "")}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-6 py-3 rounded-xl bg-white border border-slate-300 text-slate-950 text-sm font-semibold hover:border-slate-950 inline-flex items-center gap-2"
+                      >
+                        Open {createdTenant.store_name} Admin <IconExternalLink className="w-4 h-4" />
+                      </a>
+                    )}
                   </div>
                 </div>
               ) : (

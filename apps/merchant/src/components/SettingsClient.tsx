@@ -15,9 +15,21 @@ import { IntegrationsPanel } from "@/components/IntegrationsPanel";
 
 export interface SettingsClientProps {
   initialConfig: any;
+  tenantInfo?: {
+    store_name?: string;
+    slug?: string;
+    plan_id?: string;
+    owner_email?: string;
+    custom_domain?: string | null;
+  } | null;
+  isSuperAdmin?: boolean;
 }
 
-export function SettingsClient({ initialConfig }: SettingsClientProps) {
+export function SettingsClient({
+  initialConfig,
+  tenantInfo,
+  isSuperAdmin = false,
+}: SettingsClientProps) {
   const [gatewaysData, setGatewaysData] = useState<any[]>([]);
   const [reconciliation, setReconciliation] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
@@ -75,8 +87,10 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
 
   useEffect(() => {
     fetchPaymentData();
-    fetchLicenseData();
-  }, []);
+    if (isSuperAdmin) {
+      fetchLicenseData();
+    }
+  }, [isSuperAdmin]);
 
   const handleSaveRazorpay = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,14 +228,16 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
       {/* Page Title */}
       <div>
         <h2 className="text-lg font-bold text-slate-900 tracking-tight">
-          Platform &amp; White-Label Configuration
+          {isSuperAdmin ? "Platform & White-Label Configuration" : "Store Settings & Integrations"}
         </h2>
         <p className="text-xs text-slate-500">
-          Installation-specific identity, backend connections, and gateway safety parameters.
+          {isSuperAdmin
+            ? "Installation-specific identity, backend connections, and gateway safety parameters."
+            : "Your store identity, payment gateways, courier keys, and staff access boundaries."}
         </p>
       </div>
 
-      {/* Section 1: White-Label Identity */}
+      {/* Section 1: Store Identity */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
         <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
           <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
@@ -229,10 +245,12 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              White-Label Merchant Identity
+              {isSuperAdmin ? "White-Label Merchant Identity" : "Store Identity & Domain"}
             </h3>
             <p className="text-xs text-slate-500">
-              Configured via environment abstraction (Zero multi-tenant sharing)
+              {isSuperAdmin
+                ? "Configured via environment abstraction (Zero multi-tenant sharing)"
+                : "Isolated store workspace with dedicated admin access and multi-currency pricing"}
             </p>
           </div>
         </div>
@@ -240,25 +258,29 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
             <span className="font-semibold text-slate-500 uppercase tracking-wider text-[10px]">
-              Business Name
+              {isSuperAdmin ? "Business Name" : "Store Name"}
             </span>
             <div className="text-sm font-bold text-slate-900 mt-1">
-              {initialConfig.name}
+              {!isSuperAdmin && tenantInfo?.store_name ? tenantInfo.store_name : initialConfig.name}
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              Tagline: {initialConfig.tagline}
+              {!isSuperAdmin && tenantInfo?.slug
+                ? `Admin Portal: /s/${tenantInfo.slug}/admin`
+                : `Tagline: ${initialConfig.tagline}`}
             </div>
           </div>
 
           <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
             <span className="font-semibold text-slate-500 uppercase tracking-wider text-[10px]">
-              Brand Acronym &amp; Display Code
+              {isSuperAdmin ? "Brand Acronym & Display Code" : "Store Handle & Owner"}
             </span>
             <div className="text-sm font-bold text-slate-900 mt-1">
-              {initialConfig.shortName}
+              {!isSuperAdmin && tenantInfo?.slug ? `/s/${tenantInfo.slug}` : initialConfig.shortName}
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              Support: {initialConfig.supportEmail}
+              {!isSuperAdmin && tenantInfo?.owner_email
+                ? `Owner: ${tenantInfo.owner_email}`
+                : `Support: ${initialConfig.supportEmail}`}
             </div>
           </div>
 
@@ -293,7 +315,8 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
         </div>
       </div>
 
-      {/* Section 2: Self-Hosted Architecture & Licensing */}
+      {/* Section 2: Self-Hosted Architecture & Licensing (Super Admin Only) */}
+      {isSuperAdmin && (
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
         <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
           <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
@@ -345,6 +368,7 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
           </div>
         </div>
       </div>
+      )}
 
       {/* Section 3: Payment Gateways & Verification Guardrails */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
@@ -607,7 +631,8 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
         )}
       </div>
 
-      {/* Section 5: Offline Perpetual License Verification */}
+      {/* Section 5: Offline Perpetual License Verification (Super Admin Only) */}
+      {isSuperAdmin && (
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
@@ -694,6 +719,7 @@ export function SettingsClient({ initialConfig }: SettingsClientProps) {
           )}
         </div>
       </div>
+      )}
 
       {/* Section 6: Staff Authorization & Role-Based Access Control */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">

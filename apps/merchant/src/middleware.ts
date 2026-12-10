@@ -18,7 +18,8 @@ export function middleware(req: NextRequest) {
   if (
     pathname.startsWith("/api/") &&
     !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
-    pathname !== "/api/auth/login"
+    pathname !== "/api/auth/login" &&
+    pathname !== "/api/auth/sso"
   ) {
     const origin = req.headers.get("origin");
     const host = req.headers.get("host");
@@ -62,16 +63,25 @@ export function middleware(req: NextRequest) {
   }
 
   // If user is at login page and already authenticated, redirect to dashboard
-  if (pathname === "/login") {
+  if (pathname === "/login" || pathname === "/super-admin/login") {
     if (hasValidSession) {
-      return NextResponse.redirect(new URL("/", req.url));
+      return NextResponse.redirect(
+        new URL(pathname === "/super-admin/login" ? "/super-admin" : "/", req.url)
+      );
     }
     return NextResponse.next();
   }
 
   // All other pages require an authenticated session
   if (!hasValidSession) {
-    const loginUrl = new URL("/login", req.url);
+    const isSuperRoute = pathname.startsWith("/super-admin");
+    const loginUrl = new URL(isSuperRoute ? "/super-admin/login" : "/login", req.url);
+    const storeMatch = pathname.match(/^\/store\/([a-z0-9-]+)$/i);
+    if (storeMatch) {
+      loginUrl.searchParams.set("store", storeMatch[1].toLowerCase());
+      const passedName = req.nextUrl.searchParams.get("name");
+      if (passedName) loginUrl.searchParams.set("name", passedName);
+    }
     if (pathname !== "/") {
       loginUrl.searchParams.set("from", pathname);
     }

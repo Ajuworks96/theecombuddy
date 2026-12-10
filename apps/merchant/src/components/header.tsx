@@ -27,7 +27,7 @@ const pageTitles: Record<string, string> = {
   "/analytics": "Revenue & Traffic Analytics",
   "/billing": "Billing, Plans & Custom Domains",
   "/super-admin": "SaaS Super Admin Control Center",
-  "/settings": "Platform & White-Label Settings",
+  "/settings": "Store Settings & Integrations",
 };
 
 export function Header({

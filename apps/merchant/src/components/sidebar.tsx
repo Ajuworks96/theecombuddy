@@ -48,7 +48,7 @@ interface SidebarProps {
   tenant?: SidebarTenantInfo | null;
 }
 
-export function Sidebar({ userEmail = "admin@theecombuddy.com", tenant }: SidebarProps) {
+export function Sidebar({ userEmail = "", tenant }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = React.useState(false);
@@ -160,7 +160,7 @@ export function Sidebar({ userEmail = "admin@theecombuddy.com", tenant }: Sideba
               {tenant?.store_name || merchantConfig.name}
             </span>
             <span className="text-[10px] font-medium text-slate-400 tracking-wide uppercase">
-              {tenant?.role === "super_admin" ? "Platform & Store Admin" : "Merchant Console"}
+              {tenant?.role === "super_admin" ? "Platform Super Admin" : "Store Admin Panel"}
             </span>
           </div>
         </Link>
@@ -231,14 +231,14 @@ export function Sidebar({ userEmail = "admin@theecombuddy.com", tenant }: Sideba
         <div className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-slate-900/60 border border-slate-800/50">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-6 h-6 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-bold shrink-0">
-              {userEmail.slice(0, 1).toUpperCase()}
+              {(userEmail || tenant?.store_name || "S").slice(0, 1).toUpperCase()}
             </div>
             <div className="truncate">
               <div className="text-[11px] font-medium text-white truncate">
-                {userEmail}
+                {userEmail || tenant?.store_name || "Store Owner"}
               </div>
-              <div className="text-[9px] text-emerald-400 font-medium">
-                Store Admin Active
+              <div className="text-[9px] text-emerald-400 font-medium truncate">
+                {tenant?.slug ? `/s/${tenant.slug}/admin` : "Store Admin Active"}
               </div>
             </div>
           </div>

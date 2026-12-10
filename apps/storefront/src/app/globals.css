@@ -68,10 +68,10 @@ body {
   scrollbar-width: none !important;
 }
 
-/* Coolors-style Swiss Display & Handwritten Annotation Typography + Smooth Motion */
+/* Clean Humanist Editorial Display & Handwritten Annotation Typography + Smooth Motion */
 .font-swiss-display {
-  font-family: 'Inter', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  letter-spacing: -0.045em;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.035em;
 }
 
 .font-script-note {

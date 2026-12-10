@@ -14,15 +14,16 @@ export async function POST(req: NextRequest) {
     });
     const data = await res.json().catch(() => ({}));
 
+    const ownerPass = String(body?.password || body?.owner_password || "");
     let ssoToken: string | null = null;
-    if (res.ok && data?.tenant?.slug && body?.owner_email && body?.owner_password) {
+    if (res.ok && data?.tenant?.slug && body?.owner_email && ownerPass) {
       try {
         const authRes = await fetch(`${MEDUSA_BACKEND_URL}/auth/user/emailpass`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: String(body.owner_email).trim().toLowerCase(),
-            password: String(body.owner_password),
+            password: ownerPass,
           }),
           signal: AbortSignal.timeout(5000),
           cache: "no-store",

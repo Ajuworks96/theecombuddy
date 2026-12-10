@@ -799,6 +799,8 @@ function deriveBrandName(prompt: string, igHandle: string, fallback: string, cit
   return fallback;
 }
 
+export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
@@ -854,7 +856,7 @@ export async function POST(req: NextRequest) {
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              signal: AbortSignal.timeout(i === 0 ? 5200 : 4000),
+              signal: AbortSignal.timeout(i === 0 ? 10000 : 8000),
               body: JSON.stringify({
                 contents: [{ parts: [{ text: `${llmSystemPrompt}\n\n${llmUserPrompt}` }] }],
                 generationConfig: { responseMimeType: "application/json", temperature: 0.6 },

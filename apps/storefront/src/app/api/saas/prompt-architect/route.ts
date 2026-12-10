@@ -847,16 +847,22 @@ export async function POST(req: NextRequest) {
     const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
 
     if (geminiKey && !importedProducts?.length) {
-      const geminiModels = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
+      const geminiModels = [
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+      ];
       for (let i = 0; i < geminiModels.length; i++) {
         const modelName = geminiModels[i];
         try {
+          if (i > 0) await new Promise((r) => setTimeout(r, 350));
           const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiKey)}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              signal: AbortSignal.timeout(i === 0 ? 10000 : 8000),
+              signal: AbortSignal.timeout(i < 2 ? 7500 : 6000),
               body: JSON.stringify({
                 contents: [{ parts: [{ text: `${llmSystemPrompt}\n\n${llmUserPrompt}` }] }],
                 generationConfig: { responseMimeType: "application/json", temperature: 0.6 },

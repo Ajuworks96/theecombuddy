@@ -1370,8 +1370,8 @@ export function SaasPortalClient({
             </div>
 
             {/* 4-Step Connected Pipeline Progress Card */}
-            <div className="rounded-xl border border-slate-200/90 bg-white/95 px-4 py-3 shadow-2xs max-w-xl">
-              <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 sm:px-4 py-3 shadow-2xs max-w-xl">
+              <div className="flex items-center justify-between gap-1 sm:gap-2 text-[11px] sm:text-xs">
                 {[
                   { step: 1, label: "Layout" },
                   { step: 2, label: "Pages" },
@@ -1402,7 +1402,7 @@ export function SaasPortalClient({
                           {item.label}
                         </span>
                       </button>
-                      {idx < 3 && <span className="flex-1 h-px bg-slate-200 mx-1" />}
+                      {idx < 3 && <span className="flex-1 min-w-[6px] h-px bg-slate-200 mx-0.5 sm:mx-1" />}
                     </React.Fragment>
                   );
                 })}
@@ -2078,7 +2078,7 @@ export function SaasPortalClient({
                             className={`px-2 py-1 rounded border text-[10px] font-medium transition-colors ${
                               generatedBlueprint
                                 ? "bg-white border-slate-200 hover:border-[#6D28D9] text-slate-800"
-                                : "bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed"
+                                : "bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed"
                             }`}
                           >
                             {cmd}

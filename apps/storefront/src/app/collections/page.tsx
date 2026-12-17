@@ -9,6 +9,7 @@ import {
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
 import { getServerActiveRegion } from "../../lib/server-region";
+import { getServerTenantContext } from "../../lib/server-tenant";
 import { Header } from "@the-ecom-buddy/ui";
 import { Footer } from "@the-ecom-buddy/ui";
 import { ThemeRoot } from "@the-ecom-buddy/ui";
@@ -16,7 +17,8 @@ import { ThemeRoot } from "@the-ecom-buddy/ui";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = "Curated Collections | The Ecom Buddy";
+  const { storeName } = await getServerTenantContext();
+  const title = `Curated Collections | ${storeName}`;
   const description =
     "Explore our signature themed collections, seasonal capsules, and enduring editions curated for modern living.";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://the-ecom-buddy-storefront.vercel.app";

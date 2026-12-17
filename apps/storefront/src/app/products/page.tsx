@@ -7,12 +7,14 @@ import {
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
 import { getServerActiveRegion } from "../../lib/server-region";
+import { getServerTenantContext } from "../../lib/server-tenant";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = "All Products | The Ecom Buddy";
+  const { storeName } = await getServerTenantContext();
+  const title = `All Products | ${storeName}`;
   const description =
     "Explore our complete curated catalog of artisanal living, heritage textiles, studio acoustics, and clean wellness essentials.";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";

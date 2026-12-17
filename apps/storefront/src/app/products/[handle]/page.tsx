@@ -11,6 +11,7 @@ import {
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
 import { ProductDetailClient } from "../../../components/ProductDetailClient";
 import { getServerActiveRegion } from "../../../lib/server-region";
+import { getServerTenantContext } from "../../../lib/server-tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -19,21 +20,21 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { handle } = await params;
+  const [{ handle }, { storeName }] = await Promise.all([params, getServerTenantContext()]);
   const product = await getProductByHandle(handle);
 
   if (!product) {
     return {
-      title: "Product Not Found | The Ecom Buddy",
+      title: `Product Not Found | ${storeName}`,
       description: "The requested product is not available in our catalog.",
     };
   }
 
-  const title = `${product.title} | The Ecom Buddy`;
+  const title = `${product.title} | ${storeName}`;
   const description =
     product.description?.slice(0, 155) ||
     product.subtitle ||
-    `Shop ${product.title} with secure direct checkout at The Ecom Buddy.`;
+    `Shop ${product.title} with secure direct checkout at ${storeName}.`;
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
   const canonicalUrl = `${baseUrl}/products/${handle}`;

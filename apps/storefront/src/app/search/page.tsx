@@ -7,6 +7,7 @@ import {
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
 import { getServerActiveRegion } from "../../lib/server-region";
+import { getServerTenantContext } from "../../lib/server-tenant";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +20,10 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const { q } = await searchParams;
   const query = q?.trim() || "";
 
-  const title = query ? `Search: "${query}" | The Ecom Buddy` : "Search Catalog | The Ecom Buddy";
+  const { storeName } = await getServerTenantContext();
+  const title = query ? `Search: "${query}" | ${storeName}` : `Search Catalog | ${storeName}`;
   const description = query
-    ? `Explore search results for "${query}" across our catalog at The Ecom Buddy.`
+    ? `Explore search results for "${query}" across our catalog at ${storeName}.`
     : "Search across curated lifestyle, electronics, apparel, and home essentials.";
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";

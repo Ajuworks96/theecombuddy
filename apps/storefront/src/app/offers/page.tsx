@@ -8,6 +8,7 @@ import {
 } from "../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../lib/default-theme";
 import { getServerActiveRegion } from "../../lib/server-region";
+import { getServerTenantContext } from "../../lib/server-tenant";
 import { Header } from "@the-ecom-buddy/ui";
 import { Footer } from "@the-ecom-buddy/ui";
 import { ThemeRoot } from "@the-ecom-buddy/ui";
@@ -16,7 +17,8 @@ import { ProductGrid } from "@the-ecom-buddy/ui";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = "Privileges & Offers | The Ecom Buddy";
+  const { storeName } = await getServerTenantContext();
+  const title = `Privileges & Offers | ${storeName}`;
   const description =
     "Exclusive patron privileges, seasonal promotions, and curated offers across our design and living catalog.";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://the-ecom-buddy-storefront.vercel.app";

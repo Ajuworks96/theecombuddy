@@ -9,6 +9,7 @@ import {
 } from "../../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
 import { getServerActiveRegion } from "../../../lib/server-region";
+import { getServerTenantContext } from "../../../lib/server-tenant";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -18,20 +19,20 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { handle } = await params;
+  const [{ handle }, { storeName }] = await Promise.all([params, getServerTenantContext()]);
   const collection = await getCollectionByHandle(handle);
 
   if (!collection) {
     return {
-      title: "Collection Not Found | The Ecom Buddy",
+      title: `Collection Not Found | ${storeName}`,
       description: "The requested curated collection could not be located.",
     };
   }
 
-  const title = `${collection.title} | The Ecom Buddy`;
+  const title = `${collection.title} | ${storeName}`;
   const description =
     collection.description ||
-    `Discover curated ${collection.title} products handpicked for quality and value at The Ecom Buddy.`;
+    `Discover curated ${collection.title} products handpicked for quality and value at ${storeName}.`;
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
   const canonicalUrl = `${baseUrl}/collections/${handle}`;

@@ -9,6 +9,7 @@ import {
 } from "../../../lib/medusa-client";
 import { DEFAULT_STOREFRONT_THEME } from "../../../lib/default-theme";
 import { getServerActiveRegion } from "../../../lib/server-region";
+import { getServerTenantContext } from "../../../lib/server-tenant";
 import { ListingPageLayout } from "@the-ecom-buddy/ui";
 
 export const dynamic = "force-dynamic";
@@ -18,20 +19,20 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { handle } = await params;
+  const [{ handle }, { storeName }] = await Promise.all([params, getServerTenantContext()]);
   const category = await getCategoryByHandle(handle);
 
   if (!category) {
     return {
-      title: "Category Not Found | The Ecom Buddy",
+      title: `Category Not Found | ${storeName}`,
       description: "The requested category could not be located.",
     };
   }
 
-  const title = `${category.name} | The Ecom Buddy`;
+  const title = `${category.name} | ${storeName}`;
   const description =
     category.description ||
-    `Explore premium ${category.name} products curated directly for The Ecom Buddy white-label commerce platform.`;
+    `Explore premium ${category.name} products curated directly for ${storeName}.`;
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
   const canonicalUrl = `${baseUrl}/categories/${handle}`;

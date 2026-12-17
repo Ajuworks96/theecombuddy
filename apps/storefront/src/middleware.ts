@@ -124,9 +124,10 @@ export async function middleware(req: NextRequest) {
 
   // 4. Preserve /s/<slug> URL cleanly if navigating from inside a /s/<slug> store
   const refSlug = extractSlugFromReferer(req.headers.get("referer"));
-  if (refSlug && refSlug !== "flagship" && req.method === "GET" && pathname !== "/") {
+  const wantsRoot = req.nextUrl.searchParams.get("root") === "1";
+  if (refSlug && refSlug !== "flagship" && req.method === "GET" && !wantsRoot) {
     const targetUrl = req.nextUrl.clone();
-    targetUrl.pathname = `/s/${refSlug}${pathname}`;
+    targetUrl.pathname = pathname === "/" ? `/s/${refSlug}` : `/s/${refSlug}${pathname}`;
     targetUrl.search = search;
     return NextResponse.redirect(targetUrl);
   }

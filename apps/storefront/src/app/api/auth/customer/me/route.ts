@@ -4,9 +4,13 @@ import { getRequestTenantContext, MEDUSA_BACKEND_URL } from "@/lib/tenant-contex
 
 export async function GET(req: NextRequest) {
   try {
+    const optional = req.nextUrl.searchParams.get("optional") === "1";
     const tenant = await getRequestTenantContext(req);
     const session = await validateCustomerSession(req);
     if (!session.isAuthenticated || !session.token) {
+      if (optional) {
+        return NextResponse.json({ authenticated: false, customer: null }, { status: 200 });
+      }
       return NextResponse.json(
         { authenticated: false, error: session.error || "Unauthenticated session" },
         { status: 401 }

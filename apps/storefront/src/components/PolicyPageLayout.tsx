@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import type { PublicPublishedTheme } from "@the-ecom-buddy/types";
 import {
   ThemeRoot,
@@ -112,9 +111,9 @@ export const PolicyPageLayout: React.FC<PolicyPageLayoutProps> = ({
         <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           {/* Breadcrumb Navigation */}
           <nav className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-6 font-medium">
-            <Link href="/" className="hover:text-[var(--brand-primary)] transition-colors">
+            <a href="/" className="hover:text-[var(--brand-primary)] transition-colors">
               Home
-            </Link>
+            </a>
             <span>/</span>
             <span className="text-[var(--text-primary)]">{title}</span>
           </nav>

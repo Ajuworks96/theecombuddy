@@ -181,8 +181,8 @@ export const LoginClient: React.FC<LoginClientProps> = ({
                 <div className="mt-4 pt-4 border-t border-dashed border-[var(--border-subtle)]">
                   <p className="text-[11px] text-[var(--text-muted)]">
                     Checked out as a guest?{" "}
-                    <a href="/order/confirmation/order_01M636Y5E2YWT6KJRG49KF8107" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--brand-primary)]">
-                      Look up guest order
+                    <a href="/register" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--brand-primary)]">
+                      Create an account with your checkout email to claim your order
                     </a>
                   </p>
                 </div>

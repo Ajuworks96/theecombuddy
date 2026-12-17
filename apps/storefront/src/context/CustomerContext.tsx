@@ -56,7 +56,12 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/customer/me", { cache: "no-store" });
+      const path = typeof window !== "undefined" ? window.location.pathname : "";
+      if (/^\/(saas|pricing|start|store-suspended|admin)(\/|$)/i.test(path)) {
+        setCustomer(null);
+        return;
+      }
+      const res = await fetch("/api/auth/customer/me?optional=1", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setCustomer(data.customer || null);

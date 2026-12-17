@@ -74,10 +74,13 @@ export async function GET(req: NextRequest) {
         ).toUpperCase();
         const priceFormatted = `${Number(calcAmount || 0).toFixed(2)} ${currCode}`;
         const productUrl = `${baseUrl}/products/${encodeURIComponent(prod.handle || prod.id)}`;
-        const imageUrl =
+        const rawImage =
           prod.thumbnail ||
           prod.images?.[0]?.url ||
           "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85";
+        const imageUrl = /^\/(?!\/)/.test(String(rawImage))
+          ? `${proto}://${host}${rawImage}`
+          : String(rawImage);
 
         return `    <item>
       <g:id>${xmlEscape(variant?.sku || variant?.id || prod.id)}</g:id>

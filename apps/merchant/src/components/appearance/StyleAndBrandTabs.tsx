@@ -45,16 +45,201 @@ interface StyleAndBrandTabsProps {
   onRemoveFooterColumn: (colId: string) => void;
 }
 
-const COLOR_FIELDS: { key: keyof ThemeConfig["colors"]; label: string; desc: string }[] = [
-  { key: "brandPrimary", label: "Main Button Color", desc: "Used for Buy Now buttons & important actions" },
-  { key: "brandAccent", label: "Highlight Color", desc: "Used for badges, offers, and small accents" },
-  { key: "surfaceBase", label: "Page Background", desc: "Overall background color of your website" },
-  { key: "surfaceSubtle", label: "Card Background", desc: "Background behind product tiles and panels" },
-  { key: "headerBg", label: "Top Bar Background", desc: "Background behind your logo and top menu" },
-  { key: "footerBg", label: "Bottom Footer Background", desc: "Background color of the bottom footer area" },
-  { key: "textPrimary", label: "Heading & Title Text", desc: "Main color used for headings & product names" },
-  { key: "textSecondary", label: "Body & Subtitle Text", desc: "Softer ink used for descriptions & prices" },
-  { key: "borderSubtle", label: "Card Border & Lines", desc: "Subtle dividing lines around boxes and cards" },
+interface ColorFieldDef {
+  key: keyof ThemeConfig["colors"];
+  label: string;
+  desc: string;
+}
+
+const COLOR_GROUPS: { title: string; subtitle: string; fields: ColorFieldDef[] }[] = [
+  {
+    title: "Buttons & Highlights",
+    subtitle: "Colors for Buy buttons, badges, and interactive hover effects",
+    fields: [
+      { key: "brandPrimary", label: "Main Button Color", desc: "Buy Now buttons and main links" },
+      { key: "brandPrimaryHover", label: "Button Hover Color", desc: "Button shade when mouse hovers over it" },
+      { key: "brandAccent", label: "Highlight & Badge Color", desc: "Sale tags, labels, and accent highlights" },
+      { key: "brandAccentHover", label: "Highlight Hover Color", desc: "Accent color when hovering" },
+    ],
+  },
+  {
+    title: "Page & Card Backgrounds",
+    subtitle: "Main store canvas and card surfaces",
+    fields: [
+      { key: "surfaceBase", label: "Main Page Background", desc: "Primary background color across your site" },
+      { key: "surfaceSubtle", label: "Product Card Background", desc: "Surface behind product photos and cards" },
+      { key: "surfaceMuted", label: "Soft Section Tint", desc: "Gentle secondary background for badges & boxes" },
+      { key: "surfaceInverted", label: "Feature Banner Background", desc: "Rich dark backdrop for offer banners" },
+    ],
+  },
+  {
+    title: "Text & Headings",
+    subtitle: "Keep good contrast against your page background",
+    fields: [
+      { key: "textPrimary", label: "Main Heading & Price Text", desc: "Primary color for titles and product names" },
+      { key: "textSecondary", label: "Description Text", desc: "Softer ink used for paragraphs & details" },
+      { key: "textMuted", label: "Subtle Caption Text", desc: "Helper labels and secondary notes" },
+      { key: "textInverted", label: "Text on Feature Banners", desc: "Text shown over dark offer sections" },
+    ],
+  },
+  {
+    title: "Menu, Footer & Lines",
+    subtitle: "Top bar, bottom footer, and subtle dividing lines",
+    fields: [
+      { key: "headerBg", label: "Top Menu Background", desc: "Background behind your logo and top links" },
+      { key: "headerText", label: "Top Menu Text Color", desc: "Text & icon color in the top header" },
+      { key: "footerBg", label: "Bottom Footer Background", desc: "Background of your website footer" },
+      { key: "footerText", label: "Footer Link Text", desc: "Text & link color inside the footer" },
+      { key: "borderSubtle", label: "Card Outlines", desc: "Soft border around product cards and boxes" },
+      { key: "borderStrong", label: "Button & Input Borders", desc: "Clear outline on form fields and pills" },
+    ],
+  },
+];
+
+const COLOR_MOOD_PALETTES: { name: string; mood: string; colors: ThemeConfig["colors"] }[] = [
+  {
+    name: "Pure Daylight",
+    mood: "Crisp white & gold",
+    colors: {
+      brandPrimary: "#111112", brandPrimaryHover: "#27272A", brandAccent: "#C28E5C", brandAccentHover: "#A67545",
+      surfaceBase: "#FFFFFF", surfaceSubtle: "#F8FAFC", surfaceMuted: "#F1F5F9", surfaceInverted: "#111112",
+      textPrimary: "#0F172A", textSecondary: "#475569", textMuted: "#64748B", textInverted: "#FFFFFF",
+      borderSubtle: "#E2E8F0", borderStrong: "#CBD5E1", headerBg: "#FFFFFF", headerText: "#0F172A", footerBg: "#111112", footerText: "#E2E8F0",
+    },
+  },
+  {
+    name: "Botanical Emerald",
+    mood: "Organic cream & green",
+    colors: {
+      brandPrimary: "#0F5132", brandPrimaryHover: "#0B3D25", brandAccent: "#84A98C", brandAccentHover: "#52796F",
+      surfaceBase: "#FAF9F5", surfaceSubtle: "#FFFFFF", surfaceMuted: "#EEF2EC", surfaceInverted: "#132A1E",
+      textPrimary: "#132A1E", textSecondary: "#4A5D52", textMuted: "#6B7C72", textInverted: "#FAF9F5",
+      borderSubtle: "#DCE4DC", borderStrong: "#C3D1C4", headerBg: "#FAF9F5", headerText: "#132A1E", footerBg: "#132A1E", footerText: "#DCE4DC",
+    },
+  },
+  {
+    name: "Midnight Studio",
+    mood: "Dark sleek & cobalt",
+    colors: {
+      brandPrimary: "#10B981", brandPrimaryHover: "#059669", brandAccent: "#3B82F6", brandAccentHover: "#2563EB",
+      surfaceBase: "#0B0F19", surfaceSubtle: "#111827", surfaceMuted: "#1E293B", surfaceInverted: "#1E293B",
+      textPrimary: "#F9FAFB", textSecondary: "#9CA3AF", textMuted: "#6B7280", textInverted: "#FFFFFF",
+      borderSubtle: "#1F2937", borderStrong: "#374151", headerBg: "#0B0F19", headerText: "#F9FAFB", footerBg: "#060911", footerText: "#9CA3AF",
+    },
+  },
+  {
+    name: "Rose Velvet",
+    mood: "Blush ivory & burgundy",
+    colors: {
+      brandPrimary: "#881337", brandPrimaryHover: "#6B0F2B", brandAccent: "#D97706", brandAccentHover: "#B45309",
+      surfaceBase: "#FFF9F7", surfaceSubtle: "#FFFFFF", surfaceMuted: "#FDECE7", surfaceInverted: "#4C0519",
+      textPrimary: "#2D0A14", textSecondary: "#6E4A53", textMuted: "#8E6B73", textInverted: "#FFF9F7",
+      borderSubtle: "#F3D9D3", borderStrong: "#E6BEB5", headerBg: "#FFF9F7", headerText: "#2D0A14", footerBg: "#2D0A14", footerText: "#F3D9D3",
+    },
+  },
+  {
+    name: "Ocean Tech",
+    mood: "Clean sky & royal blue",
+    colors: {
+      brandPrimary: "#2563EB", brandPrimaryHover: "#1D4ED8", brandAccent: "#0EA5E9", brandAccentHover: "#0284C7",
+      surfaceBase: "#F8FAFC", surfaceSubtle: "#FFFFFF", surfaceMuted: "#EFF6FF", surfaceInverted: "#0F172A",
+      textPrimary: "#0F172A", textSecondary: "#475569", textMuted: "#64748B", textInverted: "#FFFFFF",
+      borderSubtle: "#E2E8F0", borderStrong: "#CBD5E1", headerBg: "#FFFFFF", headerText: "#0F172A", footerBg: "#0F172A", footerText: "#CBD5E1",
+    },
+  },
+  {
+    name: "Warm Terracotta",
+    mood: "Parchment & spice",
+    colors: {
+      brandPrimary: "#B45309", brandPrimaryHover: "#92400E", brandAccent: "#3F6212", brandAccentHover: "#365314",
+      surfaceBase: "#FFFBF5", surfaceSubtle: "#FFFFFF", surfaceMuted: "#F7EFE3", surfaceInverted: "#292018",
+      textPrimary: "#292018", textSecondary: "#645546", textMuted: "#877564", textInverted: "#FFFBF5",
+      borderSubtle: "#E8DAC8", borderStrong: "#D5C2AA", headerBg: "#FFFBF5", headerText: "#292018", footerBg: "#292018", footerText: "#E8DAC8",
+    },
+  },
+  {
+    name: "Lavender Mist",
+    mood: "Soft iris & deep plum",
+    colors: {
+      brandPrimary: "#6D28D9", brandPrimaryHover: "#5B21B6", brandAccent: "#EC4899", brandAccentHover: "#DB2777",
+      surfaceBase: "#FAF8FF", surfaceSubtle: "#FFFFFF", surfaceMuted: "#F3EEFF", surfaceInverted: "#2E1065",
+      textPrimary: "#1E1B4B", textSecondary: "#5B557E", textMuted: "#7E78A1", textInverted: "#FFFFFF",
+      borderSubtle: "#E6E0F8", borderStrong: "#CFC6EE", headerBg: "#FFFFFF", headerText: "#1E1B4B", footerBg: "#1E1B4B", footerText: "#E6E0F8",
+    },
+  },
+  {
+    name: "Noir Gold",
+    mood: "Onyx & champagne",
+    colors: {
+      brandPrimary: "#C9A96E", brandPrimaryHover: "#B08D50", brandAccent: "#E5C992", brandAccentHover: "#C9A96E",
+      surfaceBase: "#0E0E10", surfaceSubtle: "#161619", surfaceMuted: "#222227", surfaceInverted: "#1A1A1F",
+      textPrimary: "#F5F2EC", textSecondary: "#B4AFA4", textMuted: "#8B867C", textInverted: "#0E0E10",
+      borderSubtle: "#28282E", borderStrong: "#3A3A42", headerBg: "#0E0E10", headerText: "#F5F2EC", footerBg: "#070708", footerText: "#B4AFA4",
+    },
+  },
+];
+
+const DISPLAY_FONT_GROUPS: { group: string; fonts: { id: string; label: string }[] }[] = [
+  {
+    group: "Modern & Clean (Sans-Serif)",
+    fonts: [
+      { id: "Plus Jakarta Sans", label: "Plus Jakarta Sans — Crisp & Friendly" },
+      { id: "Inter", label: "Inter — Clean Everyday Modern" },
+      { id: "Poppins", label: "Poppins — Geometric Boutique" },
+      { id: "Montserrat", label: "Montserrat — Sleek Commercial" },
+      { id: "DM Sans", label: "DM Sans — Soft Minimalist" },
+      { id: "Manrope", label: "Manrope — Crisp Tech & Studio" },
+      { id: "Outfit", label: "Outfit — Confident Activewear" },
+      { id: "Sora", label: "Sora — Futuristic Clean" },
+      { id: "Space Grotesk", label: "Space Grotesk — Sharp Studio" },
+      { id: "Syne", label: "Syne — Artistic Statement" },
+    ],
+  },
+  {
+    group: "Luxury & Magazine (Editorial Serif)",
+    fonts: [
+      { id: "Playfair Display", label: "Playfair Display — Classic Luxury" },
+      { id: "Cormorant Garamond", label: "Cormorant Garamond — Graceful Fashion" },
+      { id: "Instrument Serif", label: "Instrument Serif — Parisian Editorial" },
+      { id: "Fraunces", label: "Fraunces — Warm Artisan Organic" },
+      { id: "Lora", label: "Lora — Storytelling Serif" },
+      { id: "Merriweather", label: "Merriweather — Warm Traditional" },
+      { id: "DM Serif Display", label: "DM Serif Display — Rich Magazine" },
+      { id: "Bodoni Moda", label: "Bodoni Moda — High-Contrast Runway" },
+      { id: "Cinzel", label: "Cinzel — Fine Jewellery Heritage" },
+    ],
+  },
+  {
+    group: "Bold Posters & Drops",
+    fonts: [
+      { id: "Oswald", label: "Oswald — Tall Punchy Headlines" },
+      { id: "Bebas Neue", label: "Bebas Neue — All-Caps Drop Poster" },
+    ],
+  },
+];
+
+const BODY_FONT_OPTIONS: { id: string; label: string }[] = [
+  { id: "Inter", label: "Inter — Ultra-Readable Everywhere" },
+  { id: "Plus Jakarta Sans", label: "Plus Jakarta Sans — Soft & Friendly" },
+  { id: "DM Sans", label: "DM Sans — Clean & Airy" },
+  { id: "Poppins", label: "Poppins — Rounded Modern" },
+  { id: "Manrope", label: "Manrope — Crisp Geometric" },
+  { id: "Nunito Sans", label: "Nunito Sans — Warm & Approachable" },
+  { id: "Work Sans", label: "Work Sans — Editorial Clean" },
+  { id: "Lato", label: "Lato — Friendly & Balanced" },
+  { id: "Open Sans", label: "Open Sans — Classic Legibility" },
+  { id: "Source Sans 3", label: "Source Sans 3 — Crisp Magazine Body" },
+  { id: "Roboto", label: "Roboto — Universal Clean" },
+  { id: "Space Grotesk", label: "Space Grotesk — Minimal Studio" },
+];
+
+const FONT_PAIRINGS: { name: string; vibe: string; displayFont: string; bodyFont: string }[] = [
+  { name: "Boutique Luxury", vibe: "Serif + Clean", displayFont: "Playfair Display", bodyFont: "Plus Jakarta Sans" },
+  { name: "Modern D2C", vibe: "Crisp Everyday", displayFont: "Plus Jakarta Sans", bodyFont: "Inter" },
+  { name: "Warm Organic", vibe: "Craft & Care", displayFont: "Fraunces", bodyFont: "DM Sans" },
+  { name: "Fine Heritage", vibe: "Jewellery & Gold", displayFont: "Cinzel", bodyFont: "Manrope" },
+  { name: "Fashion Magazine", vibe: "High Contrast", displayFont: "Bodoni Moda", bodyFont: "Work Sans" },
+  { name: "Bold Drop Store", vibe: "Sports & Tech", displayFont: "Outfit", bodyFont: "Poppins" },
 ];
 
 export function StyleAndBrandTabs({
@@ -302,127 +487,173 @@ export function StyleAndBrandTabs({
   if (activeTab === "colors") {
     const c = theme.colors;
     return (
-      <div className={`${CARD_CLS} p-6 space-y-6`}>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <SlidersIcon className="text-emerald-600" size={18} />
-              Store Colors &amp; Readability
-            </h2>
-            <p className={`${HELP_CLS} mt-1`}>
-              Click any color square to pick a shade from your brand palette. Check the preview box below to confirm text is easy to read.
-            </p>
-          </div>
-
-          {/* Instant Live Swatch Check */}
-          <div
-            className="rounded-xl px-4 py-3 border flex items-center gap-4 shrink-0"
-            style={{
-              backgroundColor: c.surfaceBase || "#FFFFFF",
-              borderColor: c.borderSubtle || "#E2E8F0",
-            }}
-          >
+      <div className="space-y-5">
+        {/* Header + Dual Light/Dark Live Swatch Check */}
+        <div className={`${CARD_CLS} p-6 space-y-5`}>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-              <div
-                className="text-xs font-bold"
-                style={{ color: c.textPrimary || "#0F172A" }}
-              >
-                Sample Title Text
-              </div>
-              <div
-                className="text-[11px]"
-                style={{ color: c.textSecondary || "#475569" }}
-              >
-                Description text preview
-              </div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <SlidersIcon className="text-emerald-600" size={18} />
+                Store Colors &amp; Quick Color Moods
+              </h2>
+              <p className={`${HELP_CLS} mt-1`}>
+                Pick a ready-made palette with one click or fine-tune any individual color below.
+              </p>
             </div>
-            <span
-              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold"
+
+            {/* Instant Live Contrast Preview */}
+            <div
+              className="rounded-xl px-4 py-3 border flex items-center gap-4 shrink-0"
               style={{
-                backgroundColor: c.brandPrimary || "#0F172A",
-                color: c.textInverted || "#FFFFFF",
+                backgroundColor: c.surfaceBase || "#FFFFFF",
+                borderColor: c.borderSubtle || "#E2E8F0",
               }}
             >
-              Buy Now
-            </span>
+              <div>
+                <div className="text-xs font-bold" style={{ color: c.textPrimary || "#0F172A" }}>
+                  Sample Title Text
+                </div>
+                <div className="text-[11px]" style={{ color: c.textSecondary || "#475569" }}>
+                  Description text preview
+                </div>
+              </div>
+              <span
+                className="px-3 py-1.5 rounded-lg text-[11px] font-semibold"
+                style={{
+                  backgroundColor: c.brandPrimary || "#0F172A",
+                  color: c.textInverted || "#FFFFFF",
+                }}
+              >
+                Buy Now
+              </span>
+            </div>
+          </div>
+
+          {/* 8 One-Click Quick Color Moods */}
+          <div className="space-y-2.5">
+            <span className="text-xs font-bold text-slate-700 block">Quick Color Palettes (One-Click Apply)</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {COLOR_MOOD_PALETTES.map((pal) => (
+                <button
+                  key={pal.name}
+                  type="button"
+                  onClick={() => onChangeTheme({ ...theme, colors: { ...pal.colors } })}
+                  className="p-3 rounded-xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-emerald-500 text-left transition cursor-pointer group"
+                >
+                  <div className="flex items-center gap-1.5 mb-2">
+                    {[pal.colors.surfaceBase, pal.colors.brandPrimary, pal.colors.brandAccent, pal.colors.footerBg].map((hex, i) => (
+                      <span
+                        key={i}
+                        className="w-4 h-4 rounded-full border border-slate-300"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-700">
+                    {pal.name}
+                  </div>
+                  <div className="text-[10px] text-slate-500">{pal.mood}</div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {COLOR_FIELDS.map(({ key, label, desc }) => {
-            const val = (theme.colors as any)[key] || "#FFFFFF";
-            return (
-              <div key={key} className={`${SUBCARD_CLS} p-4 space-y-2.5`}>
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-slate-900">{label}</label>
-                  <div
-                    className="w-5 h-5 rounded-md border border-slate-300 shadow-2xs shrink-0"
-                    style={{ backgroundColor: val }}
-                  />
-                </div>
-                <p className={HELP_CLS}>{desc}</p>
-                <div className="flex items-center gap-2 pt-0.5">
-                  <input
-                    type="color"
-                    value={val.startsWith("#") && val.length === 7 ? val : "#111112"}
-                    onChange={(e) =>
-                      onChangeTheme({
-                        ...theme,
-                        colors: { ...theme.colors, [key]: e.target.value },
-                      })
-                    }
-                    className="w-9 h-9 rounded-lg border border-slate-300 bg-white cursor-pointer p-0.5 shrink-0"
-                  />
-                  <input
-                    type="text"
-                    value={val}
-                    onChange={(e) =>
-                      onChangeTheme({
-                        ...theme,
-                        colors: { ...theme.colors, [key]: e.target.value },
-                      })
-                    }
-                    className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 uppercase focus:outline-none focus:border-emerald-600"
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {/* Grouped Plain-English Color Pickers */}
+        {COLOR_GROUPS.map((group) => (
+          <div key={group.title} className={`${CARD_CLS} p-6 space-y-4`}>
+            <div className="border-b border-slate-100 pb-3">
+              <h3 className="text-sm font-bold text-slate-900">{group.title}</h3>
+              <p className={HELP_CLS}>{group.subtitle}</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {group.fields.map(({ key, label, desc }) => {
+                const val = (theme.colors as any)[key] || "#FFFFFF";
+                return (
+                  <div key={key} className={`${SUBCARD_CLS} p-4 space-y-2`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-bold text-slate-900">{label}</label>
+                      <div
+                        className="w-5 h-5 rounded-md border border-slate-300 shadow-2xs shrink-0"
+                        style={{ backgroundColor: val }}
+                      />
+                    </div>
+                    <p className={HELP_CLS}>{desc}</p>
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <input
+                        type="color"
+                        value={val.startsWith("#") && val.length === 7 ? val : "#111112"}
+                        onChange={(e) =>
+                          onChangeTheme({
+                            ...theme,
+                            colors: { ...theme.colors, [key]: e.target.value },
+                          })
+                        }
+                        className="w-9 h-9 rounded-lg border border-slate-300 bg-white cursor-pointer p-0.5 shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) =>
+                          onChangeTheme({
+                            ...theme,
+                            colors: { ...theme.colors, [key]: e.target.value },
+                          })
+                        }
+                        className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 uppercase focus:outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
 
   if (activeTab === "typography") {
+    const curDisplay = theme.typography?.displayFont || "Plus Jakarta Sans";
+    const curBody = theme.typography?.bodyFont || "Inter";
+    const curWeight = theme.typography?.headingWeight || "bold";
+    const curBodySize = theme.typography?.bodySize || "base";
+
     return (
       <div className={`${CARD_CLS} p-6 space-y-6`}>
         <div className="border-b border-slate-100 pb-4">
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <TypeIcon className="text-emerald-600" size={18} />
-            Fonts, Corners &amp; Page Layout
+            Google Fonts, Style &amp; Page Layout
           </h2>
           <p className={`${HELP_CLS} mt-1`}>
-            Fine-tune your store&apos;s font pairing, button shapes, and how products line up on screen.
+            Choose from 20+ Google Fonts or pick a curated font pairing below to give your store its own personality.
           </p>
         </div>
 
         {/* Live Font Specimen */}
         <div className={`${SUBCARD_CLS} p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
               Live Font Preview
             </span>
             <p
-              className="text-xl font-bold text-slate-900"
-              style={{ fontFamily: theme.typography?.displayFont || "Plus Jakarta Sans" }}
+              className="text-2xl text-slate-900"
+              style={{
+                fontFamily: `'${curDisplay}', Georgia, sans-serif`,
+                fontWeight:
+                  curWeight === "normal" ? 400 : curWeight === "medium" ? 500 : curWeight === "semibold" ? 600 : 700,
+              }}
             >
               Crafted for Everyday Moments.
             </p>
             <p
-              className="text-xs text-slate-600"
-              style={{ fontFamily: theme.typography?.bodyFont || "Inter" }}
+              className={`text-slate-600 ${
+                curBodySize === "sm" ? "text-xs" : curBodySize === "lg" ? "text-base" : "text-sm"
+              }`}
+              style={{ fontFamily: `'${curBody}', sans-serif` }}
             >
-              This is how product names, prices, and descriptions appear to shoppers.
+              {curDisplay} headings paired with {curBody} body copy — crisp prices like ₹1,499 &amp; $24.00.
             </p>
           </div>
           <button
@@ -442,11 +673,51 @@ export function StyleAndBrandTabs({
           </button>
         </div>
 
+        {/* 6 Visual One-Click Font Pairings */}
+        <div className="space-y-2.5">
+          <label className={LABEL_CLS}>Quick Font Pairings (Click to Apply Both Heading &amp; Body Fonts)</label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {FONT_PAIRINGS.map((pair) => {
+              const active = curDisplay === pair.displayFont && curBody === pair.bodyFont;
+              return (
+                <button
+                  key={pair.name}
+                  type="button"
+                  onClick={() =>
+                    onChangeTheme({
+                      ...theme,
+                      typography: {
+                        ...theme.typography,
+                        displayFont: pair.displayFont as any,
+                        bodyFont: pair.bodyFont as any,
+                      },
+                    })
+                  }
+                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+                    active
+                      ? "bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/15"
+                      : "bg-slate-50 border-slate-200 hover:bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <div
+                    className="text-2xl font-bold text-slate-900 leading-none mb-2"
+                    style={{ fontFamily: `'${pair.displayFont}', serif` }}
+                  >
+                    Aa
+                  </div>
+                  <div className="text-xs font-bold text-slate-900">{pair.name}</div>
+                  <div className="text-[10px] text-slate-500 truncate">{pair.vibe}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className={LABEL_CLS}>Title &amp; Heading Font</label>
+            <label className={LABEL_CLS}>Title &amp; Heading Google Font (21 Fonts)</label>
             <select
-              value={theme.typography?.displayFont || "Plus Jakarta Sans"}
+              value={curDisplay}
               onChange={(e) =>
                 onChangeTheme({
                   ...theme,
@@ -455,18 +726,22 @@ export function StyleAndBrandTabs({
               }
               className={INPUT_CLS}
             >
-              <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern &amp; Friendly)</option>
-              <option value="Playfair Display">Playfair Display (Classic Editorial)</option>
-              <option value="Instrument Serif">Instrument Serif (Luxury Fashion)</option>
-              <option value="Outfit">Outfit (Bold &amp; Sporty)</option>
-              <option value="Cinzel">Cinzel (Heritage &amp; Jewellery)</option>
+              {DISPLAY_FONT_GROUPS.map((grp) => (
+                <optgroup key={grp.group} label={grp.group}>
+                  {grp.fonts.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
           </div>
 
           <div>
-            <label className={LABEL_CLS}>Body &amp; Price Font</label>
+            <label className={LABEL_CLS}>Body &amp; Product Details Google Font (12 Fonts)</label>
             <select
-              value={theme.typography?.bodyFont || "Inter"}
+              value={curBody}
               onChange={(e) =>
                 onChangeTheme({
                   ...theme,
@@ -475,11 +750,77 @@ export function StyleAndBrandTabs({
               }
               className={INPUT_CLS}
             >
-              <option value="Inter">Inter (Easy to Read Everywhere)</option>
-              <option value="Plus Jakarta Sans">Plus Jakarta Sans (Soft &amp; Balanced)</option>
-              <option value="Geist">Geist (Clean Minimal)</option>
-              <option value="Roboto">Roboto (Classic Standard)</option>
+              {BODY_FONT_OPTIONS.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
             </select>
+          </div>
+
+          <div>
+            <label className={LABEL_CLS}>Heading Weight</label>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { id: "normal", label: "Light" },
+                { id: "medium", label: "Medium" },
+                { id: "semibold", label: "Semi-Bold" },
+                { id: "bold", label: "Bold" },
+              ].map((item) => {
+                const isCur = curWeight === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      onChangeTheme({
+                        ...theme,
+                        typography: { ...theme.typography, headingWeight: item.id as any },
+                      })
+                    }
+                    className={`py-2 px-2 text-xs font-semibold rounded-lg border text-center transition cursor-pointer ${
+                      isCur
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-500 ring-2 ring-emerald-500/15"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className={LABEL_CLS}>Reading Text Size</label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: "sm", label: "Compact" },
+                { id: "base", label: "Regular" },
+                { id: "lg", label: "Comfortable" },
+              ].map((item) => {
+                const isCur = curBodySize === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      onChangeTheme({
+                        ...theme,
+                        typography: { ...theme.typography, bodySize: item.id as any },
+                      })
+                    }
+                    className={`py-2 px-2 text-xs font-semibold rounded-lg border text-center transition cursor-pointer ${
+                      isCur
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-500 ring-2 ring-emerald-500/15"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>

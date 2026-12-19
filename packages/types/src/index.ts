@@ -160,8 +160,44 @@ export interface ThemeConfig {
 
   // 2. Visual Styling Tokens & Typography
   typography: {
-    displayFont: "Playfair Display" | "Instrument Serif" | "Outfit" | "Cinzel" | "Plus Jakarta Sans";
-    bodyFont: "Plus Jakarta Sans" | "Inter" | "Geist" | "Roboto";
+    displayFont:
+      | "Plus Jakarta Sans"
+      | "Inter"
+      | "Poppins"
+      | "Montserrat"
+      | "DM Sans"
+      | "Manrope"
+      | "Outfit"
+      | "Sora"
+      | "Space Grotesk"
+      | "Syne"
+      | "Playfair Display"
+      | "Cormorant Garamond"
+      | "Instrument Serif"
+      | "Lora"
+      | "Merriweather"
+      | "Fraunces"
+      | "DM Serif Display"
+      | "Bodoni Moda"
+      | "Cinzel"
+      | "Oswald"
+      | "Bebas Neue"
+      | (string & {});
+    bodyFont:
+      | "Inter"
+      | "Plus Jakarta Sans"
+      | "DM Sans"
+      | "Poppins"
+      | "Manrope"
+      | "Nunito Sans"
+      | "Work Sans"
+      | "Lato"
+      | "Open Sans"
+      | "Source Sans 3"
+      | "Roboto"
+      | "Space Grotesk"
+      | "Geist"
+      | (string & {});
     monoFont: "JetBrains Mono" | "Geist Mono";
     headingWeight: "normal" | "medium" | "semibold" | "bold";
     bodySize: "sm" | "base" | "lg";

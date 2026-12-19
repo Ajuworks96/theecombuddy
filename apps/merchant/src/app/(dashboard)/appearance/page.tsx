@@ -14,7 +14,6 @@ import {
   GlobeIcon,
   CheckIcon,
 } from "@/components/icons";
-import { Badge } from "@/components/badge";
 import { THEME_PRESET_SPECS, StorefrontThemeRenderer } from "@the-ecom-buddy/ui";
 import type {
   HeroSlide,
@@ -573,12 +572,6 @@ export default function AppearancePage() {
               <PaletteIcon className="text-emerald-600" size={22} />
               Store Design Studio
             </h1>
-            <Badge variant={theme.status === "published" ? "published" : "draft"}>
-              {theme.status === "published" ? `Live • v${theme.version}` : `Draft • v${theme.version}`}
-            </Badge>
-            <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200">
-              Active Style: {theme.presetName || "Crescendo"}
-            </span>
             {hasUnsavedChanges && (
               <span className="text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
                 Unsaved edits
@@ -597,7 +590,7 @@ export default function AppearancePage() {
             className={BTN_SECONDARY_CLS}
           >
             <RefreshIcon size={14} />
-            Versions ({history.length})
+            Saved Backups ({history.length})
           </button>
 
           <button
@@ -869,10 +862,10 @@ export default function AppearancePage() {
           rollingBackVersion={rollingBackVersion}
           onRestore={(version) => {
             setPendingConfirm({
-              title: `Restore Version ${version}?`,
-              description: `Your draft design will switch back to Version ${version}. You can preview it before publishing live.`,
+              title: "Restore This Saved Design?",
+              description: "Your draft design will switch back to this saved backup. You can preview it before publishing live.",
               safeNote: "Your products, prices, and customer orders will not change.",
-              confirmLabel: `Restore Version ${version}`,
+              confirmLabel: "Restore Design",
               confirmTone: "dark",
               action: async () => {
                 setPendingConfirm(null);

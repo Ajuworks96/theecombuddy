@@ -22,7 +22,6 @@ import {
   UploadCloudIcon,
   XIcon,
 } from "@/components/icons";
-import { Badge } from "@/components/badge";
 import {
   BTN_DARK_CLS,
   BTN_PRIMARY_CLS,
@@ -1106,7 +1105,7 @@ export function VersionHistoryModal({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <RefreshIcon className="text-emerald-600" size={18} />
-            Saved Design Versions
+            Saved Design Backups
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
             <XIcon size={18} />
@@ -1130,13 +1129,14 @@ export function VersionHistoryModal({
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-bold text-slate-900">Version {record.version}</span>
-                  <Badge variant={record.status === "published" ? "published" : "default"} size="sm">
-                    {record.status === "published" ? "Published" : "Saved"}
-                  </Badge>
+                  <span className="text-sm font-bold text-slate-900 truncate">{record.name || "Store Design Backup"}</span>
+                  {record.status === "published" && (
+                    <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      Published
+                    </span>
+                  )}
                 </div>
-                <p className="text-xs text-slate-600 truncate">{record.name}</p>
-                <span className="text-[11px] text-slate-400 block">
+                <span className="text-[11px] text-slate-500 block">
                   Saved on {new Date(record.createdAt).toLocaleDateString()}
                 </span>
               </div>

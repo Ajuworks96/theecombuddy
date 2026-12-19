@@ -52,7 +52,7 @@ const COLOR_FIELDS: { key: keyof ThemeConfig["colors"]; label: string; desc: str
   { key: "surfaceSubtle", label: "Card Background", desc: "Background behind product tiles and panels" },
   { key: "headerBg", label: "Top Bar Background", desc: "Background behind your logo and top menu" },
   { key: "footerBg", label: "Bottom Footer Background", desc: "Background color of the bottom footer area" },
-  { key: "textPrimary", label: "Heading & Title Text", desc: "Dark ink color used for headings & product titles" },
+  { key: "textPrimary", label: "Heading & Title Text", desc: "Main color used for headings & product names" },
   { key: "textSecondary", label: "Body & Subtitle Text", desc: "Softer ink used for descriptions & prices" },
   { key: "borderSubtle", label: "Card Border & Lines", desc: "Subtle dividing lines around boxes and cards" },
 ];
@@ -121,106 +121,130 @@ export function StyleAndBrandTabs({
 
           <div>
             <label className={LABEL_CLS}>Store Logo</label>
-            <div className="flex items-center gap-3">
-              {theme.identity?.logoUrl ? (
-                <img
-                  src={theme.identity.logoUrl}
-                  alt="Store logo preview"
-                  className="w-10 h-10 rounded-lg object-contain bg-slate-50 border border-slate-200 p-1 shrink-0"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
-                  <ImageIcon size={16} />
-                </div>
-              )}
-              <input
-                type="text"
-                value={theme.identity?.logoUrl || ""}
-                onChange={(e) =>
-                  onChangeTheme({
-                    ...theme,
-                    identity: { ...theme.identity, logoUrl: e.target.value },
-                  })
-                }
-                placeholder="Paste image link or upload..."
-                className={INPUT_CLS}
-              />
-              <label className={`${BTN_SECONDARY_CLS} shrink-0`}>
-                <UploadCloudIcon size={14} />
-                Upload
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      onUploadFile(file, "logo", (url) =>
+            {(() => {
+              const rawLogo = theme.identity?.logoUrl || "";
+              const hasCustomLogo = Boolean(rawLogo && rawLogo !== "/images/logo.svg" && !rawLogo.endsWith("/logo.svg"));
+              return (
+                <>
+                  <div className="flex items-center gap-3">
+                    {hasCustomLogo ? (
+                      <img
+                        src={rawLogo}
+                        alt="Store logo preview"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
+                        className="w-10 h-10 rounded-lg object-contain bg-slate-50 border border-slate-200 p-1 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
+                        <ImageIcon size={16} />
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={hasCustomLogo ? rawLogo : ""}
+                      onChange={(e) =>
                         onChangeTheme({
                           ...theme,
-                          identity: { ...theme.identity, logoUrl: url },
+                          identity: { ...theme.identity, logoUrl: e.target.value },
                         })
-                      );
-                    }
-                  }}
-                />
-              </label>
-            </div>
-            <p className={`${HELP_CLS} mt-1`}>
-              Recommended: wide transparent PNG or SVG image.
-            </p>
+                      }
+                      placeholder="Using store name text logo (upload PNG/SVG to replace)"
+                      className={INPUT_CLS}
+                    />
+                    <label className={`${BTN_SECONDARY_CLS} shrink-0`}>
+                      <UploadCloudIcon size={14} />
+                      Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            onUploadFile(file, "logo", (url) =>
+                              onChangeTheme({
+                                ...theme,
+                                identity: { ...theme.identity, logoUrl: url },
+                              })
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <p className={`${HELP_CLS} mt-1`}>
+                    {hasCustomLogo
+                      ? "Recommended: wide transparent PNG or SVG image."
+                      : `Currently showing "${theme.identity?.storeName || "Your Store"}" as a crisp text logo. Upload an image anytime to use a custom logo.`}
+                  </p>
+                </>
+              );
+            })()}
           </div>
 
           <div>
             <label className={LABEL_CLS}>Browser Tab Icon (Small Square Icon)</label>
-            <div className="flex items-center gap-3">
-              {theme.identity?.faviconUrl ? (
-                <img
-                  src={theme.identity.faviconUrl}
-                  alt="Favicon preview"
-                  className="w-10 h-10 rounded-lg object-contain bg-slate-50 border border-slate-200 p-1.5 shrink-0"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
-                  <GlobeIcon size={16} />
-                </div>
-              )}
-              <input
-                type="text"
-                value={theme.identity?.faviconUrl || ""}
-                onChange={(e) =>
-                  onChangeTheme({
-                    ...theme,
-                    identity: { ...theme.identity, faviconUrl: e.target.value },
-                  })
-                }
-                placeholder="Paste icon link or upload..."
-                className={INPUT_CLS}
-              />
-              <label className={`${BTN_SECONDARY_CLS} shrink-0`}>
-                <UploadCloudIcon size={14} />
-                Upload
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      onUploadFile(file, "favicon", (url) =>
+            {(() => {
+              const rawFav = theme.identity?.faviconUrl || "";
+              const hasCustomFav = Boolean(rawFav && rawFav !== "/favicon.ico" && !rawFav.endsWith("/images/favicon.ico"));
+              return (
+                <>
+                  <div className="flex items-center gap-3">
+                    {hasCustomFav ? (
+                      <img
+                        src={rawFav}
+                        alt="Favicon preview"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
+                        className="w-10 h-10 rounded-lg object-contain bg-slate-50 border border-slate-200 p-1.5 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
+                        <GlobeIcon size={16} />
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={hasCustomFav ? rawFav : ""}
+                      onChange={(e) =>
                         onChangeTheme({
                           ...theme,
-                          identity: { ...theme.identity, faviconUrl: url },
+                          identity: { ...theme.identity, faviconUrl: e.target.value },
                         })
-                      );
-                    }
-                  }}
-                />
-              </label>
-            </div>
-            <p className={`${HELP_CLS} mt-1`}>
-              Shown beside your store title in Chrome, Safari, and bookmarks.
-            </p>
+                      }
+                      placeholder="Paste square icon link or upload..."
+                      className={INPUT_CLS}
+                    />
+                    <label className={`${BTN_SECONDARY_CLS} shrink-0`}>
+                      <UploadCloudIcon size={14} />
+                      Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            onUploadFile(file, "favicon", (url) =>
+                              onChangeTheme({
+                                ...theme,
+                                identity: { ...theme.identity, faviconUrl: url },
+                              })
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <p className={`${HELP_CLS} mt-1`}>
+                    Shown beside your store title in Chrome, Safari, and bookmarks.
+                  </p>
+                </>
+              );
+            })()}
           </div>
 
           <div>

@@ -556,10 +556,10 @@ export default function AppearancePage() {
     { id: "identity", label: "Brand & Logo", icon: ImageIcon },
     { id: "colors", label: "Colors", icon: SlidersIcon },
     { id: "typography", label: "Fonts & Style", icon: TypeIcon },
-    { id: "navigation", label: "Menu & Promo Bar", icon: LayoutIcon },
+    { id: "navigation", label: "Menu & Promo", icon: LayoutIcon },
     { id: "slider", label: `Banners (${slides.length})`, icon: ImageIcon },
-    { id: "sections", label: `Page Sections (${theme.sections?.length || 0})`, icon: LayoutIcon },
-    { id: "footer", label: "Footer & Web Link", icon: GlobeIcon },
+    { id: "sections", label: `Sections (${theme.sections?.length || 0})`, icon: LayoutIcon },
+    { id: "footer", label: "Footer & Domain", icon: GlobeIcon },
     { id: "preview", label: "Live Preview", icon: EyeIcon },
   ];
 
@@ -682,9 +682,9 @@ export default function AppearancePage() {
         </div>
       )}
 
-      {/* Clean White Pill Navigation Tabs */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-1.5 shadow-2xs overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-1 min-w-max">
+      {/* Clean White Pill Navigation Tabs (Fits cleanly without horizontal clipping) */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-1.5 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -693,7 +693,7 @@ export default function AppearancePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition cursor-pointer ${
                   isActive
                     ? "bg-slate-900 text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"

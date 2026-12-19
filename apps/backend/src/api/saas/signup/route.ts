@@ -62,15 +62,35 @@ function resolveHeroTextColor(heroStyle: string, override?: Record<string, any>)
   return "#FFFFFF";
 }
 
+function unwrapProxyUrl(srcUrl: string): string {
+  const clean = String(srcUrl || "").trim();
+  if (clean.startsWith("/api/saas/image-proxy?")) {
+    try {
+      const qs = new URLSearchParams(clean.split("?")[1] || "");
+      const inner = qs.get("url");
+      if (inner && /^https:\/\//i.test(inner)) {
+        return inner;
+      }
+    } catch {
+      return clean;
+    }
+  }
+  return clean;
+}
+
 async function persistAssetToPg(
   db: Pool,
   tenantId: string,
   srcUrl: string,
   prefix: string
 ): Promise<string> {
-  const clean = String(srcUrl || "").trim();
+  const rawClean = String(srcUrl || "").trim();
+  const clean = unwrapProxyUrl(rawClean);
   if (!clean) {
     return "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85";
+  }
+  if (clean.startsWith("/api/media/")) {
+    return clean;
   }
 
   try {
@@ -85,8 +105,12 @@ async function persistAssetToPg(
       }
     } else if (/^https:\/\/[^/]*(cdninstagram\.com|fbcdn\.net|instagram\.com)/i.test(clean)) {
       const imgRes = await fetch(clean, {
-        headers: { "user-agent": "Mozilla/5.0", accept: "image/*" },
-        signal: AbortSignal.timeout(4000),
+        headers: {
+          "user-agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36",
+          accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        },
+        signal: AbortSignal.timeout(8000),
       });
       if (imgRes.ok) {
         const ct = (imgRes.headers.get("content-type") || "image/jpeg").split(";")[0].trim().toLowerCase();
@@ -120,10 +144,54 @@ async function persistAssetToPg(
       return `/api/media/${assetId}`;
     }
   } catch {
-    // Keep external HTTPS image URL when mirroring is unavailable or timed out
+    // Keep proxy or external HTTPS image URL when mirroring is unavailable or timed out
   }
 
-  return clean;
+  return rawClean;
+}
+
+async function persistThemeOverrideAssets(
+  db: Pool,
+  tenantId: string,
+  slug: string,
+  override?: Record<string, any>
+): Promise<Record<string, any> | undefined> {
+  if (!override || typeof override !== "object") return override;
+  const cache = new Map<string, string>();
+  const resolveOnce = async (val: any, tag: string) => {
+    const s = String(val || "").trim();
+    if (!s || (!s.startsWith("data:image/") && !s.startsWith("/api/saas/image-proxy?") && !/cdninstagram\.com|fbcdn\.net/i.test(s))) {
+      return val;
+    }
+    if (cache.has(s)) return cache.get(s);
+    const saved = await persistAssetToPg(db, tenantId, s, `th_${slug.slice(0, 8)}_${tag}`);
+    cache.set(s, saved);
+    return saved;
+  };
+
+  const cloned: Record<string, any> = JSON.parse(JSON.stringify(override));
+  if (cloned.heroSlide?.desktopImageUrl) {
+    cloned.heroSlide.desktopImageUrl = await resolveOnce(cloned.heroSlide.desktopImageUrl, "hero");
+  }
+  if (cloned.heroSlide?.mobileImageUrl) {
+    cloned.heroSlide.mobileImageUrl = await resolveOnce(cloned.heroSlide.mobileImageUrl, "hero");
+  }
+  if (cloned.splitPromo?.leftImage) {
+    cloned.splitPromo.leftImage = await resolveOnce(cloned.splitPromo.leftImage, "spl");
+  }
+  if (cloned.splitPromo?.rightImage) {
+    cloned.splitPromo.rightImage = await resolveOnce(cloned.splitPromo.rightImage, "spr");
+  }
+  if (cloned.promoBanner?.imageUrl) {
+    cloned.promoBanner.imageUrl = await resolveOnce(cloned.promoBanner.imageUrl, "pr");
+  }
+  if (cloned.editorialStory?.image) {
+    cloned.editorialStory.image = await resolveOnce(cloned.editorialStory.image, "ed1");
+  }
+  if (cloned.editorialStory?.detailImage) {
+    cloned.editorialStory.detailImage = await resolveOnce(cloned.editorialStory.detailImage, "ed2");
+  }
+  return cloned;
 }
 
 function buildTenantTheme(
@@ -583,7 +651,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     );
 
     // 6. Seed Personalized Starter Theme (Published + Draft) for the New Store
-    const starterTheme = buildTenantTheme(storeName, rawSlug, themeOverride);
+    const persistedThemeOverride = await persistThemeOverrideAssets(db, tenantId, rawSlug, themeOverride);
+    const starterTheme = buildTenantTheme(storeName, rawSlug, persistedThemeOverride);
     await db.query(
       `INSERT INTO theme_configurations (id, tenant_id, version, status, preset_id, name, theme_data, created_by, created_at, updated_at, published_at)
        VALUES ($1, $2, 1, 'published', $7, $8, $3::jsonb, $4, NOW(), NOW(), NOW()),

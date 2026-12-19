@@ -23,6 +23,9 @@ export default function SuperAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+  const [deleteConfirmSlug, setDeleteConfirmSlug] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const [rzpKeyId, setRzpKeyId] = useState("");
   const [rzpKeySecret, setRzpKeySecret] = useState("");
@@ -81,6 +84,41 @@ export default function SuperAdminPage() {
       setError(err?.message || "Tenant update error");
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleConfirmDeleteTenant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteTarget) return;
+    if (deleteConfirmSlug.trim().toLowerCase() !== String(deleteTarget.slug || "").toLowerCase()) {
+      setError(`Type "${deleteTarget.slug}" exactly to confirm permanent deletion.`);
+      return;
+    }
+    setDeleting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/saas/super-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "delete_tenant",
+          tenant_id: deleteTarget.id,
+          confirm_slug: deleteConfirmSlug.trim().toLowerCase(),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.message || "Could not delete store");
+      }
+      setNotice(json.message || `Deleted ${deleteTarget.store_name} permanently.`);
+      setDeleteTarget(null);
+      setDeleteConfirmSlug("");
+      await loadSuperAdmin();
+    } catch (err: any) {
+      setError(err?.message || "Failed to permanently delete store");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -338,11 +376,23 @@ export default function SuperAdminPage() {
                               onClick={() =>
                                 handleUpdateTenant(t.id, { subscription_status: "suspended" })
                               }
-                              className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold"
+                              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold"
                             >
                               Suspend
                             </button>
                           )}
+                          <button
+                            type="button"
+                            disabled={busyId === t.id || deleting}
+                            onClick={() => {
+                              setDeleteTarget(t);
+                              setDeleteConfirmSlug("");
+                              setError(null);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold"
+                          >
+                            Delete
+                          </button>
                         </>
                       )}
                       {isFlagship && (
@@ -441,6 +491,74 @@ export default function SuperAdminPage() {
           )}
         </div>
       </div>
+
+      {/* Permanent Delete Store Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-store-title"
+        >
+          <form
+            onSubmit={handleConfirmDeleteTenant}
+            className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4"
+          >
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold uppercase tracking-wider">
+                Permanent Action
+              </div>
+              <h3 id="delete-store-title" className="text-lg font-bold text-slate-900">
+                Delete &ldquo;{deleteTarget.store_name}&rdquo;?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                This permanently removes the store, merchant login (<span className="font-mono">{deleteTarget.owner_email}</span>),
+                theme settings, policies, uploaded media, API keys,{" "}
+                <strong className="text-slate-900">{deleteTarget.products_count ?? 0} product(s)</strong>, and{" "}
+                <strong className="text-slate-900">{deleteTarget.orders_count ?? 0} order(s)</strong>. This cannot be undone.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-700">
+                Type <span className="font-mono text-rose-700">{deleteTarget.slug}</span> to confirm
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={deleteConfirmSlug}
+                onChange={(e) => setDeleteConfirmSlug(e.target.value)}
+                placeholder={deleteTarget.slug}
+                className="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteConfirmSlug("");
+                }}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  deleting ||
+                  deleteConfirmSlug.trim().toLowerCase() !== String(deleteTarget.slug || "").toLowerCase()
+                }
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-40"
+              >
+                {deleting ? "Deleting..." : "Permanently Delete Store"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

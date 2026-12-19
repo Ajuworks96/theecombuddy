@@ -284,6 +284,374 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
       });
     }
 
+    if (action === "delete_tenant") {
+      const tenantId = String(body.tenant_id || "").trim();
+      const confirmSlug = body.confirm_slug !== undefined ? String(body.confirm_slug).trim().toLowerCase() : null;
+
+      if (!tenantId) {
+        return res.status(400).json({ message: "Missing tenant_id." });
+      }
+      if (tenantId === "ten_flagship") {
+        return res.status(400).json({ message: "Cannot permanently delete the primary flagship store." });
+      }
+
+      const client = await db.connect();
+      try {
+        await client.query("BEGIN");
+
+        const tRes = await client.query(
+          `SELECT id, slug, store_name, sales_channel_id, publishable_api_key_id, publishable_api_key, owner_user_id, owner_email
+           FROM saas_tenants
+           WHERE id = $1
+           LIMIT 1`,
+          [tenantId]
+        );
+        if (tRes.rows.length === 0) {
+          await client.query("ROLLBACK");
+          return res.status(404).json({ message: "Tenant store not found." });
+        }
+
+        const tenant = tRes.rows[0];
+        if (confirmSlug !== null && confirmSlug !== String(tenant.slug || "").toLowerCase()) {
+          await client.query("ROLLBACK");
+          return res.status(400).json({
+            message: `Confirmation slug mismatch. Type "${tenant.slug}" exactly to permanently delete this store.`,
+          });
+        }
+
+        const scId: string | null = tenant.sales_channel_id || null;
+
+        // 1. Gather scoped orders, carts, and payment collections for this tenant's sales channel
+        const orderRes = scId
+          ? await client.query(
+              `SELECT id, shipping_address_id, billing_address_id FROM public."order" WHERE sales_channel_id = $1`,
+              [scId]
+            )
+          : { rows: [] as any[] };
+        const orderIds: string[] = orderRes.rows.map((r: any) => r.id).filter(Boolean);
+        const orderAddressIds: string[] = orderRes.rows
+          .flatMap((r: any) => [r.shipping_address_id, r.billing_address_id])
+          .filter(Boolean);
+
+        const cartRes = scId
+          ? await client.query(
+              `SELECT id, shipping_address_id, billing_address_id FROM cart WHERE sales_channel_id = $1`,
+              [scId]
+            )
+          : { rows: [] as any[] };
+        const cartIds: string[] = cartRes.rows.map((r: any) => r.id).filter(Boolean);
+        const cartAddressIds: string[] = cartRes.rows
+          .flatMap((r: any) => [r.shipping_address_id, r.billing_address_id])
+          .filter(Boolean);
+
+        const pcSet = new Set<string>();
+        if (orderIds.length > 0) {
+          const opc = await client.query(
+            `SELECT payment_collection_id FROM order_payment_collection WHERE order_id = ANY($1::text[])`,
+            [orderIds]
+          );
+          opc.rows.forEach((r: any) => r.payment_collection_id && pcSet.add(r.payment_collection_id));
+        }
+        if (cartIds.length > 0) {
+          const cpc = await client.query(
+            `SELECT payment_collection_id FROM cart_payment_collection WHERE cart_id = ANY($1::text[])`,
+            [cartIds]
+          );
+          cpc.rows.forEach((r: any) => r.payment_collection_id && pcSet.add(r.payment_collection_id));
+        }
+        const paymentCollectionIds = Array.from(pcSet);
+
+        // 2. Purge payment collections & payments tied strictly to tenant orders/carts
+        if (paymentCollectionIds.length > 0) {
+          const payRes = await client.query(
+            `SELECT id FROM payment WHERE payment_collection_id = ANY($1::text[])`,
+            [paymentCollectionIds]
+          );
+          const payIds: string[] = payRes.rows.map((r: any) => r.id).filter(Boolean);
+          if (payIds.length > 0) {
+            await client.query(`DELETE FROM capture WHERE payment_id = ANY($1::text[])`, [payIds]);
+            await client.query(`DELETE FROM refund WHERE payment_id = ANY($1::text[])`, [payIds]);
+            await client.query(`DELETE FROM payment WHERE id = ANY($1::text[])`, [payIds]);
+          }
+          await client.query(
+            `DELETE FROM payment_session WHERE payment_collection_id = ANY($1::text[])`,
+            [paymentCollectionIds]
+          );
+          await client.query(
+            `DELETE FROM payment_collection_payment_providers WHERE payment_collection_id = ANY($1::text[])`,
+            [paymentCollectionIds]
+          );
+          await client.query(
+            `DELETE FROM order_payment_collection WHERE payment_collection_id = ANY($1::text[])`,
+            [paymentCollectionIds]
+          );
+          await client.query(
+            `DELETE FROM cart_payment_collection WHERE payment_collection_id = ANY($1::text[])`,
+            [paymentCollectionIds]
+          );
+          await client.query(
+            `DELETE FROM payment_collection WHERE id = ANY($1::text[])`,
+            [paymentCollectionIds]
+          );
+        }
+
+        // 3. Purge orders & children
+        if (orderIds.length > 0) {
+          await client.query(`DELETE FROM order_change_action WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM order_change WHERE order_id = ANY($1::text[])`, [orderIds]);
+          const oliRes = await client.query(
+            `SELECT item_id FROM order_item WHERE order_id = ANY($1::text[])`,
+            [orderIds]
+          );
+          const oliIds: string[] = oliRes.rows.map((r: any) => r.item_id).filter(Boolean);
+          await client.query(`DELETE FROM order_item WHERE order_id = ANY($1::text[])`, [orderIds]);
+          if (oliIds.length > 0) {
+            await client.query(`DELETE FROM order_line_item_adjustment WHERE item_id = ANY($1::text[])`, [oliIds]);
+            await client.query(`DELETE FROM order_line_item_tax_line WHERE item_id = ANY($1::text[])`, [oliIds]);
+            await client.query(`DELETE FROM order_line_item WHERE id = ANY($1::text[])`, [oliIds]);
+          }
+          const osmRes = await client.query(
+            `SELECT shipping_method_id FROM order_shipping WHERE order_id = ANY($1::text[])`,
+            [orderIds]
+          );
+          const osmIds: string[] = osmRes.rows.map((r: any) => r.shipping_method_id).filter(Boolean);
+          if (osmIds.length > 0) {
+            await client.query(`DELETE FROM order_shipping_method_adjustment WHERE shipping_method_id = ANY($1::text[])`, [osmIds]);
+            await client.query(`DELETE FROM order_shipping_method_tax_line WHERE shipping_method_id = ANY($1::text[])`, [osmIds]);
+            await client.query(`DELETE FROM order_shipping WHERE order_id = ANY($1::text[])`, [orderIds]);
+            await client.query(`DELETE FROM order_shipping_method WHERE id = ANY($1::text[])`, [osmIds]);
+          }
+          await client.query(`DELETE FROM order_transaction WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM order_summary WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM order_credit_line WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM order_promotion WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM order_cart WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM order_fulfillment WHERE order_id = ANY($1::text[])`, [orderIds]);
+          await client.query(`DELETE FROM public."order" WHERE id = ANY($1::text[])`, [orderIds]);
+        }
+        if (orderAddressIds.length > 0) {
+          await client.query(`DELETE FROM order_address WHERE id = ANY($1::text[])`, [orderAddressIds]);
+        }
+
+        // 4. Purge carts & children
+        if (cartIds.length > 0) {
+          const cliRes = await client.query(
+            `SELECT id FROM cart_line_item WHERE cart_id = ANY($1::text[])`,
+            [cartIds]
+          );
+          const cliIds: string[] = cliRes.rows.map((r: any) => r.id).filter(Boolean);
+          if (cliIds.length > 0) {
+            await client.query(`DELETE FROM cart_line_item_adjustment WHERE item_id = ANY($1::text[])`, [cliIds]);
+            await client.query(`DELETE FROM cart_line_item_tax_line WHERE item_id = ANY($1::text[])`, [cliIds]);
+          }
+          await client.query(`DELETE FROM cart_line_item WHERE cart_id = ANY($1::text[])`, [cartIds]);
+
+          const csmRes = await client.query(
+            `SELECT id FROM cart_shipping_method WHERE cart_id = ANY($1::text[])`,
+            [cartIds]
+          );
+          const csmIds: string[] = csmRes.rows.map((r: any) => r.id).filter(Boolean);
+          if (csmIds.length > 0) {
+            await client.query(`DELETE FROM cart_shipping_method_adjustment WHERE shipping_method_id = ANY($1::text[])`, [csmIds]);
+            await client.query(`DELETE FROM cart_shipping_method_tax_line WHERE shipping_method_id = ANY($1::text[])`, [csmIds]);
+          }
+          await client.query(`DELETE FROM cart_shipping_method WHERE cart_id = ANY($1::text[])`, [cartIds]);
+          await client.query(`DELETE FROM credit_line WHERE cart_id = ANY($1::text[])`, [cartIds]);
+          await client.query(`DELETE FROM cart WHERE id = ANY($1::text[])`, [cartIds]);
+        }
+        if (cartAddressIds.length > 0) {
+          await client.query(`DELETE FROM cart_address WHERE id = ANY($1::text[])`, [cartAddressIds]);
+        }
+
+        // 5. Purge exclusive products, variants, and inventory items belonging ONLY to this tenant
+        let exclusiveProductIds: string[] = [];
+        if (scId) {
+          const pRes = await client.query(
+            `SELECT psc.product_id
+             FROM product_sales_channel psc
+             WHERE psc.sales_channel_id = $1
+               AND NOT EXISTS (
+                 SELECT 1 FROM product_sales_channel other
+                 WHERE other.product_id = psc.product_id
+                   AND other.sales_channel_id <> $1
+               )`,
+            [scId]
+          );
+          exclusiveProductIds = pRes.rows.map((r: any) => r.product_id).filter(Boolean);
+          await client.query(`DELETE FROM product_sales_channel WHERE sales_channel_id = $1`, [scId]);
+        }
+
+        if (exclusiveProductIds.length > 0) {
+          const pvRes = await client.query(
+            `SELECT id FROM product_variant WHERE product_id = ANY($1::text[])`,
+            [exclusiveProductIds]
+          );
+          const pvIds: string[] = pvRes.rows.map((r: any) => r.id).filter(Boolean);
+
+          let exclusiveInvIds: string[] = [];
+          if (pvIds.length > 0) {
+            const invRes = await client.query(
+              `SELECT pvii.inventory_item_id
+               FROM product_variant_inventory_item pvii
+               WHERE pvii.variant_id = ANY($1::text[])
+                 AND NOT EXISTS (
+                   SELECT 1 FROM product_variant_inventory_item other
+                   WHERE other.inventory_item_id = pvii.inventory_item_id
+                     AND NOT (other.variant_id = ANY($1::text[]))
+                 )`,
+              [pvIds]
+            );
+            exclusiveInvIds = Array.from(new Set(invRes.rows.map((r: any) => r.inventory_item_id).filter(Boolean)));
+            await client.query(`DELETE FROM product_variant_price_set WHERE variant_id = ANY($1::text[])`, [pvIds]);
+            await client.query(`DELETE FROM product_variant_inventory_item WHERE variant_id = ANY($1::text[])`, [pvIds]);
+            await client.query(`DELETE FROM product_variant_option WHERE variant_id = ANY($1::text[])`, [pvIds]);
+            await client.query(`DELETE FROM product_variant WHERE id = ANY($1::text[])`, [pvIds]);
+          }
+
+          if (exclusiveInvIds.length > 0) {
+            await client.query(`DELETE FROM reservation_item WHERE inventory_item_id = ANY($1::text[])`, [exclusiveInvIds]);
+            await client.query(`DELETE FROM inventory_level WHERE inventory_item_id = ANY($1::text[])`, [exclusiveInvIds]);
+            await client.query(`DELETE FROM inventory_item WHERE id = ANY($1::text[])`, [exclusiveInvIds]);
+          }
+
+          await client.query(`DELETE FROM product_category_product WHERE product_id = ANY($1::text[])`, [exclusiveProductIds]);
+          await client.query(`DELETE FROM product_tags WHERE product_id = ANY($1::text[])`, [exclusiveProductIds]);
+          await client.query(`DELETE FROM image WHERE product_id = ANY($1::text[])`, [exclusiveProductIds]);
+          await client.query(`DELETE FROM product_product_option WHERE product_id = ANY($1::text[])`, [exclusiveProductIds]);
+          await client.query(`DELETE FROM product WHERE id = ANY($1::text[])`, [exclusiveProductIds]);
+        }
+
+        // 6. Gather exclusive tenant users (never delete super_admin or users belonging to other tenants)
+        const tuRes = await client.query(
+          `SELECT user_id, LOWER(email) AS email
+           FROM saas_tenant_users
+           WHERE tenant_id = $1
+             AND role <> 'super_admin'`,
+          [tenantId]
+        );
+        const candidateUserIds = new Set<string>();
+        const candidateEmails = new Set<string>();
+        for (const r of tuRes.rows) {
+          if (r.user_id) candidateUserIds.add(String(r.user_id));
+          if (r.email) candidateEmails.add(String(r.email));
+        }
+        if (tenant.owner_user_id) candidateUserIds.add(String(tenant.owner_user_id));
+        if (tenant.owner_email) candidateEmails.add(String(tenant.owner_email).toLowerCase());
+
+        const protectedRes = await client.query(
+          `SELECT user_id, LOWER(email) AS email
+           FROM saas_tenant_users
+           WHERE tenant_id <> $1 OR role = 'super_admin'`,
+          [tenantId]
+        );
+        for (const r of protectedRes.rows) {
+          if (r.user_id) candidateUserIds.delete(String(r.user_id));
+          if (r.email) candidateEmails.delete(String(r.email));
+        }
+        const delUserIds = Array.from(candidateUserIds);
+        const delEmails = Array.from(candidateEmails);
+
+        // 7. Purge all tenant-owned custom SaaS / CMS / media / integration tables
+        const tenantTables = [
+          "order_shipments",
+          "notification_logs",
+          "merchant_integrations",
+          "payment_event_inbox",
+          "payment_gateway_credentials",
+          "cart_recovery_events",
+          "contact_submissions",
+          "newsletter_subscribers",
+          "product_reviews",
+          "media_assets",
+          "store_policies",
+          "theme_configurations",
+          "saas_platform_invoices",
+        ];
+        for (const tbl of tenantTables) {
+          await client.query(`DELETE FROM ${tbl} WHERE tenant_id = $1`, [tenantId]);
+        }
+
+        // 8. Remove tenant mappings, tenant row, API key, and sales channel
+        await client.query(`DELETE FROM saas_tenant_users WHERE tenant_id = $1`, [tenantId]);
+        await client.query(`DELETE FROM saas_tenants WHERE id = $1`, [tenantId]);
+
+        if (scId) {
+          await client.query(`DELETE FROM sales_channel_stock_location WHERE sales_channel_id = $1`, [scId]);
+          await client.query(`DELETE FROM publishable_api_key_sales_channel WHERE sales_channel_id = $1`, [scId]);
+        }
+        if (tenant.publishable_api_key_id) {
+          await client.query(`DELETE FROM publishable_api_key_sales_channel WHERE publishable_key_id = $1`, [tenant.publishable_api_key_id]);
+          await client.query(`DELETE FROM api_key WHERE id = $1`, [tenant.publishable_api_key_id]);
+        }
+        if (tenant.publishable_api_key) {
+          await client.query(`DELETE FROM api_key WHERE token = $1`, [tenant.publishable_api_key]);
+        }
+        if (scId) {
+          await client.query(`DELETE FROM sales_channel WHERE id = $1`, [scId]);
+        }
+
+        // 9. Remove exclusive merchant auth identities & user rows
+        if (delUserIds.length > 0 || delEmails.length > 0) {
+          const authIdSet = new Set<string>();
+          if (delEmails.length > 0) {
+            const piRes = await client.query(
+              `SELECT auth_identity_id FROM provider_identity WHERE LOWER(entity_id) = ANY($1::text[])`,
+              [delEmails]
+            );
+            piRes.rows.forEach((r: any) => r.auth_identity_id && authIdSet.add(r.auth_identity_id));
+          }
+          if (delUserIds.length > 0) {
+            const aiRes = await client.query(
+              `SELECT id FROM auth_identity WHERE app_metadata->>'user_id' = ANY($1::text[])`,
+              [delUserIds]
+            );
+            aiRes.rows.forEach((r: any) => r.id && authIdSet.add(r.id));
+          }
+          const delAuthIds = Array.from(authIdSet);
+          if (delAuthIds.length > 0) {
+            await client.query(`DELETE FROM auth_mfa_factor WHERE auth_identity_id = ANY($1::text[])`, [delAuthIds]);
+            await client.query(`DELETE FROM auth_mfa_recovery_code WHERE auth_identity_id = ANY($1::text[])`, [delAuthIds]);
+            await client.query(`DELETE FROM auth_password_reset_token WHERE auth_identity_id = ANY($1::text[])`, [delAuthIds]);
+            await client.query(`DELETE FROM auth_verification WHERE auth_identity_id = ANY($1::text[])`, [delAuthIds]);
+            await client.query(`DELETE FROM provider_identity WHERE auth_identity_id = ANY($1::text[])`, [delAuthIds]);
+            await client.query(`DELETE FROM auth_identity WHERE id = ANY($1::text[])`, [delAuthIds]);
+          }
+          if (delEmails.length > 0) {
+            await client.query(`DELETE FROM provider_identity WHERE LOWER(entity_id) = ANY($1::text[])`, [delEmails]);
+          }
+          if (delUserIds.length > 0) {
+            await client.query(`DELETE FROM public."user" WHERE id = ANY($1::text[])`, [delUserIds]);
+          }
+          if (delEmails.length > 0) {
+            await client.query(`DELETE FROM public."user" WHERE LOWER(email) = ANY($1::text[])`, [delEmails]);
+          }
+        }
+
+        await client.query("COMMIT");
+
+        return res.status(200).json({
+          success: true,
+          message: `Permanently deleted "${tenant.store_name}" (${tenant.slug}) and all store data.`,
+          deleted: {
+            tenant_id: tenant.id,
+            slug: tenant.slug,
+            products_deleted: exclusiveProductIds.length,
+            orders_deleted: orderIds.length,
+            carts_deleted: cartIds.length,
+            users_deleted: delUserIds.length,
+          },
+        });
+      } catch (txErr: any) {
+        await client.query("ROLLBACK").catch(() => {});
+        console.error("[admin/saas/super-admin] delete_tenant error:", txErr?.message || txErr);
+        return res.status(500).json({
+          message: txErr?.message || "Failed to permanently delete store.",
+        });
+      } finally {
+        client.release();
+      }
+    }
+
     return res.status(400).json({ message: "Unsupported action." });
   } catch (err: any) {
     console.error("[admin/saas/super-admin] POST error:", err?.message || err);

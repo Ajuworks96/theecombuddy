@@ -56,6 +56,31 @@ const IconInstagram = ({ className = "w-4 h-4" }: { className?: string }) => (
   </svg>
 );
 
+function compressImageToDataUrl(file: File, maxDim = 900, quality = 0.76): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas unavailable"));
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error(`Could not decode ${file.name}`));
+      img.src = String(ev.target?.result || "");
+    };
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+}
+
 export interface SaasPlanItem {
   id: string;
   name: string;
@@ -76,6 +101,8 @@ interface BlueprintProduct {
   optionTitle: string;
   optionValues: string[];
   sourceType?: string;
+  isPlaceholderImage?: boolean;
+  permalink?: string;
   prices: {
     inr: number;
     usd: number;
@@ -669,6 +696,8 @@ export function SaasPortalClient({
   const [igImportReport, setIgImportReport] = useState<{
     profile?: any;
     importSource?: string;
+    realProductsImported?: boolean;
+    warning?: string | null;
     timelineNote?: string;
     count?: number;
   } | null>(null);
@@ -794,6 +823,8 @@ export function SaasPortalClient({
       setIgImportReport({
         profile: impJson.profile,
         importSource: impJson.importSource,
+        realProductsImported: Boolean(impJson.realProductsImported),
+        warning: impJson.warning || null,
         timelineNote: impJson.timelineNote,
         count: impJson.count,
       });
@@ -838,6 +869,7 @@ export function SaasPortalClient({
 
   const handleInstagramJsonFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
@@ -849,6 +881,107 @@ export function SaasPortalClient({
       }
     };
     reader.readAsText(file);
+  };
+
+  const handleInstagramPhotosUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []).slice(0, 8);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setPromptError(null);
+    setIgImporting(true);
+    try {
+      const images = await Promise.all(
+        files.map(async (f) => ({
+          name: f.name,
+          dataUrl: await compressImageToDataUrl(f, 900, 0.76),
+        }))
+      );
+      const impRes = await fetch("/api/saas/instagram-import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "extract_screenshots",
+          instagramHandle: igImportHandle.trim() || igHandleInput.trim(),
+          images,
+          internationalBufferPct: exportBufferPct,
+        }),
+      });
+      const impJson = await impRes.json().catch(() => ({}));
+      if (!impRes.ok || !Array.isArray(impJson.products) || impJson.products.length === 0) {
+        setPromptError(impJson.error || "Could not extract products from uploaded photos.");
+        return;
+      }
+
+      setIgImportReport({
+        profile: impJson.profile,
+        importSource: impJson.importSource,
+        realProductsImported: true,
+        warning: null,
+        timelineNote: impJson.timelineNote,
+        count: impJson.count,
+      });
+
+      const archRes = await fetch("/api/saas/prompt-architect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt:
+            promptInput.trim() ||
+            `${impJson.products.map((p: any) => p.title).slice(0, 4).join(" ")} boutique`,
+          instagramHandle: igImportHandle.trim() || igHandleInput.trim(),
+          storeNameOverride: storeName.trim() || undefined,
+          internationalBufferPct: exportBufferPct,
+          importedProducts: impJson.products,
+          luxuryMood: generatedBlueprint?.luxuryMood,
+        }),
+      });
+      const archJson = await archRes.json().catch(() => ({}));
+      if (archRes.ok && archJson.blueprint) {
+        const bp = archJson.blueprint as StoreBlueprint;
+        setGeneratedBlueprint(bp);
+        setBlueprintProducts(bp.customProducts || []);
+        if (!storeName.trim()) setStoreName(bp.storeName || "");
+        if (!slugEdited) setCustomSlug(bp.slug || "");
+        setSeedSamples(true);
+        setCreatedTenant(null);
+        setWorkspaceTab("pricing");
+        setPipelineStage(4);
+      }
+    } catch (err: any) {
+      setPromptError(err?.message || "Failed to analyze uploaded Instagram screenshots.");
+    } finally {
+      setIgImporting(false);
+    }
+  };
+
+  const handleReplaceBlueprintProductPhoto = async (
+    productIdx: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 900, 0.78);
+      setBlueprintProducts((prev) =>
+        prev.map((item, idx) =>
+          idx === productIdx ? { ...item, thumbnail: dataUrl, isPlaceholderImage: false } : item
+        )
+      );
+    } catch (err: any) {
+      setPromptError(err?.message || "Could not load selected product photo.");
+    }
+  };
+
+  const updateBlueprintProductTitle = (productIdx: number, title: string) => {
+    setBlueprintProducts((prev) =>
+      prev.map((item, idx) => (idx === productIdx ? { ...item, title } : item))
+    );
+  };
+
+  const removeBlueprintProduct = (productIdx: number) => {
+    setBlueprintProducts((prev) => prev.filter((_, idx) => idx !== productIdx));
   };
 
   const handleMoodSwitch = async (moodId: string) => {
@@ -983,6 +1116,8 @@ export function SaasPortalClient({
               setIgImportReport({
                 profile: igData.profile,
                 importSource: igData.importSource,
+                realProductsImported: Boolean(igData.realProductsImported),
+                warning: igData.warning || null,
                 timelineNote: igData.timelineNote,
                 count: igData.count,
               });
@@ -2126,23 +2261,40 @@ export function SaasPortalClient({
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <div className="text-xs font-bold text-slate-950">
-                        Import Instagram Profile Details &amp; Product Catalog
+                        Import Real Products &amp; Photos from Instagram
                       </div>
                       <p className="text-[11px] text-slate-600 leading-relaxed">
-                        Scan an Instagram handle for bio &amp; niche detection, paste post captions + prices, or upload <span className="font-mono text-slate-800">posts_1.json</span>.
+                        Instagram hides anonymous post grids behind login. Upload screenshots/photos (fastest with AI), paste captions, upload <span className="font-mono text-slate-800">posts_1.json</span>, or connect a Meta Graph API token.
                       </p>
                     </div>
 
+                    <label className="block rounded-xl border-2 border-dashed border-violet-300 bg-violet-50/60 hover:bg-violet-50 px-3.5 py-3 text-center cursor-pointer transition-colors">
+                      <div className="text-xs font-bold text-[#5B21B6]">
+                        {igImporting ? "Reading Photos with AI..." : "Upload IG Post Screenshots or Product Photos"}
+                      </div>
+                      <div className="text-[10px] text-slate-600 mt-0.5">
+                        Up to 8 JPG/PNG/WebP images &bull; Extracts names, prices &amp; keeps your real photos
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        disabled={igImporting}
+                        onChange={handleInstagramPhotosUpload}
+                        className="hidden"
+                      />
+                    </label>
+
                     <div className="space-y-2">
                       <label className="block text-[11px] font-semibold text-slate-700">
-                        Instagram Username or URL
+                        Instagram Username or URL (Profile Bio + Niche)
                       </label>
                       <div className="flex gap-2">
                         <input
                           type="text"
                           value={igImportHandle}
                           onChange={(e) => setIgImportHandle(e.target.value)}
-                          placeholder="@jaypore or https://instagram.com/yourshop"
+                          placeholder="@yourshop or https://instagram.com/yourshop"
                           className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs font-mono focus:outline-none focus:border-[#6D28D9]"
                         />
                         <button
@@ -2151,7 +2303,7 @@ export function SaasPortalClient({
                           onClick={() => handleImportInstagram()}
                           className="px-4 py-2 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold shrink-0 disabled:opacity-60"
                         >
-                          {igImporting ? "Reading..." : "Scan IG Page"}
+                          {igImporting ? "Reading..." : "Scan Bio"}
                         </button>
                       </div>
                     </div>
@@ -2172,7 +2324,7 @@ export function SaasPortalClient({
                         </label>
                       </div>
                       <textarea
-                        rows={4}
+                        rows={3}
                         value={igBatchCaptions}
                         onChange={(e) => setIgBatchCaptions(e.target.value)}
                         placeholder={"Handcrafted Silver Jhumka • ₹2,499\n---\nKanchipuram Bridal Saree • ₹8,999"}
@@ -2211,26 +2363,46 @@ export function SaasPortalClient({
                     </button>
 
                     {igImportReport && (
-                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-xs">
+                      <div
+                        className={`p-3 rounded-xl border space-y-1 text-xs ${
+                          igImportReport.realProductsImported
+                            ? "bg-emerald-50 border-emerald-200"
+                            : "bg-amber-50 border-amber-200"
+                        }`}
+                      >
                         <div className="flex items-center gap-2.5">
                           {igImportReport.profile?.avatarUrl && (
                             <img
                               src={igImportReport.profile.avatarUrl}
                               alt={igImportReport.profile.displayName || "IG"}
-                              className="w-8 h-8 rounded-full object-cover border border-emerald-300"
+                              className="w-8 h-8 rounded-full object-cover border border-black/10"
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="font-bold text-emerald-950 truncate">
+                            <div
+                              className={`font-bold truncate ${
+                                igImportReport.realProductsImported ? "text-emerald-950" : "text-amber-950"
+                              }`}
+                            >
                               {igImportReport.profile?.displayName} ({igImportReport.profile?.handle || "Catalog"})
                             </div>
-                            <div className="text-[11px] text-emerald-800">
-                              {igImportReport.count} products ready &bull; 5 currencies configured
+                            <div
+                              className={`text-[11px] ${
+                                igImportReport.realProductsImported ? "text-emerald-800" : "text-amber-800"
+                              }`}
+                            >
+                              {igImportReport.realProductsImported
+                                ? `${igImportReport.count} real product(s) imported • Edit photos & prices in Prices tab`
+                                : `${igImportReport.count} starter template preview(s) loaded — add real photos/captions`}
                             </div>
                           </div>
                         </div>
                         {igImportReport.timelineNote && (
-                          <p className="text-[11px] text-emerald-900/90 leading-relaxed">
+                          <p
+                            className={`text-[11px] leading-relaxed ${
+                              igImportReport.realProductsImported ? "text-emerald-900/90" : "text-amber-900/90"
+                            }`}
+                          >
                             {igImportReport.timelineNote}
                           </p>
                         )}
@@ -2565,35 +2737,73 @@ export function SaasPortalClient({
                     </p>
                   </div>
                   {blueprintProducts.length > 0 ? (
-                    <div className="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-200">
+                    <div className="overflow-x-auto max-h-[440px] overflow-y-auto rounded-xl border border-slate-200">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold text-[10px] uppercase">
-                            <th className="py-2.5 px-3">Product</th>
-                            <th className="py-2.5 px-2">IN (₹)</th>
-                            <th className="py-2.5 px-2">US ($)</th>
-                            <th className="py-2.5 px-2">AE (AED)</th>
-                            <th className="py-2.5 px-2">GB (£)</th>
-                            <th className="py-2.5 px-2">EU (€)</th>
+                            <th className="py-2.5 px-2.5">Photo</th>
+                            <th className="py-2.5 px-2.5">Product</th>
+                            <th className="py-2.5 px-1.5">IN (₹)</th>
+                            <th className="py-2.5 px-1.5">US ($)</th>
+                            <th className="py-2.5 px-1.5">AE</th>
+                            <th className="py-2.5 px-1.5">GB (£)</th>
+                            <th className="py-2.5 px-1.5">EU (€)</th>
+                            <th className="py-2.5 px-2 text-right">×</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {blueprintProducts.map((prod, idx) => (
-                            <tr key={`${prod.title}-${idx}`}>
-                              <td className="py-2 px-3 font-semibold text-slate-950 max-w-[160px] truncate">
-                                {prod.title}
+                            <tr key={`${idx}-${prod.permalink || prod.subtitle}`}>
+                              <td className="py-2 px-2.5">
+                                <div className="flex flex-col items-center gap-0.5">
+                                  <img
+                                    src={prod.thumbnail}
+                                    alt={prod.title}
+                                    className="w-9 h-9 rounded-md object-cover border border-slate-200"
+                                  />
+                                  <label className="text-[9px] font-semibold text-[#6D28D9] hover:underline cursor-pointer whitespace-nowrap">
+                                    {prod.isPlaceholderImage ? "Add Photo" : "Change"}
+                                    <input
+                                      type="file"
+                                      accept="image/jpeg,image/png,image/webp"
+                                      onChange={(e) => handleReplaceBlueprintProductPhoto(idx, e)}
+                                      className="hidden"
+                                    />
+                                  </label>
+                                </div>
+                              </td>
+                              <td className="py-2 px-2 min-w-[140px]">
+                                <input
+                                  type="text"
+                                  value={prod.title}
+                                  onChange={(e) => updateBlueprintProductTitle(idx, e.target.value)}
+                                  className="w-full px-2 py-1 rounded border border-slate-200 bg-slate-50 focus:bg-white text-[11px] font-semibold text-slate-950 focus:outline-none focus:border-[#6D28D9]"
+                                />
+                                {prod.isPlaceholderImage && (
+                                  <div className="text-[9px] text-amber-700 mt-0.5">Sample photo</div>
+                                )}
                               </td>
                               {(["inr", "usd", "aed", "gbp", "eur"] as const).map((curr) => (
-                                <td key={curr} className="py-1.5 px-1.5">
+                                <td key={curr} className="py-1.5 px-1">
                                   <input
                                     type="number"
                                     step={curr === "inr" || curr === "aed" ? "1" : "0.01"}
                                     value={prod.prices[curr]}
                                     onChange={(e) => updateBlueprintProductPrice(idx, curr, e.target.value)}
-                                    className="w-16 px-2 py-1 rounded border border-slate-200 bg-slate-50 focus:bg-white font-mono text-[11px] focus:outline-none focus:border-[#6D28D9]"
+                                    className="w-14 px-1.5 py-1 rounded border border-slate-200 bg-slate-50 focus:bg-white font-mono text-[11px] focus:outline-none focus:border-[#6D28D9]"
                                   />
                                 </td>
                               ))}
+                              <td className="py-1.5 px-2 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => removeBlueprintProduct(idx)}
+                                  title="Remove product"
+                                  className="text-xs font-bold text-rose-500 hover:text-rose-700 px-1"
+                                >
+                                  ×
+                                </button>
+                              </td>
                             </tr>
                           ))}
                         </tbody>

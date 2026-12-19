@@ -1073,6 +1073,9 @@ export async function POST(req: NextRequest) {
         optionValues: Array.isArray(ip.optionValues) && ip.optionValues.length > 0 ? ip.optionValues : ["Signature"],
         baseInr: Math.max(99, Number(ip.prices?.inr || ip.baseInr || 1499)),
         prevPrices: ip.prices,
+        sourceType: ip.sourceType,
+        isPlaceholderImage: Boolean(ip.isPlaceholderImage),
+        permalink: ip.permalink,
       }));
     } else if (currentBlueprint?.customProducts?.length && refineInstruction && !wantsNewCatalog) {
       sourceProducts = currentBlueprint.customProducts.map((cp: any, i: number) => ({
@@ -1084,6 +1087,9 @@ export async function POST(req: NextRequest) {
         optionValues: cp.optionValues || ["Standard"],
         baseInr: Math.round(Number(cp.prices?.inr || 1499) * inrScale),
         prevPrices: cp.prices,
+        sourceType: cp.sourceType,
+        isPlaceholderImage: Boolean(cp.isPlaceholderImage),
+        permalink: cp.permalink,
       }));
     } else if (Array.isArray(llmDraft?.products) && llmDraft.products.length > 0) {
       sourceProducts = llmDraft.products.slice(0, 6).map((lp: any, i: number) => ({
@@ -1125,6 +1131,9 @@ export async function POST(req: NextRequest) {
         thumbnail: prod.thumbnail,
         optionTitle: prod.optionTitle,
         optionValues: prod.optionValues,
+        ...(prod.sourceType ? { sourceType: prod.sourceType } : {}),
+        ...(prod.isPlaceholderImage !== undefined ? { isPlaceholderImage: prod.isPlaceholderImage } : {}),
+        ...(prod.permalink ? { permalink: prod.permalink } : {}),
         prices: {
           inr,
           usd: Math.max(9, Number(baseUsd.toFixed(2))),
@@ -1177,11 +1186,13 @@ export async function POST(req: NextRequest) {
         ctaLabel: "Explore The Collection",
         ctaDestination: "/products",
         desktopImageUrl:
-          (importedProducts && importedProducts.length > 0 ? customProducts[0]?.thumbnail : null) ||
-          baseBlueprint.heroImage,
+          (importedProducts && importedProducts.length > 0 && !customProducts[0]?.isPlaceholderImage
+            ? customProducts[0]?.thumbnail
+            : null) || baseBlueprint.heroImage,
         mobileImageUrl:
-          (importedProducts && importedProducts.length > 0 ? customProducts[0]?.thumbnail : null) ||
-          baseBlueprint.heroImage,
+          (importedProducts && importedProducts.length > 0 && !customProducts[0]?.isPlaceholderImage
+            ? customProducts[0]?.thumbnail
+            : null) || baseBlueprint.heroImage,
         badge: effectiveIg ? `Direct Boutique • @${effectiveIg.replace(/^@/, "")}` : "Signature House Edit",
         textColor: moodSpec.heroStyle === "editorial_fullbleed" ? "#FFFFFF" : customColors.textPrimary,
       },
